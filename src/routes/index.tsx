@@ -560,7 +560,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 
 
       {/* Pause overlay */}
-      {paused && (!isMobile || mobileStarted) && (
+      {paused && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
           <button
             onClick={() => setPaused(false)}
