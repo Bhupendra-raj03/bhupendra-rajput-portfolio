@@ -1136,6 +1136,7 @@ type Project = {
   kindLabel: string;
   context: string;
   overview?: ProjectOverview;
+  href?: string;
 };
 
 type ProjectOverview = {
