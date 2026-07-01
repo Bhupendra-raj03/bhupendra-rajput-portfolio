@@ -283,17 +283,29 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
     const onTouch = (e: TouchEvent) => {
       const t = e.touches[0] ?? e.changedTouches[0];
       if (t) setFromClient(t.clientX, t.clientY);
+      // prevent iOS/Android scroll / pull-to-refresh while playing
+      if (e.cancelable) e.preventDefault();
     };
     const onPointer = (e: PointerEvent) => setFromClient(e.clientX, e.clientY);
+    const el = wrapRef.current;
     window.addEventListener("mousemove", onMouse);
     window.addEventListener("pointermove", onPointer, { passive: true });
-    window.addEventListener("touchstart", onTouch, { passive: true });
-    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
+    // touch listeners on the element itself with passive:false so we can
+    // preventDefault and stop the page from scrolling on iOS/Android.
+    el?.addEventListener("touchstart", onTouch, { passive: false });
+    el?.addEventListener("touchmove", onTouch, { passive: false });
+    // also on window as a safety net
+    window.addEventListener("touchstart", onTouch as EventListener, { passive: true });
+    window.addEventListener("touchmove", onTouch as EventListener, { passive: true });
     return () => {
       window.removeEventListener("mousemove", onMouse);
       window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("touchstart", onTouch);
-      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("pointerdown", onPointer);
+      el?.removeEventListener("touchstart", onTouch);
+      el?.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchstart", onTouch as EventListener);
+      window.removeEventListener("touchmove", onTouch as EventListener);
     };
   }, []);
 
