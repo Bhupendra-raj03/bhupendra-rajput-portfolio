@@ -341,7 +341,7 @@ function SceneHero({ onView }: { onView: () => void }) {
         style={{ background: "radial-gradient(circle, #FF6B6B 0%, transparent 60%)" }}
       />
 
-      <div className="relative mx-auto grid max-w-[1360px] grid-cols-1 gap-12 px-6 pb-24 md:grid-cols-12 md:gap-8 md:px-10 md:pb-32">
+      <div className="relative mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-6 pb-12 md:grid-cols-12 md:gap-8 md:px-10 md:pb-16">
         <div className="md:col-span-7">
           <SceneLabel n="01" title="Scene One — Enter The Mind" />
           <h1 className="font-display text-[clamp(2rem,5.4vw,6rem)] leading-[0.9] tracking-[-0.045em]">
