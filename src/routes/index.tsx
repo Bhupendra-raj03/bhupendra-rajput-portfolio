@@ -758,36 +758,21 @@ function FrameArt({ kind }: { kind: string }) {
   }
   if (kind === "design") {
     return (
-      <div className="relative h-full w-full bg-gradient-to-br from-[#E6FBFF] to-white p-4">
-        <div className="mb-2 flex gap-1.5">
-          {["var(--primary)", "var(--secondary)", "var(--accent)", "var(--highlight)"].map((c) => (
-            <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />
-          ))}
-        </div>
-        <div className="space-y-1.5">
-          <div className="h-2 w-3/4 rounded-full bg-foreground/80" />
-          <div className="h-2 w-1/2 rounded-full bg-foreground/40" />
-          <div className="h-2 w-2/3 rounded-full bg-foreground/40" />
-        </div>
-        <div className="mt-3 h-6 w-24 rounded-md bg-primary" />
-      </div>
+      <img
+        src={designFrameAsset.url}
+        alt="Solution design notebook with wireframes and UI palette"
+        className="h-full w-full object-cover"
+        loading="lazy"
+      />
     );
   }
   return (
-    <div className="relative h-full w-full bg-gradient-to-br from-[#FFFCE6] to-white p-4">
-      <div className="flex items-end gap-2 h-full">
-        {[30, 55, 40, 78, 90].map((h, i) => (
-          <div
-            key={i}
-            className="flex-1 rounded-t-md bg-gradient-to-t from-primary to-[color:var(--accent)]"
-            style={{ height: `${h}%` }}
-          />
-        ))}
-      </div>
-      <div className="absolute right-3 top-3 rounded-full bg-[color:var(--highlight)] px-2.5 py-1 text-[10px] font-bold uppercase text-foreground">
-        +3.4×
-      </div>
-    </div>
+    <img
+      src={resultFrameAsset.url}
+      alt="Dashboard showing +3.4x activation, fewer tickets, and higher satisfaction"
+      className="h-full w-full object-cover"
+      loading="lazy"
+    />
   );
 }
 
