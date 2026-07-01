@@ -191,13 +191,20 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // rAF snake loop — capped at 15 visible blocks
+  // rAF snake loop — dt-compensated for consistent feel across refresh rates
   useEffect(() => {
     const baseLen = 16;
-    const spacing = 0.52;
-    // STEP=3 in render → visible blocks = trail.length / 3. Cap at 15 blocks.
     const MAX_LEN = 15 * 3;
-    const loop = () => {
+    let lastTime = performance.now();
+    const loop = (now: number) => {
+      const rawDt = (now - lastTime) / 1000;
+      const dt = Math.min(rawDt, 0.05); // cap at 20fps so tab-switch doesn't snap
+      lastTime = now;
+
+      // viewport scale factor: normalize feel across screen sizes
+      const viewportScale = Math.min(window.innerWidth, window.innerHeight) / 1080;
+      const scale = Math.max(0.65, Math.min(1.35, viewportScale));
+
       const targetLen = Math.min(baseLen + growth * 4, MAX_LEN);
       const segs = segRef.current;
       if (segs.length === 0) {
@@ -205,24 +212,28 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       }
       while (segs.length < targetLen) segs.push({ ...segs[segs.length - 1] });
       if (segs.length > targetLen) segs.length = targetLen;
-      segs[0].x += (targetRef.current.x - segs[0].x) * 0.35;
-      segs[0].y += (targetRef.current.y - segs[0].y) * 0.35;
-      for (let i = 1; i < segs.length; i++) {
-        segs[i].x += (segs[i - 1].x - segs[i].x) * spacing;
-        segs[i].y += (segs[i - 1].y - segs[i].y) * spacing;
-      }
-      setTrail(segs.map((s) => ({ x: s.x, y: s.y })));
 
-      // food collision
+      // head: snappy but smooth (time constant ~70ms, scaled by viewport)
+      const headTC = 0.07 / scale;
+      const headK = 1 - Math.exp(-dt / headTC);
+      segs[0].x += (targetRef.current.x - segs[0].x) * headK;
+      segs[0].y += (targetRef.current.y - segs[0].y) * headK;
+
+      // body: tight follow for precise turns (time constant ~50ms)
+      const bodyTC = 0.05 / scale;
+      const bodyK = 1 - Math.exp(-dt / bodyTC);
+      for (let i = 1; i < segs.length; i++) {
+        segs[i].x += (segs[i - 1].x - segs[i].x) * bodyK;
+        segs[i].y += (segs[i - 1].y - segs[i].y) * bodyK;
+      }
+
+      // collision: food
       const head = segs[0];
       setFoods((prev) => {
         let eaten = 0;
         const next = prev.filter((f) => {
           const d = Math.hypot(head.x - f.x, head.y - f.y);
-          if (d < 26) {
-            eaten++;
-            return false;
-          }
+          if (d < 26) { eaten++; return false; }
           return true;
         });
         if (eaten > 0) {
@@ -232,6 +243,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         return next;
       });
 
+      setTrail(segs.map((s) => ({ x: s.x, y: s.y })));
       rafRef.current = requestAnimationFrame(loop);
     };
     rafRef.current = requestAnimationFrame(loop);
