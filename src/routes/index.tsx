@@ -560,23 +560,16 @@ function NokiaSnake({ growth }: { growth: number }) {
           style={{
             width: W,
             height: H,
-            // Nokia LCD-inspired soft green wash, kept premium & light
-            background:
-              "linear-gradient(180deg, #EEF6EC 0%, #E4EFDE 100%)",
+            // Checkered grass field — matches the cute cartoon snake reference
+            backgroundColor: "#B7D96A",
+            backgroundImage:
+              "linear-gradient(45deg, #A8CE5C 25%, transparent 25%), linear-gradient(-45deg, #A8CE5C 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #A8CE5C 75%), linear-gradient(-45deg, transparent 75%, #A8CE5C 75%)",
+            backgroundSize: `${SNAKE_CELL * 2}px ${SNAKE_CELL * 2}px`,
+            backgroundPosition: `0 0, 0 ${SNAKE_CELL}px, ${SNAKE_CELL}px -${SNAKE_CELL}px, -${SNAKE_CELL}px 0`,
             boxShadow:
               "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(17,24,39,0.06)",
           }}
         >
-          {/* Pixel grid */}
-          <div
-            className="absolute inset-0 opacity-[0.35]"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(17,24,39,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,24,39,0.05) 1px, transparent 1px)",
-              backgroundSize: `${SNAKE_CELL}px ${SNAKE_CELL}px`,
-            }}
-          />
-
           {/* Pellet */}
           <motion.div
             key={`${pellet.x}-${pellet.y}-${pelletWord}`}
@@ -585,64 +578,97 @@ function NokiaSnake({ growth }: { growth: number }) {
             transition={{ type: "spring", stiffness: 500, damping: 20 }}
             className="absolute"
             style={{
-              left: pellet.x * SNAKE_CELL + 2,
-              top: pellet.y * SNAKE_CELL + 2,
-              width: SNAKE_CELL - 4,
-              height: SNAKE_CELL - 4,
-              background: "var(--primary)",
-              borderRadius: 2,
-              boxShadow: "0 0 0 2px rgba(79,70,229,0.15)",
+              left: pellet.x * SNAKE_CELL + 3,
+              top: pellet.y * SNAKE_CELL + 3,
+              width: SNAKE_CELL - 6,
+              height: SNAKE_CELL - 6,
+              background: "#FF5A5F",
+              borderRadius: 999,
+              boxShadow:
+                "0 0 0 2px rgba(255,255,255,0.7), 0 2px 4px rgba(0,0,0,0.15)",
             }}
           />
 
-          {/* Snake body — pixel blocks */}
+          {/* Snake body — cute cartoon segments */}
           {body.map((c, i) => {
             const isHead = i === 0;
-            const shade = isHead
-              ? "#111827"
-              : `rgba(17,24,39,${Math.max(0.35, 0.9 - i * 0.045)})`;
+            const isTail = i === body.length - 1;
             return (
               <motion.div
                 key={`s-${i}`}
                 initial={false}
                 animate={{
-                  left: c.x * SNAKE_CELL + 1,
-                  top: c.y * SNAKE_CELL + 1,
-                  scale: isHead && munch ? 1.15 : 1,
+                  left: c.x * SNAKE_CELL - 1,
+                  top: c.y * SNAKE_CELL - 1,
+                  scale: isHead && munch ? 1.18 : 1,
                 }}
                 transition={{ type: "tween", duration: 0.11, ease: "linear" }}
                 className="absolute"
                 style={{
-                  width: SNAKE_CELL - 2,
-                  height: SNAKE_CELL - 2,
-                  background: shade,
-                  borderRadius: 2,
+                  width: SNAKE_CELL + 2,
+                  height: SNAKE_CELL + 2,
+                  background: isHead
+                    ? "#2E5CF6"
+                    : "linear-gradient(180deg, #3A6DFF 0%, #1E48D6 100%)",
+                  borderRadius: isHead ? 999 : isTail ? 999 : 6,
+                  zIndex: body.length - i,
+                  boxShadow: isHead
+                    ? "inset 0 -2px 0 rgba(0,0,0,0.15), 0 2px 3px rgba(0,0,0,0.2)"
+                    : "inset 0 -1px 0 rgba(0,0,0,0.12)",
                 }}
               >
                 {isHead && (
                   <>
+                    {/* googly eye — left */}
                     <span
                       className="absolute"
                       style={{
                         top: 2,
-                        left: 2,
-                        width: 2,
-                        height: 2,
-                        background: "#EEF6EC",
-                        borderRadius: 1,
+                        left: 3,
+                        width: 5,
+                        height: 5,
+                        background: "#FFFFFF",
+                        borderRadius: 999,
+                        boxShadow: "0 0 0 0.5px rgba(0,0,0,0.25)",
                       }}
-                    />
+                    >
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 1.5,
+                          left: 1.5,
+                          width: 2,
+                          height: 2,
+                          background: "#0A0A0A",
+                          borderRadius: 999,
+                        }}
+                      />
+                    </span>
+                    {/* googly eye — right */}
                     <span
                       className="absolute"
                       style={{
                         top: 2,
                         right: 2,
-                        width: 2,
-                        height: 2,
-                        background: "#EEF6EC",
-                        borderRadius: 1,
+                        width: 5,
+                        height: 5,
+                        background: "#FFFFFF",
+                        borderRadius: 999,
+                        boxShadow: "0 0 0 0.5px rgba(0,0,0,0.25)",
                       }}
-                    />
+                    >
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 1.5,
+                          left: 1.5,
+                          width: 2,
+                          height: 2,
+                          background: "#0A0A0A",
+                          borderRadius: 999,
+                        }}
+                      />
+                    </span>
                   </>
                 )}
               </motion.div>
