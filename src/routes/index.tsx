@@ -547,38 +547,44 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 
       {/* Mobile Tap-to-Start gate */}
       {isMobile && !mobileStarted && (
-        <button
-          onPointerDown={(e) => {
-            const rect = wrapRef.current?.getBoundingClientRect();
-            if (rect) {
-              targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-              hasInputRef.current = true;
-              lastInputAtRef.current = performance.now();
-            }
-            setMobileStarted(true);
-            setPaused(false);
-          }}
-          className="absolute inset-0 z-30 flex flex-col items-center justify-end pb-24 bg-black/25 backdrop-blur-[2px] text-white"
-          aria-label="Tap to start snake"
-          style={{ touchAction: "none" }}
+        <div
+          className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-end pb-24 bg-black/25 backdrop-blur-[2px]"
         >
-          <div className="pointer-events-none flex flex-col items-center gap-3 rounded-2xl bg-white/95 px-6 py-5 text-foreground shadow-2xl">
+          <div className="pointer-events-auto flex flex-col items-center gap-3 rounded-2xl bg-white/95 px-6 py-5 text-foreground shadow-2xl">
             <div className="text-[10px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
               Mobile Controls
             </div>
-            <div className="font-display text-2xl leading-none">Tap to Start</div>
+            <div className="font-display text-2xl leading-none">Ready to Play?</div>
             <div className="text-[11px] leading-relaxed text-muted-foreground text-center max-w-[220px]">
-              Drag your finger anywhere to steer the snake. Use the pause button any time.
+              Drag your finger anywhere to steer the snake, or skip straight to the portfolio.
             </div>
-            <span
-              className="mt-1 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-white"
-              style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
-              Start Playing
-            </span>
+            <div className="mt-1 flex flex-col items-stretch gap-2 w-full">
+              <button
+                onPointerDown={(e) => {
+                  const rect = wrapRef.current?.getBoundingClientRect();
+                  if (rect) {
+                    targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+                    hasInputRef.current = true;
+                    lastInputAtRef.current = performance.now();
+                  }
+                  setMobileStarted(true);
+                  setPaused(false);
+                }}
+                className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-white"
+                style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
+                Start Playing
+              </button>
+              <button
+                onClick={onEnter}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-white px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-foreground"
+              >
+                Enter the Portfolio →
+              </button>
+            </div>
           </div>
-        </button>
+        </div>
       )}
 
       {/* Pause overlay */}
