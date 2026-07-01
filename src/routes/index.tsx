@@ -566,6 +566,178 @@ function SceneLabel({ n, title }: { n: string; title: string }) {
 /* ============================================================
    HERO — asymmetrical, huge typography + floating card
    ============================================================ */
+/* ============================================================
+   HERO SNAKE LAYER — full-hero playful game background
+   ============================================================ */
+const HERO_PELLETS = [
+  "Research", "AI", "Fintech", "Systems", "Strategy", "Prototype",
+  "Figma", "UX", "UI", "Ship",
+] as const;
+type HeroDir = { x: -1 | 0 | 1; y: -1 | 0 | 1 };
+
+function HeroSnakeLayer() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [dims, setDims] = useState({ w: 0, h: 0 });
+  const CELL = 22;
+  const cols = Math.max(10, Math.floor(dims.w / CELL));
+  const rows = Math.max(8, Math.floor(dims.h / CELL));
+
+  const [snake, setSnake] = useState<{ x: number; y: number }[]>([
+    { x: 4, y: 4 }, { x: 3, y: 4 }, { x: 2, y: 4 },
+  ]);
+  const dirRef = useRef<HeroDir>({ x: 1, y: 0 });
+  const [started, setStarted] = useState(false);
+  const [pellet, setPellet] = useState<{ x: number; y: number; label: string }>({
+    x: 10, y: 5, label: HERO_PELLETS[0],
+  });
+  const [collected, setCollected] = useState<string[]>([]);
+  const pelletIdxRef = useRef(1);
+
+  // measure hero
+  useEffect(() => {
+    if (!wrapRef.current) return;
+    const el = wrapRef.current;
+    const update = () => setDims({ w: el.clientWidth, h: el.clientHeight });
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const spawnPellet = (occupied: { x: number; y: number }[]) => {
+    for (let i = 0; i < 300; i++) {
+      const c = {
+        x: 1 + Math.floor(Math.random() * (cols - 2)),
+        y: 1 + Math.floor(Math.random() * (rows - 2)),
+      };
+      if (!occupied.some((s) => s.x === c.x && s.y === c.y)) {
+        const label = HERO_PELLETS[pelletIdxRef.current % HERO_PELLETS.length];
+        pelletIdxRef.current += 1;
+        setPellet({ ...c, label });
+        return;
+      }
+    }
+  };
+
+  // arrow-key start & control (global)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const map: Record<string, HeroDir> = {
+        ArrowUp: { x: 0, y: -1 },
+        ArrowDown: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 },
+        ArrowRight: { x: 1, y: 0 },
+      };
+      const nd = map[e.key];
+      if (!nd) return;
+      // don't hijack when user is typing
+      const tgt = e.target as HTMLElement | null;
+      if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
+      e.preventDefault();
+      const d = dirRef.current;
+      if (nd.x === -d.x && nd.y === -d.y && started) return;
+      dirRef.current = nd;
+      setStarted(true);
+    };
+    window.addEventListener("keydown", onKey, { passive: false });
+    return () => window.removeEventListener("keydown", onKey);
+  }, [started]);
+
+  // tick
+  useEffect(() => {
+    if (!started || cols < 4 || rows < 4) return;
+    const id = window.setInterval(() => {
+      setSnake((prev) => {
+        const head = prev[0];
+        const d = dirRef.current;
+        let nx = head.x + d.x;
+        let ny = head.y + d.y;
+        if (nx < 0) nx = cols - 1;
+        if (ny < 0) ny = rows - 1;
+        if (nx >= cols) nx = 0;
+        if (ny >= rows) ny = 0;
+        const newHead = { x: nx, y: ny };
+        const ate = nx === pellet.x && ny === pellet.y;
+        const next = [newHead, ...prev];
+        if (!ate) next.pop();
+        if (ate) {
+          setCollected((c) => (c.includes(pellet.label) ? c : [...c, pellet.label]));
+          spawnPellet(next);
+        }
+        return next;
+      });
+    }, 110);
+    return () => window.clearInterval(id);
+  }, [started, pellet, cols, rows]);
+
+  return (
+    <div
+      ref={wrapRef}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
+    >
+      {dims.w > 0 && (
+        <svg
+          width={dims.w}
+          height={dims.h}
+          className="absolute inset-0"
+          style={{ opacity: 0.9 }}
+        >
+          {/* pellet */}
+          <g
+            transform={`translate(${pellet.x * CELL + CELL / 2}, ${pellet.y * CELL + CELL / 2})`}
+          >
+            <circle r={CELL * 0.42} fill="#4F46E5" opacity={0.14} />
+            <circle r={CELL * 0.22} fill="#4F46E5" opacity={0.55}>
+              <animate attributeName="r" values={`${CELL * 0.18};${CELL * 0.28};${CELL * 0.18}`} dur="1.4s" repeatCount="indefinite" />
+            </circle>
+            <text
+              y={-CELL * 0.9}
+              textAnchor="middle"
+              fontSize={10}
+              fontWeight={700}
+              letterSpacing={1.4}
+              fill="#4F46E5"
+              style={{ textTransform: "uppercase" }}
+            >
+              {pellet.label}
+            </text>
+          </g>
+
+          {/* snake body */}
+          {snake.map((s, i) => {
+            const isHead = i === 0;
+            const size = CELL - 4;
+            return (
+              <rect
+                key={i}
+                x={s.x * CELL + 2}
+                y={s.y * CELL + 2}
+                width={size}
+                height={size}
+                rx={6}
+                fill={isHead ? "#111827" : "#4F46E5"}
+                opacity={isHead ? 0.85 : Math.max(0.12, 0.55 - i * 0.02)}
+              />
+            );
+          })}
+        </svg>
+      )}
+
+      {/* corner hint */}
+      <div className="pointer-events-none absolute bottom-4 right-4 z-10 flex items-center gap-2 rounded-full border border-border bg-white/80 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground backdrop-blur-md">
+        <span className="inline-flex items-center gap-0.5">
+          <kbd className="rounded border border-border bg-white px-1 text-[10px] text-foreground">←</kbd>
+          <kbd className="rounded border border-border bg-white px-1 text-[10px] text-foreground">↑</kbd>
+          <kbd className="rounded border border-border bg-white px-1 text-[10px] text-foreground">↓</kbd>
+          <kbd className="rounded border border-border bg-white px-1 text-[10px] text-foreground">→</kbd>
+        </span>
+        <span>{started ? `${collected.length}/${HERO_PELLETS.length} collected` : "Press arrow keys to play"}</span>
+      </div>
+    </div>
+  );
+}
+
 function SceneHero({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
   return (
