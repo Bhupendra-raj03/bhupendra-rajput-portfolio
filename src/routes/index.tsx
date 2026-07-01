@@ -1706,7 +1706,33 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               Close ✕
             </button>
             {project.overview ? (
-              <ProjectOverviewBento project={project} />
+              <>
+                <ProjectOverviewBento project={project} />
+                {(project.website || project.href) && (
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {project.website && (
+                      <a
+                        href={project.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-primary/25 transition-transform hover:-translate-y-0.5"
+                      >
+                        Visit Website <span aria-hidden>→</span>
+                      </a>
+                    )}
+                    {project.href && (
+                      <a
+                        href={project.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-5 py-2.5 text-[13px] font-semibold text-primary transition-transform hover:-translate-y-0.5"
+                      >
+                        View Full Case Study on Behance <span aria-hidden>→</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </>
             ) : (
             <>
             <div className="mt-4 grid grid-cols-3 gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
