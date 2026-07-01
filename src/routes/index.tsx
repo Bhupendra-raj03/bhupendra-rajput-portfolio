@@ -349,6 +349,10 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         backgroundImage:
           "linear-gradient(to right, rgba(79,70,229,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(79,70,229,0.07) 1px, transparent 1px)",
         backgroundSize: "20px 20px",
+        touchAction: "none",
+        overscrollBehavior: "none",
+        WebkitUserSelect: "none",
+        userSelect: "none",
       }}
     >
 
@@ -535,9 +539,19 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       {/* Mobile Tap-to-Start gate */}
       {isMobile && !mobileStarted && (
         <button
-          onClick={() => { setMobileStarted(true); setPaused(false); }}
+          onPointerDown={(e) => {
+            const rect = wrapRef.current?.getBoundingClientRect();
+            if (rect) {
+              targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+              hasInputRef.current = true;
+              lastInputAtRef.current = performance.now();
+            }
+            setMobileStarted(true);
+            setPaused(false);
+          }}
           className="absolute inset-0 z-30 flex flex-col items-center justify-end pb-24 bg-black/25 backdrop-blur-[2px] text-white"
           aria-label="Tap to start snake"
+          style={{ touchAction: "none" }}
         >
           <div className="pointer-events-none flex flex-col items-center gap-3 rounded-2xl bg-white/95 px-6 py-5 text-foreground shadow-2xl">
             <div className="text-[10px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
