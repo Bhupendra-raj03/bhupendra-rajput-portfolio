@@ -2390,7 +2390,7 @@ function Footer() {
       <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-3 px-6 text-[12.5px] text-muted-foreground md:flex-row md:px-10">
         <div>© {new Date().getFullYear()} Bhupendra Rajput · Designed & built in Figma + code.</div>
         <div className="flex items-center gap-4">
-          <a href="#" className="hover:text-foreground">LinkedIn</a>
+          <a href="https://www.linkedin.com/in/bhupendra-rajput-4872902b3/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">LinkedIn</a>
           <a href="#" className="hover:text-foreground">Dribbble</a>
           <a href="#" className="hover:text-foreground">Read.cv</a>
         </div>
