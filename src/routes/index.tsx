@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import onetapCover from "@/assets/onetap-cover.png.asset.json";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   motion,
@@ -802,6 +803,7 @@ type Project = {
   tags: string[];
   from: string;
   to: string;
+  cover?: string;
   summary: string;
   problem: string;
   work: string[];
@@ -819,6 +821,7 @@ const PROJECTS: Project[] = [
     tags: ["Fintech", "Payments", "Onboarding"],
     from: "#4F46E5",
     to: "#00D4FF",
+    cover: onetapCover.url,
     summary:
       "A one-tap payment experience that removes friction from small, repeated payments without losing the confidence users need in a financial moment.",
     problem:
@@ -962,6 +965,16 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
       className="group relative block aspect-[2/3] w-full overflow-hidden rounded-3xl border border-border text-left shadow-[0_20px_60px_-30px_rgba(17,24,39,0.4)]"
       style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
     >
+      {project.cover && (
+        <img
+          src={project.cover}
+          alt={`${project.brand} cover`}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      {project.cover && (
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/40" />
+      )}
       <div className="absolute inset-0 opacity-30 mix-blend-overlay">
         <div className="absolute inset-0 grid-bg" />
       </div>
