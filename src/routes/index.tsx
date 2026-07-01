@@ -2391,8 +2391,8 @@ function Footer() {
         <div>© {new Date().getFullYear()} Bhupendra Rajput · Designed & built in Figma + code.</div>
         <div className="flex items-center gap-4">
           <a href="https://www.linkedin.com/in/bhupendra-rajput-4872902b3/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">LinkedIn</a>
-          <a href="#" className="hover:text-foreground">Dribbble</a>
-          <a href="#" className="hover:text-foreground">Read.cv</a>
+          <a href="https://www.behance.net/bhupendrarajput03" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Behance</a>
+          <a href={cvAsset.url} download="Bhupendra_Rajput_UI_UX_Designer.pdf" className="hover:text-foreground">Read.cv</a>
         </div>
       </div>
     </footer>
