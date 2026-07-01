@@ -1296,6 +1296,7 @@ const PROJECTS: Project[] = [
     from: "#FF6B6B",
     to: "#FFD93D",
     cover: skillnestCover.url,
+    href: "https://www.behance.net/gallery/249173749/SkillNest-Workshop-Booking-App-Remake",
     kind: "concept",
     kindLabel: "Concept Project · Self-Initiated Case Study",
     context:
