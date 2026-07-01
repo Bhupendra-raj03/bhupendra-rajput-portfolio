@@ -80,7 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Bhupendra Rajput — UI/UX Designer | Fintech & AI Product Design" },
       { name: "description", content: "An interactive portfolio experience by Bhupendra Rajput — UI/UX designer specializing in fintech, AI products, and design systems." },
       { name: "author", content: "Bhupendra Rajput" },
-      { name: "theme-color", content: "#080B12" },
+      { name: "theme-color", content: "#FAFAF7" },
       { property: "og:title", content: "Bhupendra Rajput — UI/UX Designer" },
       { property: "og:description", content: "Designing experiences that feel effortless. Fintech UX · AI Product Design · Design Systems." },
       { property: "og:type", content: "website" },
