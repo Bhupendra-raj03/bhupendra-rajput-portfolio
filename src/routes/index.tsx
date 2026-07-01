@@ -2389,7 +2389,7 @@ const MILESTONES = [
   },
   {
     id: "propflop",
-    title: "AI Product Experience Through PropFlop AI",
+    title: "AI Product Experience Through PropFlo AI",
     story: "Designed an AI copilot that feels like a knowledgeable friend, not a black box. Focused on making complex predictions feel conversational and trustworthy.",
     lesson: "The best AI products don't feel like AI. They feel like a really smart colleague who happens to be available 24/7.",
     skill: "AI Product Design",
