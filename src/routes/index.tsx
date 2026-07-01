@@ -63,6 +63,184 @@ function Portfolio() {
 const SKILL_PELLETS = ["Research", "AI", "Fintech", "Systems", "Strategy", "Prototype"] as const;
 type SkillPellet = (typeof SKILL_PELLETS)[number];
 
+type Cell = { x: number; y: number };
+type Dir = { x: 1 | -1 | 0; y: 1 | -1 | 0 };
+
+const HERO_COLS = 56;
+const HERO_ROWS = 22;
+
+function HeroSnakeGame() {
+  const [snake, setSnake] = useState<Cell[]>(() => {
+    const y = Math.floor(HERO_ROWS / 2);
+    return [
+      { x: 10, y }, { x: 9, y }, { x: 8, y }, { x: 7, y }, { x: 6, y },
+    ];
+  });
+  const dirRef = useRef<Dir>({ x: 1, y: 0 });
+  const [pellet, setPellet] = useState<Cell>({ x: 40, y: 6 });
+  const [pelletIdx, setPelletIdx] = useState(0);
+  const [collected, setCollected] = useState<SkillPellet[]>([]);
+  const [interactive, setInteractive] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  const currentLabel = SKILL_PELLETS[pelletIdx % SKILL_PELLETS.length];
+
+  const spawnPellet = (occupied: Cell[]) => {
+    for (let i = 0; i < 200; i++) {
+      const c = {
+        x: 2 + Math.floor(Math.random() * (HERO_COLS - 4)),
+        y: 2 + Math.floor(Math.random() * (HERO_ROWS - 4)),
+      };
+      if (!occupied.some((s) => s.x === c.x && s.y === c.y)) {
+        setPellet(c);
+        return;
+      }
+    }
+  };
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSnake((prev) => {
+        const head = prev[0];
+        let dir = dirRef.current;
+        if (!interactive) {
+          const dx = pellet.x - head.x;
+          const dy = pellet.y - head.y;
+          const options: Dir[] = [];
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            if (dx !== 0) options.push({ x: dx > 0 ? 1 : -1, y: 0 });
+            if (dy !== 0) options.push({ x: 0, y: dy > 0 ? 1 : -1 });
+          } else {
+            if (dy !== 0) options.push({ x: 0, y: dy > 0 ? 1 : -1 });
+            if (dx !== 0) options.push({ x: dx > 0 ? 1 : -1, y: 0 });
+          }
+          options.push({ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 });
+          for (const o of options) {
+            const nx = head.x + o.x;
+            const ny = head.y + o.y;
+            const reverses = prev[1] && nx === prev[1].x && ny === prev[1].y;
+            const wall = nx < 0 || ny < 0 || nx >= HERO_COLS || ny >= HERO_ROWS;
+            const self = prev.some((s, i) => i < prev.length - 1 && s.x === nx && s.y === ny);
+            if (!reverses && !wall && !self) { dir = o as Dir; break; }
+          }
+          dirRef.current = dir;
+        }
+        let nx = head.x + dir.x;
+        let ny = head.y + dir.y;
+        if (nx < 0) nx = HERO_COLS - 1;
+        if (ny < 0) ny = HERO_ROWS - 1;
+        if (nx >= HERO_COLS) nx = 0;
+        if (ny >= HERO_ROWS) ny = 0;
+        const newHead = { x: nx, y: ny };
+        const ate = nx === pellet.x && ny === pellet.y;
+        const next = [newHead, ...prev];
+        if (!ate) next.pop();
+        if (ate) {
+          const label = SKILL_PELLETS[pelletIdx % SKILL_PELLETS.length];
+          setCollected((c) => (c.includes(label) ? c : [...c, label]));
+          setFlash(`+${label}`);
+          setTimeout(() => setFlash(null), 900);
+          setPelletIdx((i) => i + 1);
+          spawnPellet(next);
+        }
+        return next;
+      });
+    }, 110);
+    return () => window.clearInterval(id);
+  }, [pellet, pelletIdx, interactive]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const map: Record<string, Dir> = {
+        ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 },
+        ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
+        w: { x: 0, y: -1 }, s: { x: 0, y: 1 },
+        a: { x: -1, y: 0 }, d: { x: 1, y: 0 },
+      };
+      const nx = map[e.key];
+      if (!nx) return;
+      e.preventDefault();
+      if (!interactive) setInteractive(true);
+      const d = dirRef.current;
+      if (nx.x === -d.x && nx.y === -d.y) return;
+      dirRef.current = nx;
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [interactive]);
+
+  return (
+    <>
+      <svg
+        aria-hidden
+        viewBox={`0 0 ${HERO_COLS} ${HERO_ROWS}`}
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+      >
+        <defs>
+          <linearGradient id="heroSnakeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#4F46E5" />
+            <stop offset="100%" stopColor="#00D4FF" />
+          </linearGradient>
+        </defs>
+        <rect
+          x={pellet.x + 0.15} y={pellet.y + 0.15}
+          width={0.7} height={0.7} rx={0.12}
+          fill="#FF6B6B" opacity={0.9}
+        >
+          <animate attributeName="opacity" values="0.55;1;0.55" dur="1.2s" repeatCount="indefinite" />
+        </rect>
+        {snake.map((s, i) => (
+          <rect
+            key={i}
+            x={s.x + 0.08} y={s.y + 0.08}
+            width={0.84} height={0.84} rx={0.14}
+            fill="url(#heroSnakeGrad)"
+            opacity={i === 0 ? 0.95 : Math.max(0.25, 0.9 - i * 0.03)}
+          />
+        ))}
+      </svg>
+
+      <div
+        className="pointer-events-none absolute z-[1] rounded-md bg-white/90 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-foreground shadow"
+        style={{
+          left: `${((pellet.x + 0.5) / HERO_COLS) * 100}%`,
+          top: `${(pellet.y / HERO_ROWS) * 100}%`,
+          transform: "translate(-50%, -140%)",
+        }}
+      >
+        {currentLabel}
+      </div>
+
+      <div className="pointer-events-none absolute bottom-4 left-4 z-[5] flex items-center gap-2 md:bottom-6 md:left-6">
+        <div className="flex items-center gap-1.5 rounded-full border border-border bg-white/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-xl">
+          <span className="text-[color:var(--primary)]">
+            {interactive ? "You're driving" : "Auto"}
+          </span>
+          <span className="h-1 w-1 rounded-full bg-border" />
+          <span className="hidden sm:inline">Press ↑ ↓ ← → to play</span>
+          <span className="sm:hidden">Arrows to play</span>
+        </div>
+        <div className="flex items-center gap-1 rounded-full border border-border bg-white/85 px-2.5 py-1 text-[10px] font-semibold tabular-nums text-foreground backdrop-blur-xl">
+          🐍 {collected.length}/{SKILL_PELLETS.length}
+        </div>
+        <AnimatePresence>
+          {flash && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="rounded-full bg-[color:var(--primary)] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white"
+            >
+              {flash}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}
+
 
 
 /* ============================================================
