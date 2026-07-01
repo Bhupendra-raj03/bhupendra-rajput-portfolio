@@ -2608,7 +2608,9 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
         <Reveal delay={0.3}>
           <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
             <a
-              href="mailto:bhupendrar255@gmail.com"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=bhupendrar255@gmail.com"
+              target="_blank"
+              rel="noopener noreferrer"
               className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
             >
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
