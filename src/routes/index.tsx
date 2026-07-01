@@ -261,7 +261,7 @@ function XPSystem() {
           </motion.div>
         ))}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 
