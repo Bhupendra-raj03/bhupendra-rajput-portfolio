@@ -135,8 +135,6 @@ function PortfolioInner({
 /* ============================================================
    ENTRY OVERLAY
    ============================================================ */
-type BlockDef = { id: string; label: string; x: number; y: number };
-
 function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const centerRef = useRef<HTMLDivElement | null>(null);
