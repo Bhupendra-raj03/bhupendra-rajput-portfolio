@@ -288,8 +288,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       <div ref={wrapRef} className="absolute inset-0 cursor-none">
         {/* Snake body */}
         {(() => {
-          const STEP = 6;
-          const SEG = 22;
+          const STEP = 3;
+          const SEG = 18;
           const blocks: Array<{ x: number; y: number; i: number }> = [];
           for (let i = 0; i < trail.length; i += STEP) {
             blocks.push({ x: trail[i].x, y: trail[i].y, i });
@@ -303,9 +303,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
           return (
             <div className="pointer-events-none absolute inset-0">
               {blocks.slice(1).reverse().map((b, idx, arr) => {
-                // pixel-style circular segments, fading toward tail
+                // pixel block segments, fading toward tail
                 const t = arr.length > 0 ? idx / arr.length : 0;
-                const size = SEG - Math.round((1 - t) * 6);
+                const size = SEG - Math.round((1 - t) * 4);
                 const isSoft = b.i > blocks.length * 0.6 * STEP;
                 return (
                   <div
@@ -316,12 +316,12 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                       top: b.y - size / 2,
                       width: size,
                       height: size,
-                      borderRadius: "50%",
+                      borderRadius: 2,
                       background: isSoft
-                        ? "linear-gradient(180deg,#A5B4FC 0%,#818CF8 100%)"
-                        : "linear-gradient(180deg,#6366F1 0%,#4F46E5 100%)",
+                        ? "#818CF8"
+                        : "#4F46E5",
                       boxShadow:
-                        "inset 0 1.5px 0 rgba(255,255,255,0.4), inset 0 -2px 0 rgba(49,46,129,0.4), 0 3px 8px rgba(79,70,229,0.22)",
+                        "inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1.5px 0 rgba(49,46,129,0.35), 0 2px 6px rgba(79,70,229,0.18)",
                     }}
                   />
                 );
@@ -330,15 +330,14 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                 <div
                   className="absolute"
                   style={{
-                    left: head.x - (SEG + 4) / 2,
-                    top: head.y - (SEG + 4) / 2,
-                    width: SEG + 4,
-                    height: SEG + 4,
-                    borderRadius: "50%",
-                    background:
-                      "linear-gradient(180deg,#6366F1 0%,#4F46E5 55%,#4338CA 100%)",
+                    left: head.x - (SEG + 2) / 2,
+                    top: head.y - (SEG + 2) / 2,
+                    width: SEG + 2,
+                    height: SEG + 2,
+                    borderRadius: 3,
+                    background: "#4F46E5",
                     boxShadow:
-                      "inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2.5px 0 rgba(49,46,129,0.45), 0 6px 14px rgba(79,70,229,0.35)",
+                      "inset 0 1.5px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(49,46,129,0.4), 0 4px 12px rgba(79,70,229,0.30)",
                   }}
                 >
                   {/* pixel smiley face */}
