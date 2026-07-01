@@ -5,6 +5,7 @@ import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
 import designFrameAsset from "@/assets/design-frame.png.asset.json";
 import resultFrameAsset from "@/assets/result-frame.png.asset.json";
 import researchFrameAsset from "@/assets/research-frame.png.asset.json";
+import cvAsset from "@/assets/Bhupendra_Rajput_CV.pdf.asset.json";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   motion,
@@ -528,10 +529,11 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
           🐍 <span className="tabular-nums text-foreground">{4 + visitedCount * 2}</span>
         </span>
         <a
-          href="#contact"
+          href={cvAsset.url}
+          download="Bhupendra_Rajput_UI_UX_Designer.pdf"
           className="ml-1 rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
         >
-          Let's talk →
+          Download CV ↓
         </a>
       </nav>
     </header>
@@ -648,7 +650,7 @@ function SceneHero({ onView }: { onView: () => void }) {
               <MagneticButton href="#projects" primary>
                 See selected work →
               </MagneticButton>
-              <MagneticButton href="#contact">Book intro call</MagneticButton>
+              <MagneticButton href={cvAsset.url} download="Bhupendra_Rajput_UI_UX_Designer.pdf">Download CV ↓</MagneticButton>
             </div>
           </Reveal>
         </div>
@@ -720,8 +722,8 @@ function ScrambleWord({ word }: { word: string }) {
 }
 
 function MagneticButton({
-  children, href, primary,
-}: { children: ReactNode; href: string; primary?: boolean }) {
+  children, href, primary, download,
+}: { children: ReactNode; href: string; primary?: boolean; download?: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -731,6 +733,7 @@ function MagneticButton({
     <motion.a
       ref={ref}
       href={href}
+      download={download}
       style={{ x: sx, y: sy }}
       onPointerMove={(e) => {
         if (!ref.current) return;
