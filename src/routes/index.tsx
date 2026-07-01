@@ -802,6 +802,7 @@ type Project = {
   tags: string[];
   from: string;
   to: string;
+  cover?: string;
   summary: string;
   problem: string;
   work: string[];
@@ -819,6 +820,7 @@ const PROJECTS: Project[] = [
     tags: ["Fintech", "Payments", "Onboarding"],
     from: "#4F46E5",
     to: "#00D4FF",
+    cover: onetapCover.url,
     summary:
       "A one-tap payment experience that removes friction from small, repeated payments without losing the confidence users need in a financial moment.",
     problem:
