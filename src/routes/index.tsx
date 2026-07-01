@@ -2132,13 +2132,6 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
           </div>
         </Reveal>
 
-        <div className="mt-16 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {["Figma", "FigJam", "Adobe Suite", "Notion"].map((tool) => (
-            <div key={tool} className="rounded-2xl border border-border bg-white/70 px-4 py-3 text-[12.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">
-              {tool}
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   );
