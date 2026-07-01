@@ -345,7 +345,7 @@ function Nav() {
     <motion.nav
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ delay: 1.6, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ delay: 0.2, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
       className="fixed left-1/2 top-6 z-50 -translate-x-1/2"
     >
       <div className="glass flex items-center gap-1 rounded-full px-2 py-2 shadow-2xl">
@@ -394,11 +394,11 @@ function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.7, duration: 0.6 }}
+            transition={{ delay: 0.1, duration: 0.6 }}
             className="mb-6 inline-flex items-center gap-3 rounded-full border border-border bg-surface/50 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse-glow" />
-            Level 01 · Discover the Designer
+            Level 01 · Meet the Designer
           </motion.div>
 
           <h1 className="text-hero">
@@ -489,7 +489,7 @@ function ProfileCard() {
     <motion.div
       initial={{ opacity: 0, y: 30, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ delay: 2.15, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ delay: 0.5, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
       className="mx-auto w-full max-w-md perspective-[1200px]"
     >
       <motion.div
@@ -541,7 +541,7 @@ function ProfileCard() {
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: "78%" }}
-                transition={{ delay: 2.6, duration: 1.2, ease: "easeOut" }}
+                transition={{ delay: 0.9, duration: 1.2, ease: "easeOut" }}
                 className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
               />
             </div>
@@ -566,7 +566,7 @@ function ScrollHint() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ delay: 3, duration: 0.6 }}
+      transition={{ delay: 1.2, duration: 0.6 }}
       className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
     >
       <span>scroll to explore</span>
