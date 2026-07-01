@@ -1167,6 +1167,7 @@ const PROJECTS: Project[] = [
     to: "#4F46E5",
     kind: "real",
     kindLabel: "Real Client Project · Live",
+    website: "https://www.lucaplus.com/",
     cover: lucaCover.url,
     context:
       "Client engagement. Live product. I owned the homepage experience — communication, trust and conversion — collaborating with product, marketing and engineering.",
