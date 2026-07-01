@@ -146,6 +146,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const segRef = useRef<Array<{ x: number; y: number }>>([]);
   const rafRef = useRef<number | null>(null);
   const foodIdRef = useRef(1);
+  const hasInputRef = useRef(false);
+  const autoAngleRef = useRef(0);
 
   const FOOD_WORDS = [
     "UX", "AI", "UI", "Figma", "Product", "Research", "Systems",
@@ -253,13 +255,63 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   }, [growth]);
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
+    const setFromClient = (clientX: number, clientY: number) => {
       const rect = wrapRef.current?.getBoundingClientRect();
       if (!rect) return;
-      targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      targetRef.current = { x: clientX - rect.left, y: clientY - rect.top };
+      hasInputRef.current = true;
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    const onMouse = (e: MouseEvent) => setFromClient(e.clientX, e.clientY);
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0] ?? e.changedTouches[0];
+      if (t) setFromClient(t.clientX, t.clientY);
+    };
+    const onPointer = (e: PointerEvent) => setFromClient(e.clientX, e.clientY);
+    window.addEventListener("mousemove", onMouse);
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", onMouse);
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+    };
+  }, []);
+
+  // Auto-orbit: when no cursor/touch input (mobile idle, or before first touch),
+  // drive the snake in a smooth ellipse around the centre so it's always alive.
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (rect && !hasInputRef.current) {
+        autoAngleRef.current += dt * 0.6;
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const rx = Math.min(rect.width, 700) * 0.34;
+        const ry = Math.min(rect.height, 520) * 0.32;
+        targetRef.current = {
+          x: cx + Math.cos(autoAngleRef.current) * rx,
+          y: cy + Math.sin(autoAngleRef.current * 1.15) * ry,
+        };
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    // On mobile: treat as no cursor available, keep auto-orbit even after taps by resetting flag
+    const isCoarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+    let resetInt: ReturnType<typeof setInterval> | null = null;
+    if (isCoarse) {
+      resetInt = setInterval(() => { hasInputRef.current = false; }, 1600);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      if (resetInt) clearInterval(resetInt);
+    };
   }, []);
 
   return (
