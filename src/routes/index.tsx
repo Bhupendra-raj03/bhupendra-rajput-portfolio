@@ -1,69 +1,90 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useScroll, useSpring, useTransform, AnimatePresence } from "motion/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  AnimatePresence,
+} from "motion/react";
 
 export const Route = createFileRoute("/")({
   component: Portfolio,
 });
 
-/* ============================================================
+/* ================================================================
    PORTFOLIO — Bhupendra Rajput
-   ============================================================ */
+   "Maximum Information, Minimum Scroll"
+   ================================================================ */
+
+type DiscoverKind = "tab" | "project" | "contact";
+type Discovery = { id: string; kind: DiscoverKind; label: string };
+
+const TOTAL_DISCOVERIES = 9; // 4 tabs + 4 projects + 1 contact
 
 function Portfolio() {
   const [booted, setBooted] = useState(false);
-  const [secret, setSecret] = useState(false);
-  const [visitedWorlds, setVisitedWorlds] = useState<Set<string>>(new Set());
+  const [discoveries, setDiscoveries] = useState<Discovery[]>([]);
+  const [openProject, setOpenProject] = useState<string | null>(null);
 
-  // trigger secret when all 4 worlds visited
-  useEffect(() => {
-    if (visitedWorlds.size >= 4 && !secret) {
-      const t = setTimeout(() => setSecret(true), 400);
-      return () => clearTimeout(t);
-    }
-  }, [visitedWorlds, secret]);
+  const discover = (d: Discovery) => {
+    setDiscoveries((prev) =>
+      prev.find((p) => p.id === d.id) ? prev : [...prev, d]
+    );
+  };
 
   return (
     <div className="relative min-h-screen bg-background text-foreground grain-overlay">
-      <AnimatePresence>{!booted && <Preloader onDone={() => setBooted(true)} />}</AnimatePresence>
+      <AnimatePresence>
+        {!booted && <Preloader onDone={() => setBooted(true)} />}
+      </AnimatePresence>
 
       <MouseGlow />
       {booted && <CursorTrail />}
-      {booted && <XPSystem />}
       <FloatingBlobs />
 
       <Nav />
+      {booted && (
+        <PortfolioRadar
+          discoveries={discoveries}
+          total={TOTAL_DISCOVERIES}
+        />
+      )}
 
       <main className="relative z-10">
-        <Hero />
-        <MarqueeStrip />
-        <SkillTree />
-        <QuestLog />
-        <ProjectWorlds onVisit={(id) => setVisitedWorlds((p) => new Set(p).add(id))} />
-        <CaseStudyPreviews />
-        <About />
-        <Finale />
+        <HeroDashboard onDiscover={discover} onOpenProject={setOpenProject} />
+        <ProjectUniverse
+          onDiscover={discover}
+          onOpenProject={setOpenProject}
+        />
+        <Contact onDiscover={discover} />
       </main>
 
-      <AnimatePresence>{secret && <SecretModal onClose={() => setSecret(false)} />}</AnimatePresence>
+      <AnimatePresence>
+        {openProject && (
+          <ProjectModal
+            id={openProject}
+            onClose={() => setOpenProject(null)}
+          />
+        )}
+      </AnimatePresence>
 
-      <footer className="relative z-10 border-t border-border py-8 text-center text-xs text-muted-foreground">
-        <span className="font-mono">© 2026 BHUPENDRA RAJPUT · CRAFTED WITH INTENT</span>
+      <footer className="relative z-10 border-t border-border py-6 text-center text-xs text-muted-foreground">
+        <span className="font-mono">© 2026 · BHUPENDRA RAJPUT · CRAFTED WITH INTENT</span>
       </footer>
     </div>
   );
 }
 
-/* ============================================================
-   PRELOADER — "System Initializing"
-   ============================================================ */
+/* ================================================================
+   PRELOADER — Hello Recruiter
+   ================================================================ */
 
 function Preloader({ onDone }: { onDone: () => void }) {
   return (
     <motion.div
       key="preloader"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.8 } }}
+      exit={{ opacity: 0, transition: { duration: 0.7 } }}
       className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-background px-6"
     >
       <div className="pointer-events-none absolute inset-0 grid-bg" />
@@ -101,7 +122,7 @@ function Preloader({ onDone }: { onDone: () => void }) {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 0.6 }}
+        transition={{ delay: 1.4, duration: 0.6 }}
         className="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono text-[10px] uppercase tracking-[0.35em] text-muted-foreground"
       >
         <span>UI/UX Designer</span>
@@ -116,7 +137,7 @@ function Preloader({ onDone }: { onDone: () => void }) {
       <motion.button
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.9, duration: 0.6 }}
+        transition={{ delay: 1.8, duration: 0.6 }}
         onClick={onDone}
         className="magnetic-btn group relative mt-12 inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-sm font-semibold text-primary-foreground glow-orange"
       >
@@ -127,10 +148,10 @@ function Preloader({ onDone }: { onDone: () => void }) {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 2.3, duration: 0.6 }}
+        transition={{ delay: 2.2, duration: 0.6 }}
         className="absolute bottom-8 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
       >
-        Est. read time · 3 min · Immersive experience
+        Est. 30 sec · Interactive dashboard
       </motion.div>
     </motion.div>
   );
@@ -145,53 +166,11 @@ function PreloaderParticles() {
           className="absolute h-1 w-1 rounded-full bg-primary/60"
           style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%` }}
           animate={{ y: [0, -30, 0], opacity: [0.2, 1, 0.2] }}
-          transition={{ duration: 4 + (i % 5), delay: (i % 7) * 0.3, repeat: Infinity, ease: "easeInOut" }}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* ============================================================
-   CURSOR ENERGY TRAIL — glowing dots that follow the cursor
-   ============================================================ */
-
-type TrailDot = { id: number; x: number; y: number };
-
-function CursorTrail() {
-  const [dots, setDots] = useState<TrailDot[]>([]);
-  const idRef = useRef(0);
-  const lastRef = useRef({ x: 0, y: 0, t: 0 });
-
-  useEffect(() => {
-    const handler = (e: PointerEvent) => {
-      const now = performance.now();
-      const dx = e.clientX - lastRef.current.x;
-      const dy = e.clientY - lastRef.current.y;
-      if (Math.hypot(dx, dy) < 14 && now - lastRef.current.t < 40) return;
-      lastRef.current = { x: e.clientX, y: e.clientY, t: now };
-      const id = ++idRef.current;
-      setDots((d) => [...d.slice(-22), { id, x: e.clientX, y: e.clientY }]);
-      setTimeout(() => setDots((d) => d.filter((p) => p.id !== id)), 700);
-    };
-    window.addEventListener("pointermove", handler);
-    return () => window.removeEventListener("pointermove", handler);
-  }, []);
-
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
-      {dots.map((d, i) => (
-        <motion.span
-          key={d.id}
-          initial={{ opacity: 0.9, scale: 1 }}
-          animate={{ opacity: 0, scale: 0.2 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="absolute h-2 w-2 rounded-full"
-          style={{
-            left: d.x - 4,
-            top: d.y - 4,
-            background: i % 3 === 0 ? "var(--secondary)" : "var(--primary)",
-            boxShadow: `0 0 12px ${i % 3 === 0 ? "var(--secondary)" : "var(--primary)"}`,
+          transition={{
+            duration: 4 + (i % 5),
+            delay: (i % 7) * 0.3,
+            repeat: Infinity,
+            ease: "easeInOut",
           }}
         />
       ))}
@@ -199,75 +178,9 @@ function CursorTrail() {
   );
 }
 
-/* ============================================================
-   XP SYSTEM — pop "+100 XP · SECTION UNLOCKED" on first view
-   ============================================================ */
-
-const XP_SECTIONS: Record<string, string> = {
-  skills: "SKILLS UNLOCKED",
-  quest: "EXPERIENCE UNLOCKED",
-  worlds: "PROJECTS UNLOCKED",
-  case: "CASE STUDIES UNLOCKED",
-  about: "STORY UNLOCKED",
-  contact: "MISSION COMPLETE",
-};
-
-function XPSystem() {
-  const [toasts, setToasts] = useState<{ id: number; label: string }[]>([]);
-  const seenRef = useRef<Set<string>>(new Set());
-  const nextId = useRef(0);
-
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          const id = e.target.id;
-          if (!XP_SECTIONS[id] || seenRef.current.has(id)) return;
-          seenRef.current.add(id);
-          const tid = ++nextId.current;
-          setToasts((t) => [...t, { id: tid, label: XP_SECTIONS[id] }]);
-          setTimeout(() => setToasts((t) => t.filter((x) => x.id !== tid)), 2400);
-        });
-      },
-      { threshold: 0.3 }
-    );
-    Object.keys(XP_SECTIONS).forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
-  }, []);
-
-  return (
-    <div className="pointer-events-none fixed bottom-8 right-8 z-[80] flex flex-col items-end gap-2">
-      <AnimatePresence>
-        {toasts.map((t) => (
-          <motion.div
-            key={t.id}
-            initial={{ opacity: 0, x: 40, scale: 0.95 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 20, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="glass flex items-center gap-3 rounded-2xl border border-primary/30 px-4 py-3 shadow-xl"
-          >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-              <span className="text-sm">✦</span>
-            </div>
-            <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">+100 XP</div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-foreground">{t.label}</div>
-            </div>
-          </motion.div>
-        ))}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/* ============================================================
-   BACKGROUND — Mouse glow + floating blobs
-   ============================================================ */
+/* ================================================================
+   AMBIENT — mouse glow + blobs + cursor trail
+   ================================================================ */
 
 function MouseGlow() {
   const x = useMotionValue(-500);
@@ -291,7 +204,8 @@ function MouseGlow() {
       style={{
         left: sx,
         top: sy,
-        background: "radial-gradient(circle, color-mix(in oklab, var(--primary) 22%, transparent), transparent 65%)",
+        background:
+          "radial-gradient(circle, color-mix(in oklab, var(--primary) 20%, transparent), transparent 65%)",
         filter: "blur(40px)",
       }}
     />
@@ -303,22 +217,161 @@ function FloatingBlobs() {
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div className="absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-primary/10 blur-[120px] animate-float-slow" />
       <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-secondary/10 blur-[140px] animate-float-med" />
-      <div className="absolute bottom-0 left-1/3 h-[420px] w-[420px] rounded-full bg-primary/8 blur-[140px] animate-float-slow" />
     </div>
   );
 }
 
-/* ============================================================
-   NAV — floating glass
-   ============================================================ */
+type TrailDot = { id: number; x: number; y: number };
+function CursorTrail() {
+  const [dots, setDots] = useState<TrailDot[]>([]);
+  const idRef = useRef(0);
+  const lastRef = useRef({ x: 0, y: 0, t: 0 });
+
+  useEffect(() => {
+    const handler = (e: PointerEvent) => {
+      const now = performance.now();
+      const dx = e.clientX - lastRef.current.x;
+      const dy = e.clientY - lastRef.current.y;
+      if (Math.hypot(dx, dy) < 18 && now - lastRef.current.t < 45) return;
+      lastRef.current = { x: e.clientX, y: e.clientY, t: now };
+      const id = ++idRef.current;
+      setDots((d) => [...d.slice(-16), { id, x: e.clientX, y: e.clientY }]);
+      setTimeout(() => setDots((d) => d.filter((p) => p.id !== id)), 600);
+    };
+    window.addEventListener("pointermove", handler);
+    return () => window.removeEventListener("pointermove", handler);
+  }, []);
+
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
+      {dots.map((d, i) => (
+        <motion.span
+          key={d.id}
+          initial={{ opacity: 0.8, scale: 1 }}
+          animate={{ opacity: 0, scale: 0.2 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="absolute h-1.5 w-1.5 rounded-full"
+          style={{
+            left: d.x - 3,
+            top: d.y - 3,
+            background:
+              i % 3 === 0 ? "var(--secondary)" : "var(--primary)",
+            boxShadow: `0 0 10px ${i % 3 === 0 ? "var(--secondary)" : "var(--primary)"}`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ================================================================
+   PORTFOLIO RADAR — corner exploration tracker
+   ================================================================ */
+
+function PortfolioRadar({
+  discoveries,
+  total,
+}: {
+  discoveries: Discovery[];
+  total: number;
+}) {
+  const pct = Math.min(100, Math.round((discoveries.length / total) * 100));
+  const last = discoveries[discoveries.length - 1];
+  const [flash, setFlash] = useState<Discovery | null>(null);
+
+  useEffect(() => {
+    if (!last) return;
+    setFlash(last);
+    const t = setTimeout(() => setFlash(null), 2400);
+    return () => clearTimeout(t);
+  }, [last]);
+
+  const size = 56;
+  const stroke = 4;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+
+  return (
+    <div className="pointer-events-none fixed bottom-6 right-6 z-[80] flex flex-col items-end gap-3">
+      <AnimatePresence>
+        {flash && (
+          <motion.div
+            key={flash.id}
+            initial={{ opacity: 0, x: 30, scale: 0.95 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 20, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 260, damping: 24 }}
+            className="glass flex items-center gap-3 rounded-2xl border border-primary/30 px-4 py-3 shadow-xl"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              ✦
+            </div>
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
+                {flash.kind === "project"
+                  ? "Project Discovered"
+                  : flash.kind === "contact"
+                    ? "Signal Received"
+                    : "Panel Unlocked"}
+              </div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-foreground">
+                {flash.label}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="glass pointer-events-auto flex items-center gap-3 rounded-full px-3 py-2 shadow-xl">
+        <div className="relative" style={{ width: size, height: size }}>
+          <svg width={size} height={size} className="-rotate-90">
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              stroke="rgba(255,255,255,0.08)"
+              strokeWidth={stroke}
+              fill="none"
+            />
+            <motion.circle
+              cx={size / 2}
+              cy={size / 2}
+              r={r}
+              stroke="var(--primary)"
+              strokeWidth={stroke}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={c}
+              initial={{ strokeDashoffset: c }}
+              animate={{ strokeDashoffset: c - (c * pct) / 100 }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+              style={{ filter: "drop-shadow(0 0 6px var(--primary))" }}
+            />
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center font-mono text-[11px] font-semibold text-foreground">
+            {pct}%
+          </div>
+        </div>
+        <div className="pr-1">
+          <div className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground">
+            Portfolio Radar
+          </div>
+          <div className="font-mono text-[10px] text-foreground">
+            {discoveries.length} / {total} discovered
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ================================================================
+   NAV — three anchors only
+   ================================================================ */
 
 const NAV_ITEMS = [
-  { id: "home", label: "Home" },
-  { id: "skills", label: "Skills" },
-  { id: "quest", label: "Experience" },
-  { id: "worlds", label: "Projects" },
-  { id: "case", label: "Case Studies" },
-  { id: "about", label: "About" },
+  { id: "home", label: "Dashboard" },
+  { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -351,14 +404,18 @@ function Nav() {
       <div className="glass flex items-center gap-1 rounded-full px-2 py-2 shadow-2xl">
         <div className="hidden items-center gap-2 pl-3 pr-4 md:flex">
           <span className="h-2 w-2 rounded-full bg-primary animate-pulse-glow" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">BR</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+            BR
+          </span>
         </div>
         {NAV_ITEMS.map((n) => (
           <a
             key={n.id}
             href={`#${n.id}`}
             className={`relative rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:text-sm ${
-              active === n.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              active === n.id
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {active === n.id && (
@@ -376,77 +433,230 @@ function Nav() {
   );
 }
 
-/* ============================================================
-   HERO
-   ============================================================ */
+/* ================================================================
+   HERO DASHBOARD — 100vh, everything above the fold
+   ================================================================ */
 
-function Hero() {
+const STATS = [
+  { label: "Experience", value: "1+ Yr" },
+  { label: "Projects", value: "12+" },
+  { label: "Case Studies", value: "4" },
+  { label: "Industries", value: "Fintech · AI · Market" },
+];
+
+const TABS = [
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "experience", label: "Experience" },
+  { id: "achievements", label: "Achievements" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+function HeroDashboard({
+  onDiscover,
+  onOpenProject,
+}: {
+  onDiscover: (d: Discovery) => void;
+  onOpenProject: (id: string) => void;
+}) {
+  const [tab, setTab] = useState<TabId>("about");
+
+  useEffect(() => {
+    const label = TABS.find((t) => t.id === tab)?.label ?? "";
+    onDiscover({ id: `tab:${tab}`, kind: "tab", label });
+  }, [tab, onDiscover]);
+
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center overflow-hidden px-6 pt-32 md:px-12"
+      className="relative flex min-h-screen items-center overflow-hidden px-6 pt-28 pb-10 md:px-12"
     >
       <div className="absolute inset-0 grid-bg" />
 
-      <div className="relative mx-auto grid w-full max-w-[1400px] gap-16 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-        {/* Left */}
-        <div>
+      <div className="relative mx-auto grid w-full max-w-[1500px] gap-8 lg:grid-cols-[1.15fr_1fr]">
+        {/* LEFT — identity + stats + project strip */}
+        <div className="flex flex-col justify-between gap-8">
+          <div>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1, duration: 0.6 }}
+              className="mb-6 inline-flex items-center gap-3 rounded-full border border-border bg-surface/60 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
+              Available for Product Design Roles
+            </motion.div>
+
+            <h1
+              className="font-display font-semibold leading-[0.9] tracking-tight"
+              style={{ fontSize: "clamp(2.75rem, 7.5vw, 6.5rem)" }}
+            >
+              <MaskLine delay={0.15}>BHUPENDRA</MaskLine>
+              <MaskLine delay={0.25}>
+                <span className="text-primary text-glow-orange">RAJPUT</span>
+              </MaskLine>
+            </h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.55, duration: 0.6 }}
+              className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg"
+            >
+              Product Designer focused on{" "}
+              <span className="text-foreground">Fintech</span>,{" "}
+              <span className="text-foreground">AI</span>, and{" "}
+              <span className="text-foreground">UX Strategy</span>. I turn
+              complex flows into calm, confident experiences.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7, duration: 0.6 }}
+              className="mt-6 flex flex-wrap items-center gap-3"
+            >
+              <a
+                href="#projects"
+                className="magnetic-btn group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground glow-orange"
+              >
+                View Projects
+                <span className="transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </a>
+              <a
+                href="#contact"
+                className="magnetic-btn inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium hover:bg-white/5"
+              >
+                Get in Touch
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Stats row */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.6 }}
-            className="mb-6 inline-flex items-center gap-3 rounded-full border border-border bg-surface/50 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
+            transition={{ delay: 0.85, duration: 0.6 }}
+            className="grid grid-cols-2 gap-3 md:grid-cols-4"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse-glow" />
-            Level 01 · Meet the Designer
+            {STATS.map((s) => (
+              <div
+                key={s.label}
+                className="glass rounded-2xl px-4 py-3"
+              >
+                <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                  {s.label}
+                </div>
+                <div className="mt-1 font-display text-2xl font-semibold text-foreground">
+                  {s.value}
+                </div>
+              </div>
+            ))}
           </motion.div>
 
-          <h1 className="text-hero">
-            <MaskLine delay={0.15}>Designing digital</MaskLine>
-            <MaskLine delay={0.25}>
-              experiences <span className="italic text-primary text-glow-orange">that</span>
-            </MaskLine>
-            <MaskLine delay={0.35}>feel effortless.</MaskLine>
-          </h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.6 }}
-            className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl"
-          >
-            Product Designer focused on <span className="text-foreground">Fintech</span>,{" "}
-            <span className="text-foreground">AI</span>, and{" "}
-            <span className="text-foreground">complex systems</span>. I simplify complexity so users can move with confidence.
-          </motion.p>
-
+          {/* Project strip preview */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.75, duration: 0.6 }}
-            className="mt-10 flex flex-wrap items-center gap-4"
+            transition={{ delay: 1.0, duration: 0.6 }}
           >
-            <a
-              href="#worlds"
-              className="magnetic-btn group relative inline-flex items-center gap-3 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-primary-foreground glow-orange"
-            >
-              View Projects
-              <span className="transition-transform group-hover:translate-x-1">→</span>
-            </a>
-            <a
-              href="#case"
-              className="magnetic-btn inline-flex items-center gap-3 rounded-full border border-border px-7 py-4 text-sm font-medium text-foreground hover:bg-white/5"
-            >
-              Case Studies
-            </a>
+            <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+              <span>Featured Projects</span>
+              <a href="#projects" className="text-primary hover:underline">
+                Explore all →
+              </a>
+            </div>
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+              {PROJECTS.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => onOpenProject(p.id)}
+                  className="group glass relative overflow-hidden rounded-xl p-3 text-left transition-transform hover:-translate-y-0.5"
+                >
+                  <div
+                    className="absolute inset-x-0 top-0 h-0.5 opacity-70"
+                    style={{ background: p.accent }}
+                  />
+                  <div className="font-display text-base font-semibold text-foreground">
+                    {p.name}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+                    {p.tag}
+                  </div>
+                </button>
+              ))}
+            </div>
           </motion.div>
         </div>
 
-        {/* Right — Profile Card */}
-        <ProfileCard />
-      </div>
+        {/* RIGHT — Command Center tabs */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+          className="glass relative overflow-hidden rounded-3xl p-5 md:p-6"
+        >
+          <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary/25 blur-[80px]" />
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-secondary/20 blur-[80px]" />
 
-      <ScrollHint />
+          <div className="relative">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse-glow" />
+                Command Center
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-primary">
+                Live
+              </div>
+            </div>
+
+            {/* Tabs */}
+            <div className="mb-5 flex flex-wrap gap-1 rounded-2xl border border-border bg-background/40 p-1">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`relative flex-1 rounded-xl px-3 py-2 text-xs font-medium transition-colors md:text-sm ${
+                    tab === t.id
+                      ? "text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab === t.id && (
+                    <motion.span
+                      layoutId="tab-active"
+                      className="absolute inset-0 rounded-xl bg-primary"
+                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative">{t.label}</span>
+                </button>
+              ))}
+            </div>
+
+            {/* Tab content */}
+            <div className="min-h-[340px]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  {tab === "about" && <AboutTab />}
+                  {tab === "skills" && <SkillsTab />}
+                  {tab === "experience" && <ExperienceTab />}
+                  {tab === "achievements" && <AchievementsTab />}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }
@@ -466,266 +676,111 @@ function MaskLine({ children, delay = 0 }: { children: React.ReactNode; delay?: 
   );
 }
 
-function ProfileCard() {
-  const ref = useRef<HTMLDivElement>(null);
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const sx = useSpring(rx, { stiffness: 200, damping: 20 });
-  const sy = useSpring(ry, { stiffness: 200, damping: 20 });
+/* -------- Tab content -------- */
 
-  const handleMove = (e: React.PointerEvent) => {
-    const rect = ref.current!.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rx.set(-py * 14);
-    ry.set(px * 18);
-  };
-  const reset = () => {
-    rx.set(0);
-    ry.set(0);
-  };
-
+function AboutTab() {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30, scale: 0.95 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ delay: 0.5, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-      className="mx-auto w-full max-w-md perspective-[1200px]"
-    >
-      <motion.div
-        ref={ref}
-        onPointerMove={handleMove}
-        onPointerLeave={reset}
-        style={{ rotateX: sx, rotateY: sy, transformStyle: "preserve-3d" }}
-        className="glass relative overflow-hidden rounded-3xl p-8"
-      >
-        {/* Glow accents */}
-        <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-primary/30 blur-[80px]" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-secondary/25 blur-[80px]" />
-
-        <div className="relative" style={{ transform: "translateZ(40px)" }}>
-          <div className="mb-6 flex items-center justify-between">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse-glow" />
-              Designer Profile
-            </div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-primary">
-              LVL 01
-            </div>
-          </div>
-
-          <div className="mb-6 flex items-center gap-4">
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary font-display text-2xl font-bold text-background">
-              BR
-              <span className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-primary to-secondary opacity-30 blur-md" />
-            </div>
-            <div>
-              <div className="font-display text-2xl font-semibold leading-tight">Bhupendra Rajput</div>
-              <div className="text-sm text-muted-foreground">UI/UX Designer · India</div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <Stat label="XP" value="1,250+" />
-            <Stat label="Projects" value="12+" />
-            <Stat label="Case Studies" value="4+" />
-            <Stat label="Experience" value="1+ Yr" />
-          </div>
-
-          <div className="mt-6 space-y-2">
-            <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              <span>Mission Progress</span>
-              <span>78%</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: "78%" }}
-                transition={{ delay: 0.9, duration: 1.2, ease: "easeOut" }}
-                className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
-              />
-            </div>
-          </div>
+    <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+      <div>
+        <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.25em] text-primary">
+          Who I am
         </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl border border-border bg-background/40 px-3 py-3">
-      <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{label}</div>
-      <div className="mt-1 font-display text-xl font-semibold">{value}</div>
-    </div>
-  );
-}
-
-function ScrollHint() {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 1.2, duration: 0.6 }}
-      className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
-    >
-      <span>scroll to explore</span>
-      <span className="h-8 w-px bg-gradient-to-b from-muted-foreground to-transparent" />
-    </motion.div>
-  );
-}
-
-/* ============================================================
-   MARQUEE
-   ============================================================ */
-
-function MarqueeStrip() {
-  const items = [
-    "FINTECH UX", "AI PRODUCT DESIGN", "DESIGN SYSTEMS", "USER RESEARCH",
-    "INFORMATION ARCHITECTURE", "PROTOTYPING", "PRODUCT THINKING", "INTERACTION DESIGN",
-  ];
-  const doubled = [...items, ...items];
-  return (
-    <div className="relative overflow-hidden border-y border-border bg-surface/40 py-5">
-      <div className="flex animate-marquee gap-12 whitespace-nowrap font-display text-2xl font-medium md:text-3xl">
-        {doubled.map((t, i) => (
-          <span key={i} className="flex items-center gap-12">
-            <span className={i % 2 === 0 ? "text-foreground" : "text-muted-foreground"}>{t}</span>
-            <span className="h-2 w-2 rounded-full bg-primary" />
-          </span>
-        ))}
+        <p className="text-foreground/90">
+          A product designer drawn to problems where money, intelligence, and
+          trust intersect.
+        </p>
+      </div>
+      <div>
+        <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.25em] text-primary">
+          How I think
+        </div>
+        <p>
+          Interviews → jobs-to-be-done → IA mapping → prototypes → usability →
+          opinionated handoff. Small loops, honest UI.
+        </p>
+      </div>
+      <div>
+        <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.25em] text-primary">
+          Why I design
+        </div>
+        <p>
+          I don't design screens — I design{" "}
+          <span className="text-foreground">confidence</span>. If a user
+          hesitates, I've missed something.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2 pt-2">
+        {["Fintech UX", "AI Products", "Design Systems", "Product Thinking"].map(
+          (t) => (
+            <span
+              key={t}
+              className="rounded-full border border-border bg-background/40 px-3 py-1 text-xs text-foreground"
+            >
+              {t}
+            </span>
+          )
+        )}
       </div>
     </div>
   );
 }
-
-/* ============================================================
-   SKILL TREE
-   ============================================================ */
 
 const SKILLS = [
-  { name: "UX Research", level: 88, projects: 8, desc: "Interviews, usability testing, synthesis." },
-  { name: "Design Systems", level: 92, projects: 6, desc: "Tokens, components, governance." },
-  { name: "Fintech UX", level: 90, projects: 5, desc: "Payments, trust, compliance flows." },
-  { name: "AI UX", level: 82, projects: 4, desc: "Prompting, uncertainty, model surfaces." },
-  { name: "Information Architecture", level: 85, projects: 7, desc: "Hierarchies, wayfinding, taxonomy." },
-  { name: "Wireframing", level: 95, projects: 12, desc: "Rapid low-fi to guide decisions." },
-  { name: "Prototyping", level: 90, projects: 10, desc: "High-fidelity Figma prototypes." },
-  { name: "Figma", level: 96, projects: 12, desc: "Variables, auto-layout, plugins." },
-  { name: "Interaction Design", level: 88, projects: 9, desc: "Motion, states, micro-feedback." },
+  { name: "UX Research", level: 88 },
+  { name: "Design Systems", level: 92 },
+  { name: "Fintech UX", level: 90 },
+  { name: "AI UX", level: 82 },
+  { name: "Wireframing", level: 95 },
+  { name: "Prototyping", level: 90 },
+  { name: "Figma", level: 96 },
+  { name: "Interaction Design", level: 88 },
 ];
 
-function SkillTree() {
-  const [active, setActive] = useState<number | null>(null);
+function SkillsTab() {
   return (
-    <section id="skills" className="relative py-32 px-6 md:px-12">
-      <SectionHeader chip="Level 02 · Unlock" title="Skill Tree" subtitle="Every project sharpened a different node. Hover to inspect." />
-
-      <div className="relative mx-auto mt-20 grid max-w-[1200px] grid-cols-2 gap-4 md:grid-cols-3">
-        {SKILLS.map((s, i) => (
-          <motion.button
-            key={s.name}
-            onMouseEnter={() => setActive(i)}
-            onMouseLeave={() => setActive(null)}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ delay: i * 0.04, duration: 0.5 }}
-            whileHover={{ y: -4 }}
-            className={`glass group relative overflow-hidden rounded-2xl p-6 text-left transition-shadow ${
-              active === i ? "glow-orange" : ""
-            }`}
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                Node · {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="font-mono text-xs text-primary">LVL {Math.round(s.level / 10)}</span>
-            </div>
-            <h3 className="font-display text-xl font-semibold">{s.name}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
-            <div className="mt-4 flex items-center gap-3">
-              <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/5">
-                <motion.div
-                  initial={{ width: 0 }}
-                  whileInView={{ width: `${s.level}%` }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.1 + i * 0.04, duration: 0.9, ease: "easeOut" }}
-                  className={`h-full rounded-full ${i % 2 === 0 ? "bg-primary" : "bg-secondary"}`}
-                />
-              </div>
-              <span className="font-mono text-[10px] text-muted-foreground">{s.projects}× used</span>
-            </div>
-
-            {/* Connection lines pseudo */}
-            <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100">
-              <div className="absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent" />
-            </div>
-          </motion.button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function SectionHeader({ chip, title, subtitle }: { chip: string; title: string; subtitle?: string }) {
-  return (
-    <div className="mx-auto max-w-[1200px]">
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.5 }}
-        className="mb-6 inline-flex items-center gap-3 rounded-full border border-border bg-surface/50 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
-        {chip}
-      </motion.div>
-      <motion.h2
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.6 }}
-        className="text-section"
-      >
-        {title}
-      </motion.h2>
-      {subtitle && (
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1, duration: 0.6 }}
-          className="mt-4 max-w-xl text-lg text-muted-foreground"
+    <div className="grid grid-cols-2 gap-3">
+      {SKILLS.map((s, i) => (
+        <div
+          key={s.name}
+          className="rounded-xl border border-border bg-background/40 p-3"
         >
-          {subtitle}
-        </motion.p>
-      )}
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-medium text-foreground">{s.name}</div>
+            <div className="font-mono text-[10px] text-muted-foreground">
+              {s.level}
+            </div>
+          </div>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/5">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${s.level}%` }}
+              transition={{ delay: i * 0.03, duration: 0.7, ease: "easeOut" }}
+              className={`h-full rounded-full ${i % 2 === 0 ? "bg-primary" : "bg-secondary"}`}
+            />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-/* ============================================================
-   QUEST LOG (Experience)
-   ============================================================ */
-
-const QUESTS = [
+const EXPERIENCE = [
   {
     year: "2024 — Present",
     company: "Averybit Solutions",
-    achievement: "Professional Product Designer",
-    color: "primary",
+    role: "UI/UX Designer",
+    color: "primary" as const,
     points: [
-      "Shipped design systems used across 4 client products",
       "Owned end-to-end product design for fintech dashboards",
-      "Codified product thinking rituals with engineers",
+      "Shipped design systems used across 4 client products",
+      "Codified product-thinking rituals with engineers",
     ],
   },
   {
     year: "2023 — 2024",
     company: "Engineer Sahab Education",
-    achievement: "AI Product Designer",
-    color: "secondary",
+    role: "AI Product Designer",
+    color: "secondary" as const,
     points: [
       "Designed AI-first learning surfaces for 30k+ students",
       "Prototyped model-uncertainty UI patterns",
@@ -734,267 +789,351 @@ const QUESTS = [
   },
 ];
 
-function QuestLog() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const lineHeight = useTransform(scrollYProgress, [0.1, 0.9], ["0%", "100%"]);
-
+function ExperienceTab() {
   return (
-    <section id="quest" className="relative py-32 px-6 md:px-12">
-      <SectionHeader chip="Level 03 · Explore" title="Quest Log" subtitle="Two chapters. Two unlocks. One trajectory." />
-
-      <div ref={ref} className="relative mx-auto mt-20 max-w-[1000px]">
-        {/* Timeline spine */}
-        <div className="absolute left-4 top-0 h-full w-px bg-white/5 md:left-1/2" />
-        <motion.div
-          style={{ height: lineHeight }}
-          className="absolute left-4 top-0 w-px bg-gradient-to-b from-primary via-secondary to-transparent md:left-1/2"
-        />
-
-        <div className="space-y-16">
-          {QUESTS.map((q, i) => (
-            <motion.div
-              key={q.company}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-120px" }}
-              transition={{ duration: 0.7 }}
-              className={`relative grid gap-6 pl-12 md:grid-cols-2 md:pl-0 ${
-                i % 2 === 0 ? "" : "md:[&>div:first-child]:order-2"
+    <div className="space-y-4">
+      {EXPERIENCE.map((e) => (
+        <div
+          key={e.company}
+          className="rounded-2xl border border-border bg-background/40 p-4"
+        >
+          <div className="flex items-center justify-between">
+            <div className="font-display text-lg font-semibold text-foreground">
+              {e.company}
+            </div>
+            <span
+              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.25em] ${
+                e.color === "primary"
+                  ? "border-primary/40 bg-primary/10 text-primary"
+                  : "border-secondary/40 bg-secondary/10 text-secondary"
               }`}
             >
-              {/* Node */}
-              <div className="absolute left-4 top-4 -translate-x-1/2 md:left-1/2">
-                <div className="relative h-4 w-4 rounded-full bg-background ring-2 ring-primary">
-                  <div className="absolute inset-0 rounded-full bg-primary/40 animate-pulse-glow" />
-                </div>
-              </div>
-
-              <div className={i % 2 === 0 ? "md:pr-12 md:text-right" : "md:pl-12"}>
-                <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">{q.year}</div>
-                <h3 className="mt-2 font-display text-3xl font-semibold md:text-4xl">{q.company}</h3>
-                <div
-                  className={`mt-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
-                    q.color === "primary"
-                      ? "border-primary/40 bg-primary/10 text-primary"
-                      : "border-secondary/40 bg-secondary/10 text-secondary"
-                  }`}
+              {e.year}
+            </span>
+          </div>
+          <div className="mt-0.5 text-xs text-muted-foreground">{e.role}</div>
+          <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+            {e.points.map((p) => (
+              <li key={p} className="flex gap-2">
+                <span
+                  className={
+                    e.color === "primary" ? "text-primary" : "text-secondary"
+                  }
                 >
-                  ★ Unlocked: {q.achievement}
-                </div>
-              </div>
+                  →
+                </span>
+                <span>{p}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
-              <div className={i % 2 === 0 ? "md:pl-12" : "md:pr-12"}>
-                <ul className="space-y-3 text-muted-foreground">
-                  {q.points.map((p) => (
-                    <li key={p} className="flex gap-3">
-                      <span className={q.color === "primary" ? "text-primary" : "text-secondary"}>→</span>
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </motion.div>
-          ))}
+const ACHIEVEMENTS = [
+  { label: "Reduced payment task time", value: "−38%" },
+  { label: "Booking rate uplift", value: "3.2×" },
+  { label: "Qualified conversions", value: "+41%" },
+  { label: "Insight comprehension", value: "+64%" },
+  { label: "Onboarding drop-off", value: "−42%" },
+  { label: "Design systems shipped", value: "4" },
+];
+
+function AchievementsTab() {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {ACHIEVEMENTS.map((a, i) => (
+        <motion.div
+          key={a.label}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: i * 0.04, duration: 0.35 }}
+          className="rounded-xl border border-border bg-background/40 p-3"
+        >
+          <div className="font-display text-2xl font-semibold text-primary text-glow-orange">
+            {a.value}
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">{a.label}</div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+/* ================================================================
+   PROJECT UNIVERSE — horizontal gallery
+   ================================================================ */
+
+type Project = {
+  id: string;
+  name: string;
+  tag: string;
+  theme: string;
+  challenge: string;
+  role: string;
+  duration: string;
+  process: string;
+  solution: string;
+  outcome: string;
+  accent: string;
+  gradient: string;
+};
+
+const PROJECTS: Project[] = [
+  {
+    id: "onetap",
+    name: "OneTap",
+    tag: "Fintech",
+    theme: "Fintech Control Center",
+    challenge: "Reduce payment anxiety and turn transfers into calm, one-tap moments.",
+    role: "Lead Product Designer",
+    duration: "6 Weeks",
+    process:
+      "5 user interviews, journey mapping, IA rework, low-fi to hi-fi prototypes, 2 usability rounds.",
+    solution:
+      "A one-tap payment surface with confidence cues, visible fees, and a rewind-safe confirmation.",
+    outcome: "Cut task time 38% · +22% payment completion",
+    accent: "#63FFB8",
+    gradient:
+      "linear-gradient(135deg, #0B3B2E 0%, #14A075 45%, #63FFB8 100%)",
+  },
+  {
+    id: "skillnest",
+    name: "SkillNest",
+    tag: "Marketplace",
+    theme: "Learning Universe",
+    challenge:
+      "Improve workshop discovery and booking across a fragmented marketplace.",
+    role: "Product Designer",
+    duration: "4 Weeks",
+    process:
+      "Card sorting, taxonomy audit, filter model redesign, funnel instrumentation.",
+    solution:
+      "A collapsible discovery shell with intent-based filters and a 2-step booking flow.",
+    outcome: "3.2× booking rate · Discovery NPS +18",
+    accent: "#A78BFA",
+    gradient:
+      "linear-gradient(135deg, #3A1D6E 0%, #7C6CFF 55%, #63FFB8 100%)",
+  },
+  {
+    id: "luca",
+    name: "LUCA Plus",
+    tag: "Business Finance",
+    theme: "Business Finance Hub",
+    challenge:
+      "Simplify a complex fintech offering into a trustworthy homepage story.",
+    role: "UX + Visual Design",
+    duration: "3 Weeks",
+    process:
+      "Content strategy sprint, trust-audit, section-by-section prototyping.",
+    solution:
+      "A homepage narrative that opens with proof, layers value, and closes with a low-friction demo.",
+    outcome: "+41% qualified conversions · Bounce rate −27%",
+    accent: "#22C55E",
+    gradient:
+      "linear-gradient(135deg, #064E3B 0%, #10B981 55%, #A7F3D0 100%)",
+  },
+  {
+    id: "propflop",
+    name: "PropFlop AI",
+    tag: "AI Product",
+    theme: "AI Intelligence Lab",
+    challenge:
+      "Make AI-driven property insights legible for first-time investors.",
+    role: "AI Product Designer",
+    duration: "5 Weeks",
+    process:
+      "Model-uncertainty research, insight taxonomy, dashboard design, explainability patterns.",
+    solution:
+      "An insight card system with confidence badges, plain-English rationale, and reversible actions.",
+    outcome: "Insight comprehension +64% in usability studies",
+    accent: "#FF8A65",
+    gradient:
+      "linear-gradient(135deg, #4A1E14 0%, #FF8A65 55%, #63FFB8 100%)",
+  },
+];
+
+function ProjectUniverse({
+  onDiscover,
+  onOpenProject,
+}: {
+  onDiscover: (d: Discovery) => void;
+  onOpenProject: (id: string) => void;
+}) {
+  return (
+    <section
+      id="projects"
+      className="relative py-20 md:py-24"
+    >
+      <div className="mx-auto mb-8 flex max-w-[1500px] flex-wrap items-end justify-between gap-4 px-6 md:px-12">
+        <div>
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="mb-3 inline-flex items-center gap-3 rounded-full border border-border bg-surface/50 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
+            Project Universe · 04 Worlds
+          </motion.div>
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+            className="font-display font-semibold leading-[0.95] tracking-tight"
+            style={{ fontSize: "clamp(2.25rem, 5vw, 4.5rem)" }}
+          >
+            Every project, side by side.
+          </motion.h2>
+          <p className="mt-3 max-w-xl text-muted-foreground">
+            Scroll horizontally, hover to preview, click to open the full case
+            study in place.
+          </p>
+        </div>
+        <div className="hidden font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground md:block">
+          Swipe / scroll →
+        </div>
+      </div>
+
+      <div className="relative">
+        <div className="overflow-x-auto overflow-y-hidden scroll-smooth px-6 pb-6 md:px-12 [scrollbar-width:thin]">
+          <div className="flex snap-x snap-mandatory gap-5 pr-6 md:pr-12">
+            {PROJECTS.map((p, i) => (
+              <ProjectCard
+                key={p.id}
+                project={p}
+                index={i}
+                onDiscover={onDiscover}
+                onOpen={() => onOpenProject(p.id)}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-/* ============================================================
-   PROJECT WORLDS
-   ============================================================ */
-
-type World = {
-  id: string;
-  index: string;
-  name: string;
-  theme: string;
-  challenge: string;
-  role: string;
-  tools: string;
-  outcome: string;
-  color: string; // tailwind gradient stops via css var
-  accent: string;
-  gradient: string;
-};
-
-const WORLDS: World[] = [
-  {
-    id: "onetap",
-    index: "01",
-    name: "OneTap",
-    theme: "Fintech Control Center",
-    challenge: "Reduce payment anxiety and turn transfers into calm, one-tap moments.",
-    role: "Lead Product Designer",
-    tools: "Figma · FigJam",
-    outcome: "Cut task time 38% · +22% payment completion",
-    color: "electric mint",
-    accent: "#63FFB8",
-    gradient: "linear-gradient(135deg, #0B3B2E 0%, #14A075 45%, #63FFB8 100%)",
-  },
-  {
-    id: "skillnest",
-    index: "02",
-    name: "SkillNest",
-    theme: "Learning Universe",
-    challenge: "Improve workshop discovery and booking across a fragmented marketplace.",
-    role: "Product Designer",
-    tools: "Figma · Maze",
-    outcome: "3.2× booking rate · Discovery NPS +18",
-    color: "purple + mint",
-    accent: "#A78BFA",
-    gradient: "linear-gradient(135deg, #3A1D6E 0%, #7C6CFF 55%, #63FFB8 100%)",
-  },
-  {
-    id: "luca",
-    index: "03",
-    name: "LUCA Plus",
-    theme: "Business Finance Hub",
-    challenge: "Simplify a complex fintech offering into a trustworthy homepage story.",
-    role: "UX + Visual Design",
-    tools: "Figma · Webflow",
-    outcome: "+41% qualified conversions · Bounce rate −27%",
-    color: "emerald",
-    accent: "#10B981",
-    gradient: "linear-gradient(135deg, #064e3b 0%, #10b981 60%, #a7f3d0 100%)",
-  },
-  {
-    id: "propflop",
-    index: "04",
-    name: "PropFlop AI",
-    theme: "AI Intelligence Lab",
-    challenge: "Make AI-driven property insights legible for first-time investors.",
-    role: "AI Product Designer",
-    tools: "Figma · AI tools",
-    outcome: "Insight comprehension +64% in usability studies",
-    color: "coral + mint",
-    accent: "#FF8A65",
-    gradient: "linear-gradient(135deg, #4A1E14 0%, #FF8A65 55%, #63FFB8 100%)",
-  },
-];
-
-function ProjectWorlds({ onVisit }: { onVisit: (id: string) => void }) {
-  return (
-    <section id="worlds" className="relative py-32 px-6 md:px-12">
-      <SectionHeader
-        chip="Level 04 · Enter"
-        title="Project Worlds"
-        subtitle="Four products. Four universes. Step into any of them."
-      />
-
-      <div className="mx-auto mt-20 grid max-w-[1400px] gap-6 md:grid-cols-2">
-        {WORLDS.map((w, i) => (
-          <WorldCard key={w.id} world={w} index={i} onVisit={onVisit} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function WorldCard({ world, index, onVisit }: { world: World; index: number; onVisit: (id: string) => void }) {
-  const [hover, setHover] = useState(false);
+function ProjectCard({
+  project,
+  index,
+  onDiscover,
+  onOpen,
+}: {
+  project: Project;
+  index: number;
+  onDiscover: (d: Discovery) => void;
+  onOpen: () => void;
+}) {
   return (
     <motion.article
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ delay: index * 0.08, duration: 0.7 }}
-      onMouseEnter={() => {
-        setHover(true);
-        onVisit(world.id);
-      }}
-      onMouseLeave={() => setHover(false)}
-      className="group relative overflow-hidden rounded-3xl border border-border bg-surface/60"
+      transition={{ delay: index * 0.06, duration: 0.6 }}
+      onMouseEnter={() =>
+        onDiscover({
+          id: `project:${project.id}`,
+          kind: "project",
+          label: project.name,
+        })
+      }
+      className="group relative shrink-0 basis-[86vw] snap-start overflow-hidden rounded-3xl border border-border bg-surface/60 md:basis-[520px]"
     >
-      {/* Themed backdrop */}
-      <div className="relative h-[380px] overflow-hidden">
-        <div className="absolute inset-0 opacity-70 transition-opacity duration-700 group-hover:opacity-100" style={{ background: world.gradient }} />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.2),transparent_60%)]" />
-
-        {/* Floating shapes hint at each world's visual */}
-        <WorldVisual id={world.id} accent={world.accent} />
-
+      {/* Themed cover */}
+      <div className="relative h-[300px] overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-80 transition-opacity duration-700 group-hover:opacity-100"
+          style={{ background: project.gradient }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.22),transparent_60%)]" />
+        <ProjectVisual id={project.id} accent={project.accent} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
-        <div className="absolute left-6 top-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em] text-white/80">
-          <span>World {world.index}</span>
+        <div className="absolute left-5 top-5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/80">
+          <span>{project.tag}</span>
           <span className="h-1 w-1 rounded-full bg-white/60" />
-          <span>{world.theme}</span>
+          <span>{project.theme}</span>
         </div>
-
-        <div className="absolute right-6 top-6 rounded-full border border-white/20 bg-black/30 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-white backdrop-blur">
-          {world.color}
-        </div>
-
-        <div className="absolute bottom-6 left-6 right-6">
-          <h3 className="font-display text-5xl font-semibold text-white md:text-6xl">{world.name}</h3>
+        <div className="absolute bottom-5 left-5 right-5">
+          <h3
+            className="font-display font-semibold text-white"
+            style={{ fontSize: "clamp(1.75rem, 3vw, 2.75rem)" }}
+          >
+            {project.name}
+          </h3>
         </div>
       </div>
 
-      {/* Details */}
-      <div className="relative p-6 md:p-8">
-        <p className="text-lg text-foreground/90">{world.challenge}</p>
-
-        <motion.div
-          animate={{ height: hover ? "auto" : 0, opacity: hover ? 1 : 0 }}
-          initial={false}
-          transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-          className="overflow-hidden"
-        >
-          <div className="mt-6 grid grid-cols-2 gap-4 text-sm">
-            <MiniField label="Role" value={world.role} />
-            <MiniField label="Tools" value={world.tools} />
-            <MiniField label="Outcome" value={world.outcome} full />
-          </div>
-        </motion.div>
-
-        <div className="mt-6 flex items-center justify-between">
+      {/* Inline case-study preview */}
+      <div className="p-5 md:p-6">
+        <div className="grid grid-cols-3 gap-3 border-b border-border pb-4">
+          <MiniField label="Challenge" value={project.tag} />
+          <MiniField label="Role" value={project.role.split(" ")[0]} />
+          <MiniField label="Duration" value={project.duration} />
+        </div>
+        <p className="mt-4 text-sm text-foreground/90">{project.challenge}</p>
+        <div className="mt-4 flex items-center justify-between">
           <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            {hover ? "Ready to enter" : "Hover to preview"}
+            {project.outcome}
           </span>
-          <a
-            href={`#case`}
-            className="magnetic-btn inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium hover:bg-white/5"
+          <button
+            onClick={onOpen}
+            className="magnetic-btn inline-flex items-center gap-2 rounded-full bg-foreground/95 px-4 py-2 text-xs font-semibold text-background hover:bg-foreground"
           >
-            Case Study <span>→</span>
-          </a>
+            View Case Study →
+          </button>
         </div>
       </div>
     </motion.article>
   );
 }
 
-function MiniField({ label, value, full }: { label: string; value: string; full?: boolean }) {
+function MiniField({ label, value }: { label: string; value: string }) {
   return (
-    <div className={full ? "col-span-2" : ""}>
-      <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{label}</div>
-      <div className="mt-1 text-foreground">{value}</div>
+    <div>
+      <div className="font-mono text-[9px] uppercase tracking-[0.25em] text-muted-foreground">
+        {label}
+      </div>
+      <div className="mt-0.5 text-sm text-foreground">{value}</div>
     </div>
   );
 }
 
-function WorldVisual({ id, accent }: { id: string; accent: string }) {
+function ProjectVisual({ id, accent }: { id: string; accent: string }) {
   if (id === "onetap") {
     return (
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative h-56 w-72">
+        <div className="relative h-40 w-56">
           {[0, 1, 2].map((i) => (
             <motion.div
               key={i}
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 4 + i, repeat: Infinity, delay: i * 0.4, ease: "easeInOut" }}
-              className="absolute inset-x-0 rounded-2xl border border-white/25 bg-white/10 p-4 backdrop-blur-md"
-              style={{ top: `${i * 40}px`, transform: `translateY(${i * 8}px)`, zIndex: 3 - i }}
+              animate={{ y: [0, -6, 0] }}
+              transition={{
+                duration: 4 + i,
+                repeat: Infinity,
+                delay: i * 0.4,
+                ease: "easeInOut",
+              }}
+              className="absolute inset-x-0 rounded-2xl border border-white/25 bg-white/10 p-3 backdrop-blur-md"
+              style={{ top: `${i * 30}px`, zIndex: 3 - i }}
             >
-              <div className="flex justify-between text-[10px] text-white/80">
+              <div className="flex justify-between text-[9px] text-white/80">
                 <span>Payment {i + 1}</span>
                 <span>✓</span>
               </div>
-              <div className="mt-2 font-display text-2xl font-semibold text-white">$1,{200 + i * 50}</div>
+              <div className="mt-1 font-display text-xl font-semibold text-white">
+                ${1_200 + i * 50}
+              </div>
               <div className="mt-1 h-1 rounded-full bg-white/20">
-                <div className="h-full w-3/4 rounded-full" style={{ background: accent }} />
+                <div
+                  className="h-full w-3/4 rounded-full"
+                  style={{ background: accent }}
+                />
               </div>
             </motion.div>
           ))}
@@ -1004,18 +1143,23 @@ function WorldVisual({ id, accent }: { id: string; accent: string }) {
   }
   if (id === "skillnest") {
     return (
-      <div className="absolute inset-0 flex items-center justify-center gap-3 px-8">
+      <div className="absolute inset-0 flex items-center justify-center gap-2 px-8">
         {["Design", "Code", "AI", "Product"].map((t, i) => (
           <motion.div
             key={t}
-            animate={{ y: [0, -10, 0] }}
-            transition={{ duration: 3 + i * 0.3, repeat: Infinity, delay: i * 0.2, ease: "easeInOut" }}
-            className="glass flex h-40 w-24 flex-col justify-between rounded-2xl p-3 text-[10px] text-white"
+            animate={{ y: [0, -8, 0] }}
+            transition={{
+              duration: 3 + i * 0.3,
+              repeat: Infinity,
+              delay: i * 0.2,
+              ease: "easeInOut",
+            }}
+            className="glass flex h-32 w-20 flex-col justify-between rounded-2xl p-2 text-[10px] text-white"
           >
             <span className="font-mono opacity-80">Workshop</span>
             <div>
-              <div className="font-display text-lg">{t}</div>
-              <div className="mt-1 opacity-70">4.9 ★</div>
+              <div className="font-display text-sm">{t}</div>
+              <div className="mt-0.5 opacity-70">4.9 ★</div>
             </div>
           </motion.div>
         ))}
@@ -1025,14 +1169,18 @@ function WorldVisual({ id, accent }: { id: string; accent: string }) {
   if (id === "luca") {
     return (
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="glass w-72 rounded-2xl p-4">
-          <div className="mb-3 flex items-center gap-2 text-[10px] text-white/80">
+        <div className="glass w-60 rounded-2xl p-4">
+          <div className="mb-2 flex items-center gap-2 text-[10px] text-white/80">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             Business overview
           </div>
-          <div className="font-display text-4xl font-semibold text-white">$412,900</div>
-          <div className="mt-1 text-xs text-emerald-300">+12.4% this quarter</div>
-          <div className="mt-4 flex h-16 items-end gap-1">
+          <div className="font-display text-2xl font-semibold text-white">
+            $412,900
+          </div>
+          <div className="mt-0.5 text-xs text-emerald-300">
+            +12.4% this quarter
+          </div>
+          <div className="mt-3 flex h-12 items-end gap-1">
             {[30, 50, 40, 60, 70, 55, 80, 95].map((h, i) => (
               <motion.div
                 key={i}
@@ -1047,22 +1195,26 @@ function WorldVisual({ id, accent }: { id: string; accent: string }) {
       </div>
     );
   }
-  // propflop
   return (
     <div className="absolute inset-0 flex items-center justify-center">
-      <div className="glass grid w-80 gap-2 rounded-2xl p-4">
+      <div className="glass grid w-64 gap-2 rounded-2xl p-4">
         <div className="flex items-center justify-between text-[10px] text-white/80">
           <span>AI Insight</span>
-          <span className="rounded-full bg-white/10 px-2 py-0.5">92% conf.</span>
+          <span className="rounded-full bg-white/10 px-2 py-0.5">
+            92% conf.
+          </span>
         </div>
-        <div className="font-display text-xl font-semibold text-white">
-          Buy · Downtown · <span style={{ color: accent }}>Above trend</span>
+        <div className="font-display text-lg font-semibold text-white">
+          Buy · Downtown ·{" "}
+          <span style={{ color: accent }}>Above trend</span>
         </div>
-        <div className="mt-2 grid grid-cols-3 gap-2">
+        <div className="mt-1 grid grid-cols-3 gap-2">
           {["ROI", "Risk", "Yield"].map((k, i) => (
             <div key={k} className="rounded-lg bg-white/10 p-2 text-white">
-              <div className="text-[10px] opacity-70">{k}</div>
-              <div className="font-display text-lg">{["18%", "Low", "6.2%"][i]}</div>
+              <div className="text-[9px] opacity-70">{k}</div>
+              <div className="font-display text-base">
+                {["18%", "Low", "6.2%"][i]}
+              </div>
             </div>
           ))}
         </div>
@@ -1071,254 +1223,240 @@ function WorldVisual({ id, accent }: { id: string; accent: string }) {
   );
 }
 
-/* ============================================================
-   CASE STUDY PREVIEWS
-   ============================================================ */
+/* ================================================================
+   PROJECT MODAL — expand-in-place case study
+   ================================================================ */
 
-function CaseStudyPreviews() {
-  return (
-    <section id="case" className="relative py-32 px-6 md:px-12">
-      <SectionHeader
-        chip="Level 05 · View"
-        title="Case Studies"
-        subtitle="A closer look at how each product came to be — challenge, process, outcome."
-      />
+function ProjectModal({
+  id,
+  onClose,
+}: {
+  id: string;
+  onClose: () => void;
+}) {
+  const project = useMemo(() => PROJECTS.find((p) => p.id === id), [id]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", key);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", key);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
 
-      <div className="mx-auto mt-20 max-w-[1200px] space-y-6">
-        {WORLDS.map((w, i) => (
-          <CaseCard key={w.id} world={w} index={i} />
-        ))}
-      </div>
-    </section>
-  );
-}
+  if (!project) return null;
 
-function CaseCard({ world, index }: { world: World; index: number }) {
-  const [open, setOpen] = useState(false);
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ delay: index * 0.05, duration: 0.5 }}
-      className="glass overflow-hidden rounded-3xl"
+      key="project-modal"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-0 z-[150] flex items-start justify-center overflow-y-auto bg-background/85 px-4 py-10 backdrop-blur-lg md:px-8"
+      onClick={onClose}
     >
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-6 p-6 text-left md:p-8"
-      >
-        <div className="font-mono text-sm text-muted-foreground">{world.index}</div>
-        <div>
-          <div className="font-display text-2xl font-semibold md:text-3xl">{world.name}</div>
-          <div className="mt-1 text-sm text-muted-foreground">{world.theme}</div>
-        </div>
-        <div className={`h-10 w-10 rounded-full border border-border flex items-center justify-center transition-transform ${open ? "rotate-45" : ""}`}>
-          <span className="text-lg">+</span>
-        </div>
-      </button>
-
       <motion.div
-        initial={false}
-        animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
-        transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-        className="overflow-hidden"
+        initial={{ scale: 0.96, y: 20, opacity: 0 }}
+        animate={{ scale: 1, y: 0, opacity: 1 }}
+        exit={{ scale: 0.98, y: 10, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 220, damping: 26 }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-[1100px] overflow-hidden rounded-3xl border border-border bg-surface shadow-2xl"
       >
-        <div className="grid gap-6 border-t border-border p-6 md:grid-cols-3 md:p-8">
-          <CaseBlock title="Challenge" body={world.challenge} accent={world.accent} />
-          <CaseBlock
-            title="Process"
-            body="Interviews → jobs-to-be-done → IA mapping → low-fi prototypes → usability rounds → high-fi handoff."
-            accent={world.accent}
-          />
-          <CaseBlock title="Outcome" body={world.outcome} accent={world.accent} />
+        {/* Cover */}
+        <div
+          className="relative h-[280px] overflow-hidden md:h-[340px]"
+          style={{ background: project.gradient }}
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.22),transparent_60%)]" />
+          <ProjectVisual id={project.id} accent={project.accent} />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <button
+            onClick={onClose}
+            className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur hover:bg-black/60"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+          <div className="absolute bottom-6 left-6 right-6">
+            <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-white/85">
+              <span>{project.tag}</span>
+              <span className="h-1 w-1 rounded-full bg-white/60" />
+              <span>{project.theme}</span>
+            </div>
+            <h3
+              className="font-display font-semibold text-white"
+              style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)" }}
+            >
+              {project.name}
+            </h3>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="grid gap-6 p-6 md:grid-cols-3 md:p-8">
+          <Meta label="Role" value={project.role} />
+          <Meta label="Duration" value={project.duration} />
+          <Meta label="Outcome" value={project.outcome} />
+        </div>
+        <div className="grid gap-5 border-t border-border p-6 md:grid-cols-2 md:p-8">
+          <CaseBlock title="Challenge" body={project.challenge} accent={project.accent} />
+          <CaseBlock title="Process" body={project.process} accent={project.accent} />
+          <CaseBlock title="Solution" body={project.solution} accent={project.accent} />
+          <CaseBlock title="Outcome" body={project.outcome} accent={project.accent} />
+        </div>
+
+        <div className="flex items-center justify-between border-t border-border p-6 md:p-8">
+          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+            Case Study · {project.name}
+          </div>
+          <button
+            onClick={onClose}
+            className="magnetic-btn inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm hover:bg-white/5"
+          >
+            Back to Gallery
+          </button>
         </div>
       </motion.div>
     </motion.div>
   );
 }
 
-function CaseBlock({ title, body, accent }: { title: string; body: string; accent: string }) {
+function Meta({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-border bg-background/40 p-4">
+      <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        {label}
+      </div>
+      <div className="mt-1 text-sm text-foreground">{value}</div>
+    </div>
+  );
+}
+
+function CaseBlock({
+  title,
+  body,
+  accent,
+}: {
+  title: string;
+  body: string;
+  accent: string;
+}) {
   return (
     <div>
       <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
         {title}
       </div>
-      <p className="text-foreground/90">{body}</p>
+      <p className="text-sm leading-relaxed text-foreground/90">{body}</p>
     </div>
   );
 }
 
-/* ============================================================
-   ABOUT
-   ============================================================ */
+/* ================================================================
+   CONTACT — 50vh
+   ================================================================ */
 
-function About() {
-  return (
-    <section id="about" className="relative py-32 px-6 md:px-12">
-      <div className="mx-auto grid max-w-[1200px] gap-16 lg:grid-cols-[1fr_1.2fr] lg:items-center">
-        <div>
-          <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-border bg-surface/50 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse-glow" />
-            About
-          </div>
-          <h2 className="text-section">The designer behind the work.</h2>
-        </div>
+function Contact({ onDiscover }: { onDiscover: (d: Discovery) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            onDiscover({ id: "contact", kind: "contact", label: "Contact Reached" });
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+    obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [onDiscover]);
 
-        <div className="space-y-6 text-lg leading-relaxed text-muted-foreground">
-          <p>
-            I'm <span className="text-foreground">Bhupendra</span> — a product designer drawn to problems where money,
-            intelligence, and trust intersect. I've spent the last year designing fintech dashboards, AI-powered
-            learning tools, and design systems teams actually want to use.
-          </p>
-          <p>
-            My favorite kind of brief is the one that looks intimidating on a whiteboard. I like reading between the
-            requirements, running short research cycles, and shipping opinionated, honest UI.
-          </p>
-          <p>
-            <span className="text-foreground">The through-line:</span> if a user hesitates, I've missed something.
-          </p>
-
-          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {["Fintech UX", "AI Products", "Design Systems", "Product Thinking"].map((t) => (
-              <div key={t} className="rounded-xl border border-border bg-surface/60 p-3 text-sm text-foreground">
-                {t}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ============================================================
-   FINALE — Mission Complete
-   ============================================================ */
-
-function Finale() {
   return (
     <section
       id="contact"
-      className="relative flex min-h-screen items-center overflow-hidden px-6 py-32 md:px-12"
+      ref={ref}
+      className="relative flex min-h-[60vh] items-center overflow-hidden px-6 py-20 md:px-12"
     >
-      <div className="absolute inset-0 grid-bg" />
+      <div className="absolute inset-0 grid-bg opacity-60" />
       <div className="absolute inset-0">
-        {Array.from({ length: 30 }).map((_, i) => (
+        {Array.from({ length: 20 }).map((_, i) => (
           <motion.span
             key={i}
             className="absolute h-1 w-1 rounded-full bg-primary/60"
-            style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%` }}
+            style={{ left: `${(i * 41) % 100}%`, top: `${(i * 57) % 100}%` }}
             animate={{ y: [0, -20, 0], opacity: [0.2, 1, 0.2] }}
-            transition={{ duration: 3 + (i % 5), delay: (i % 7) * 0.4, repeat: Infinity, ease: "easeInOut" }}
+            transition={{
+              duration: 3 + (i % 5),
+              delay: (i % 7) * 0.4,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
           />
         ))}
       </div>
 
-      <div className="relative mx-auto max-w-[1000px] text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.5 }}
-          className="mb-6 inline-flex items-center gap-3 rounded-full border border-primary/40 bg-primary/10 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-primary"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
-          Level 06 · Mission Complete
-        </motion.div>
-
-        <h2 className="text-hero">
-          <MaskLine>Let's build</MaskLine>
-          <MaskLine delay={0.15}>
-            something <span className="italic text-primary text-glow-orange">meaningful</span>
-          </MaskLine>
-          <MaskLine delay={0.3}>together.</MaskLine>
-        </h2>
-
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.5, duration: 0.6 }}
-          className="mx-auto mt-8 max-w-xl text-lg text-muted-foreground"
-        >
-          You explored the journey. You discovered the projects. You unlocked the case studies. Now the loop closes with a conversation.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.6, duration: 0.6 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
-        >
-          <a
-            href="mailto:hello@bhupendra.design"
-            className="magnetic-btn inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-sm font-semibold text-primary-foreground glow-orange"
+      <div className="relative mx-auto grid w-full max-w-[1200px] gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
+        <div>
+          <div className="mb-4 inline-flex items-center gap-3 rounded-full border border-primary/40 bg-primary/10 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
+            Open to Roles · Freelance · Collabs
+          </div>
+          <h2
+            className="font-display font-semibold leading-[0.95] tracking-tight"
+            style={{ fontSize: "clamp(2rem, 5vw, 4rem)" }}
           >
-            Hire Bhupendra <span>↗</span>
-          </a>
-          <a
-            href="#"
-            className="magnetic-btn inline-flex items-center gap-3 rounded-full border border-border px-8 py-4 text-sm font-medium hover:bg-white/5"
-          >
-            Download Resume
-          </a>
-        </motion.div>
+            Let's build something{" "}
+            <span className="italic text-primary text-glow-orange">
+              meaningful
+            </span>
+            .
+          </h2>
+          <p className="mt-4 max-w-lg text-muted-foreground">
+            You've seen the work. If a fintech, AI, or complex-systems problem
+            is on your desk — I'd love to hear about it.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href="mailto:hello@bhupendra.design"
+              className="magnetic-btn inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground glow-orange"
+            >
+              Hire Bhupendra ↗
+            </a>
+            <a
+              href="#"
+              className="magnetic-btn inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-medium hover:bg-white/5"
+            >
+              Download Resume
+            </a>
+          </div>
+        </div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-center gap-6 font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
-          <a href="#" className="hover:text-foreground">LinkedIn ↗</a>
-          <span>·</span>
-          <a href="#" className="hover:text-foreground">Dribbble ↗</a>
-          <span>·</span>
-          <a href="#" className="hover:text-foreground">Read.cv ↗</a>
+        <div className="glass grid gap-3 rounded-3xl p-5">
+          {[
+            { label: "Email", value: "hello@bhupendra.design", href: "mailto:hello@bhupendra.design" },
+            { label: "LinkedIn", value: "in/bhupendra-rajput", href: "#" },
+            { label: "Dribbble", value: "@bhupendra", href: "#" },
+            { label: "Read.cv", value: "read.cv/bhupendra", href: "#" },
+          ].map((c) => (
+            <a
+              key={c.label}
+              href={c.href}
+              className="flex items-center justify-between rounded-xl border border-border bg-background/40 px-4 py-3 transition-colors hover:bg-white/5"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
+                {c.label}
+              </span>
+              <span className="text-sm text-foreground">{c.value} ↗</span>
+            </a>
+          ))}
         </div>
       </div>
     </section>
-  );
-}
-
-/* ============================================================
-   SECRET MODAL — "Why I design"
-   ============================================================ */
-
-function SecretModal({ onClose }: { onClose: () => void }) {
-  return (
-    <motion.div
-      key="secret"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[150] flex items-center justify-center bg-background/85 px-6 backdrop-blur-lg"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ scale: 0.9, y: 20 }}
-        animate={{ scale: 1, y: 0 }}
-        exit={{ scale: 0.95, y: 10 }}
-        transition={{ type: "spring", stiffness: 200, damping: 22 }}
-        onClick={(e) => e.stopPropagation()}
-        className="glass relative max-w-lg overflow-hidden rounded-3xl p-10 text-center glow-orange"
-      >
-        <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-primary/40 blur-[80px]" />
-
-        <div className="relative">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
-            ★ Achievement unlocked
-          </div>
-          <h3 className="font-display text-3xl font-semibold md:text-4xl">Why I design</h3>
-          <p className="mt-6 text-lg leading-relaxed text-foreground/90">
-            I don't design screens. I design <span className="text-primary">confidence</span>.
-            Whether it's fintech, AI, or marketplace products, my goal is to remove friction and help people make better decisions.
-          </p>
-          <button
-            onClick={onClose}
-            className="magnetic-btn mt-8 inline-flex items-center gap-2 rounded-full border border-border px-6 py-2.5 text-sm hover:bg-white/5"
-          >
-            Continue exploring
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
   );
 }
