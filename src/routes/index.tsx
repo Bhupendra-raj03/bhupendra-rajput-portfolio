@@ -28,6 +28,8 @@ function Portfolio() {
       <AnimatePresence>{!booted && <Preloader onDone={() => setBooted(true)} />}</AnimatePresence>
 
       <MouseGlow />
+      {booted && <CursorTrail />}
+      {booted && <XPSystem />}
       <FloatingBlobs />
 
       <Nav />
@@ -56,62 +58,209 @@ function Portfolio() {
    PRELOADER — "System Initializing"
    ============================================================ */
 
-const BOOT_LINES = [
-  "> SYSTEM INITIALIZING...",
-  "> LOADING DESIGNER PROFILE...",
-  "> LOADING UX SKILLS...",
-  "> LOADING PROJECT ARCHIVE...",
-  "> ACCESS GRANTED.",
-];
-
 function Preloader({ onDone }: { onDone: () => void }) {
-  const [line, setLine] = useState(0);
-
-  useEffect(() => {
-    if (line >= BOOT_LINES.length) {
-      const t = setTimeout(onDone, 500);
-      return () => clearTimeout(t);
-    }
-    const t = setTimeout(() => setLine((l) => l + 1), line === BOOT_LINES.length - 1 ? 600 : 380);
-    return () => clearTimeout(t);
-  }, [line, onDone]);
-
   return (
     <motion.div
       key="preloader"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.7 } }}
-      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background"
+      exit={{ opacity: 0, transition: { duration: 0.8 } }}
+      className="fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden bg-background px-6"
     >
       <div className="pointer-events-none absolute inset-0 grid-bg" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary/60 animate-scan" />
+      <PreloaderParticles />
 
-      <div className="mb-10 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.4em] text-muted-foreground">
-        <span className="h-2 w-2 rounded-full bg-primary animate-pulse-glow" />
-        BR.OS · v1.0
-      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.6 }}
+        className="mb-10 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.4em] text-muted-foreground"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
+        Hello Recruiter
+      </motion.div>
 
-      <div className="w-[min(90vw,540px)] space-y-2 font-mono text-sm text-muted-foreground">
-        {BOOT_LINES.slice(0, line).map((l, i) => (
+      <motion.p
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5, duration: 0.7 }}
+        className="max-w-lg text-center text-sm text-muted-foreground md:text-base"
+      >
+        You are entering the workspace of
+      </motion.p>
+
+      <motion.h1
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.9, duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
+        className="mt-4 text-center font-display font-semibold leading-[0.95] tracking-tight"
+        style={{ fontSize: "clamp(2.5rem, 8vw, 6rem)" }}
+      >
+        BHUPENDRA <span className="text-primary text-glow-orange">RAJPUT</span>
+      </motion.h1>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.5, duration: 0.6 }}
+        className="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono text-[10px] uppercase tracking-[0.35em] text-muted-foreground"
+      >
+        <span>UI/UX Designer</span>
+        <span className="h-1 w-1 rounded-full bg-primary" />
+        <span>Fintech</span>
+        <span className="h-1 w-1 rounded-full bg-secondary" />
+        <span>AI</span>
+        <span className="h-1 w-1 rounded-full bg-accent" />
+        <span>Product Design</span>
+      </motion.div>
+
+      <motion.button
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.9, duration: 0.6 }}
+        onClick={onDone}
+        className="magnetic-btn group relative mt-12 inline-flex items-center gap-3 rounded-full bg-primary px-8 py-4 text-sm font-semibold text-primary-foreground glow-orange"
+      >
+        Start Journey
+        <span className="transition-transform group-hover:translate-x-1">→</span>
+      </motion.button>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 2.3, duration: 0.6 }}
+        className="absolute bottom-8 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground"
+      >
+        Est. read time · 3 min · Immersive experience
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function PreloaderParticles() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      {Array.from({ length: 40 }).map((_, i) => (
+        <motion.span
+          key={i}
+          className="absolute h-1 w-1 rounded-full bg-primary/60"
+          style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%` }}
+          animate={{ y: [0, -30, 0], opacity: [0.2, 1, 0.2] }}
+          transition={{ duration: 4 + (i % 5), delay: (i % 7) * 0.3, repeat: Infinity, ease: "easeInOut" }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ============================================================
+   CURSOR ENERGY TRAIL — glowing dots that follow the cursor
+   ============================================================ */
+
+type TrailDot = { id: number; x: number; y: number };
+
+function CursorTrail() {
+  const [dots, setDots] = useState<TrailDot[]>([]);
+  const idRef = useRef(0);
+  const lastRef = useRef({ x: 0, y: 0, t: 0 });
+
+  useEffect(() => {
+    const handler = (e: PointerEvent) => {
+      const now = performance.now();
+      const dx = e.clientX - lastRef.current.x;
+      const dy = e.clientY - lastRef.current.y;
+      if (Math.hypot(dx, dy) < 14 && now - lastRef.current.t < 40) return;
+      lastRef.current = { x: e.clientX, y: e.clientY, t: now };
+      const id = ++idRef.current;
+      setDots((d) => [...d.slice(-22), { id, x: e.clientX, y: e.clientY }]);
+      setTimeout(() => setDots((d) => d.filter((p) => p.id !== id)), 700);
+    };
+    window.addEventListener("pointermove", handler);
+    return () => window.removeEventListener("pointermove", handler);
+  }, []);
+
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[60]">
+      {dots.map((d, i) => (
+        <motion.span
+          key={d.id}
+          initial={{ opacity: 0.9, scale: 1 }}
+          animate={{ opacity: 0, scale: 0.2 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="absolute h-2 w-2 rounded-full"
+          style={{
+            left: d.x - 4,
+            top: d.y - 4,
+            background: i % 3 === 0 ? "var(--secondary)" : "var(--primary)",
+            boxShadow: `0 0 12px ${i % 3 === 0 ? "var(--secondary)" : "var(--primary)"}`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ============================================================
+   XP SYSTEM — pop "+100 XP · SECTION UNLOCKED" on first view
+   ============================================================ */
+
+const XP_SECTIONS: Record<string, string> = {
+  skills: "SKILLS UNLOCKED",
+  quest: "EXPERIENCE UNLOCKED",
+  worlds: "PROJECTS UNLOCKED",
+  case: "CASE STUDIES UNLOCKED",
+  about: "STORY UNLOCKED",
+  contact: "MISSION COMPLETE",
+};
+
+function XPSystem() {
+  const [toasts, setToasts] = useState<{ id: number; label: string }[]>([]);
+  const seenRef = useRef<Set<string>>(new Set());
+  const nextId = useRef(0);
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const id = e.target.id;
+          if (!XP_SECTIONS[id] || seenRef.current.has(id)) return;
+          seenRef.current.add(id);
+          const tid = ++nextId.current;
+          setToasts((t) => [...t, { id: tid, label: XP_SECTIONS[id] }]);
+          setTimeout(() => setToasts((t) => t.filter((x) => x.id !== tid)), 2400);
+        });
+      },
+      { threshold: 0.3 }
+    );
+    Object.keys(XP_SECTIONS).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div className="pointer-events-none fixed bottom-8 right-8 z-[80] flex flex-col items-end gap-2">
+      <AnimatePresence>
+        {toasts.map((t) => (
           <motion.div
-            key={i}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            className={i === BOOT_LINES.length - 1 ? "text-secondary text-glow-cyan" : ""}
+            key={t.id}
+            initial={{ opacity: 0, x: 40, scale: 0.95 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 20, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 260, damping: 24 }}
+            className="glass flex items-center gap-3 rounded-2xl border border-primary/30 px-4 py-3 shadow-xl"
           >
-            {l}
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <span className="text-sm">✦</span>
+            </div>
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">+100 XP</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-foreground">{t.label}</div>
+            </div>
           </motion.div>
         ))}
-      </div>
-
-      <div className="mt-10 h-[2px] w-[min(90vw,540px)] overflow-hidden bg-white/5">
-        <motion.div
-          className="h-full bg-gradient-to-r from-primary to-secondary"
-          initial={{ width: "0%" }}
-          animate={{ width: `${(line / BOOT_LINES.length) * 100}%` }}
-          transition={{ duration: 0.35 }}
-        />
-      </div>
+      </AnimatePresence>
     </motion.div>
   );
 }
