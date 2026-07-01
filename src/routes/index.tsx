@@ -589,91 +589,65 @@ function NokiaSnake({ growth }: { growth: number }) {
             }}
           />
 
-          {/* Snake body — cute cartoon segments */}
-          {body.map((c, i) => {
-            const isHead = i === 0;
-            const isTail = i === body.length - 1;
+          {/* Snake — continuous rounded tube like Google Snake */}
+          {(() => {
+            const cx = (c: Cell) => c.x * SNAKE_CELL + SNAKE_CELL / 2;
+            const cy = (c: Cell) => c.y * SNAKE_CELL + SNAKE_CELL / 2;
+            const points = body.map((c) => `${cx(c)},${cy(c)}`).join(" ");
+            const head0 = body[0];
+            const next = body[1] ?? body[0];
+            const dx = Math.sign(cx(head0) - cx(next));
+            const dy = Math.sign(cy(head0) - cy(next));
+            const hx = cx(head0);
+            const hy = cy(head0);
+            const headR = 11;
+            // eye offsets — perpendicular to travel direction
+            const perp = { x: -dy, y: dx };
+            const forward = { x: dx, y: dy };
+            const eyeF = 3;      // forward offset from center
+            const eyeS = 4.5;    // sideways separation
+            const eyeR = 3.2;
+            const pupilR = 1.3;
+            const eyeAx = hx + forward.x * eyeF + perp.x * eyeS;
+            const eyeAy = hy + forward.y * eyeF + perp.y * eyeS;
+            const eyeBx = hx + forward.x * eyeF - perp.x * eyeS;
+            const eyeBy = hy + forward.y * eyeF - perp.y * eyeS;
+            // pupils look slightly forward
+            const pAx = eyeAx + forward.x * 1;
+            const pAy = eyeAy + forward.y * 1;
+            const pBx = eyeBx + forward.x * 1;
+            const pBy = eyeBy + forward.y * 1;
             return (
-              <motion.div
-                key={`s-${i}`}
-                initial={false}
-                animate={{
-                  left: c.x * SNAKE_CELL - 1,
-                  top: c.y * SNAKE_CELL - 1,
-                  scale: isHead && munch ? 1.18 : 1,
-                }}
-                transition={{ type: "tween", duration: 0.11, ease: "linear" }}
-                className="absolute"
-                style={{
-                  width: SNAKE_CELL + 2,
-                  height: SNAKE_CELL + 2,
-                  background: isHead
-                    ? "#2E5CF6"
-                    : "linear-gradient(180deg, #3A6DFF 0%, #1E48D6 100%)",
-                  borderRadius: isHead ? 999 : isTail ? 999 : 6,
-                  zIndex: body.length - i,
-                  boxShadow: isHead
-                    ? "inset 0 -2px 0 rgba(0,0,0,0.15), 0 2px 3px rgba(0,0,0,0.2)"
-                    : "inset 0 -1px 0 rgba(0,0,0,0.12)",
-                }}
+              <svg
+                className="pointer-events-none absolute inset-0"
+                width={W}
+                height={H}
+                shapeRendering="geometricPrecision"
               >
-                {isHead && (
-                  <>
-                    {/* googly eye — left */}
-                    <span
-                      className="absolute"
-                      style={{
-                        top: 2,
-                        left: 3,
-                        width: 5,
-                        height: 5,
-                        background: "#FFFFFF",
-                        borderRadius: 999,
-                        boxShadow: "0 0 0 0.5px rgba(0,0,0,0.25)",
-                      }}
-                    >
-                      <span
-                        style={{
-                          position: "absolute",
-                          top: 1.5,
-                          left: 1.5,
-                          width: 2,
-                          height: 2,
-                          background: "#0A0A0A",
-                          borderRadius: 999,
-                        }}
-                      />
-                    </span>
-                    {/* googly eye — right */}
-                    <span
-                      className="absolute"
-                      style={{
-                        top: 2,
-                        right: 2,
-                        width: 5,
-                        height: 5,
-                        background: "#FFFFFF",
-                        borderRadius: 999,
-                        boxShadow: "0 0 0 0.5px rgba(0,0,0,0.25)",
-                      }}
-                    >
-                      <span
-                        style={{
-                          position: "absolute",
-                          top: 1.5,
-                          left: 1.5,
-                          width: 2,
-                          height: 2,
-                          background: "#0A0A0A",
-                          borderRadius: 999,
-                        }}
-                      />
-                    </span>
-                  </>
-                )}
-              </motion.div>
+                {/* body tube */}
+                <polyline
+                  points={points}
+                  fill="none"
+                  stroke="#3f7ae8"
+                  strokeWidth={11}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* head */}
+                <circle
+                  cx={hx}
+                  cy={hy}
+                  r={headR * (munch ? 1.12 : 1)}
+                  fill="#3f7ae8"
+                />
+                {/* eyes */}
+                <circle cx={eyeAx} cy={eyeAy} r={eyeR} fill="#ffffff" />
+                <circle cx={eyeBx} cy={eyeBy} r={eyeR} fill="#ffffff" />
+                <circle cx={pAx} cy={pAy} r={pupilR} fill="#111827" />
+                <circle cx={pBx} cy={pBy} r={pupilR} fill="#111827" />
+              </svg>
             );
-          })}
+          })()}
 
           {/* Pellet label — tiny caption under the LCD */}
         </div>
