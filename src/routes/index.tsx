@@ -1188,7 +1188,7 @@ const PROJECTS: Project[] = [
   },
   {
     id: "propflop",
-    brand: "PropFlop AI",
+    brand: "PropFlo AI",
     poster: "Making AI\nFeel Human",
     sub: "AI Product · Real Estate",
     role: "UI/UX Designer (AI)",
