@@ -300,7 +300,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       <div ref={wrapRef} className="absolute inset-0 cursor-none">
         {/* Snake body */}
         {(() => {
-          const STEP = 3;
+          const STEP = 2;
           const SEG = 18;
           const blocks: Array<{ x: number; y: number; i: number }> = [];
           for (let i = 0; i < trail.length; i += STEP) {
