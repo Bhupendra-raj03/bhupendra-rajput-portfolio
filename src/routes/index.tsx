@@ -2648,6 +2648,28 @@ function MilestoneCard({
   );
 }
 
+function CopyEmailButton() {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText("bhupendrar255@gmail.com");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored
+    }
+  };
+  return (
+    <button
+      onClick={handleCopy}
+      aria-label="Copy email address"
+      className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:bg-muted"
+    >
+      {copied ? <Check size={18} className="text-emerald-500" /> : <Copy size={18} />}
+    </button>
+  );
+}
+
 /* ============================================================
    CORE — secret unlock section
    ============================================================ */
