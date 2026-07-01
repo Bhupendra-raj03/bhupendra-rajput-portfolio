@@ -941,6 +941,10 @@ function ProfileCard() {
           <img
             src={bhupendraPortrait.url}
             alt="Bhupendra Rajput"
+            width={800}
+            height={1000}
+            fetchPriority="high"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-foreground backdrop-blur">
