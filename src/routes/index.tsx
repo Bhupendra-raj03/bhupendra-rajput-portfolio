@@ -539,8 +539,12 @@ function NokiaSnake({ growth }: { growth: number }) {
         )}
       </AnimatePresence>
 
-      {/* Cabinet — Nokia-esque LCD */}
-      <div className="group relative rounded-[14px] border border-border bg-white/90 p-2 shadow-[0_20px_50px_-25px_rgba(17,24,39,0.35)] backdrop-blur-md">
+      {/* Cabinet — Nokia-esque, all-grown-up */}
+      <motion.div
+        animate={{ y: [0, -3, 0] }}
+        transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+        className="group relative rounded-[14px] border border-border bg-white/90 p-2 shadow-[0_20px_50px_-25px_rgba(79,70,229,0.35)] backdrop-blur-md"
+      >
         <div className="mb-1.5 flex items-center justify-between px-1">
           <div className="flex items-center gap-1">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
@@ -706,7 +710,7 @@ function NokiaSnake({ growth }: { growth: number }) {
             len {String(length).padStart(2, "0")}
           </span>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
