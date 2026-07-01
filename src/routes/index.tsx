@@ -580,7 +580,7 @@ const WHY = [
   {
     n: "03",
     t: "I ship real work",
-    d: "Live products, real users, real feedback. OneTap and SkillNest — shipped work, not case-study concepts.",
+    d: "Live products, real users, real feedback. OneTap, SkillNest, LUCA Plus, PropFlop AI — not case-study concepts.",
     tone: "secondary",
   },
   {
@@ -846,6 +846,56 @@ const PROJECTS: Project[] = [
       "Filter usage tripled — the right defaults did the work.",
     ],
   },
+  {
+    id: "luca",
+    brand: "LUCA Plus",
+    poster: "Turning Complexity\nInto Clarity",
+    sub: "B2B SaaS · Homepage",
+    role: "UI/UX Designer",
+    year: "2025",
+    tags: ["B2B", "SaaS", "Web"],
+    from: "#111827",
+    to: "#4F46E5",
+    summary:
+      "A homepage rebuild that turns a technical finance product into a story a founder can understand in fifteen seconds.",
+    problem:
+      "Visitors couldn't tell what LUCA Plus actually did. The page listed features instead of answering 'what does this do for me?'",
+    work: [
+      "Rewrote the hero as a single, testable promise.",
+      "Designed a modular section system for the marketing team to reuse.",
+      "Built a live product preview instead of a screenshot.",
+    ],
+    outcome: [
+      "Demo requests up 47% within a month of launch.",
+      "Bounce rate dropped 22%.",
+      "Marketing team ships pages 3× faster with the new system.",
+    ],
+  },
+  {
+    id: "propflop",
+    brand: "PropFlop AI",
+    poster: "Making AI\nFeel Human",
+    sub: "AI Product · Real Estate",
+    role: "UI/UX Designer (AI)",
+    year: "2024",
+    tags: ["AI", "Prop-tech", "Chat"],
+    from: "#00D4FF",
+    to: "#4F46E5",
+    summary:
+      "An AI copilot for property decisions — designed so the model feels like a knowledgeable friend, not a black box.",
+    problem:
+      "Users didn't trust the AI's answers. The interface hid the reasoning and buried the sources.",
+    work: [
+      "Designed a 'thinking' pattern that shows what the model is doing.",
+      "Sources appear inline as tappable chips — not a footnote.",
+      "Every answer ends with 'what would you like to do next' — the AI stays a copilot, not a wall.",
+    ],
+    outcome: [
+      "User-rated trust score went from 3.1 to 4.6 / 5.",
+      "Follow-up questions per session doubled.",
+      "Users started saving AI answers to share with agents.",
+    ],
+  },
 ];
 
 function SceneProjects({ onView }: { onView: () => void }) {
@@ -1075,6 +1125,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "Finance tooling drowns users in tables, tabs, and jargon before they can make one decision.",
     process: "Rebuilt the homepage narrative around a single question — 'what should I do next?' — and layered detail on demand.",
     solution: "A homepage that reads like a story a founder can absorb in 15 seconds.",
+    linkedProject: { label: "View LUCA Plus case study", anchor: "#projects" },
   },
   {
     id: "ai",
@@ -1085,6 +1136,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "AI outputs feel like a black box — users don't know what to ask, what to trust, or what to do next.",
     process: "Designed guided prompts, streaming response states, and explainable citations so the AI feels like a knowledgeable friend.",
     solution: "An AI copilot that shows its thinking and hands control back to the user at every step.",
+    linkedProject: { label: "View PropFlop AI case study", anchor: "#projects" },
   },
   {
     id: "discover",
@@ -1477,6 +1529,8 @@ const JOURNEY = [
   { org: "Engineer Sahab Education", role: "UI/UX Designer Intern (AI)", note: "First AI-adjacent product work — dashboards and learning flows." },
   { org: "SkillNest", role: "Workshop discovery redesign", note: "Rebuilt IA and cards around user intent, not category taxonomy." },
   { org: "Averybit Solution Pvt Ltd", role: "UI/UX Designer (current)", note: "Product design across fintech and AI clients — from research to shipped screens." },
+  { org: "LUCA Plus", role: "Homepage & marketing system", note: "Rewrote the story a founder reads in 15 seconds." },
+  { org: "PropFlop AI", role: "AI copilot experience", note: "Made an AI feel like a knowledgeable friend, not a black box." },
 ];
 
 function SceneTimeline({ onView }: { onView: () => void }) {
