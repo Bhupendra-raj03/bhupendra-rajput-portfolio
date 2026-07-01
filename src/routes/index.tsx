@@ -1018,7 +1018,12 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
       <div className="relative flex h-full flex-col justify-between p-5 text-white">
         <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.22em]">
           <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">{project.brand}</span>
-          <span className="opacity-80">{project.year}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-foreground backdrop-blur">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${project.kind === "real" ? "bg-emerald-500" : "bg-[color:var(--primary)]"}`}
+            />
+            {project.kind === "real" ? "Real · Live" : "Concept"}
+          </span>
         </div>
 
         <div>
@@ -1028,7 +1033,7 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
             ))}
           </h3>
           <div className="mt-4 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] opacity-90">
-            <span>{project.sub}</span>
+            <span>{project.sub} · {project.year}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 backdrop-blur transition-transform group-hover:translate-x-1">
               Open →
             </span>
