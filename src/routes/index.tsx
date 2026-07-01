@@ -1506,6 +1506,10 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             >
               Close ✕
             </button>
+            {project.overview ? (
+              <ProjectOverviewBento project={project} />
+            ) : (
+            <>
             <div className="mt-4 grid grid-cols-3 gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
               <div><div>Role</div><div className="mt-1 text-foreground">{project.role}</div></div>
               <div><div>Year</div><div className="mt-1 text-foreground">{project.year}</div></div>
@@ -1551,6 +1555,8 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                 </div>
               ))}
             </div>
+            </>
+            )}
           </div>
         </div>
       </motion.div>
