@@ -1739,6 +1739,17 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                 <span aria-hidden>→</span>
               </a>
             )}
+            {project.href && (
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 ml-2 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-5 py-2.5 text-[13px] font-semibold text-primary transition-transform hover:-translate-y-0.5"
+              >
+                View Full Case Study on Behance
+                <span aria-hidden>→</span>
+              </a>
+            )}
 
             <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">Overview</h4>
             <p className="mt-3 text-[15px] leading-relaxed text-foreground/85">{project.summary}</p>
