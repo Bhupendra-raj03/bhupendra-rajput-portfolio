@@ -194,9 +194,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   // rAF snake loop — capped at 15 visible blocks
   useEffect(() => {
     const baseLen = 16;
-    const spacing = 0.32;
-    // STEP=6 in render → visible blocks = trail.length / 6. Cap at 15 blocks.
-    const MAX_LEN = 15 * 6;
+    const spacing = 0.52;
+    // STEP=3 in render → visible blocks = trail.length / 3. Cap at 15 blocks.
+    const MAX_LEN = 15 * 3;
     const loop = () => {
       const targetLen = Math.min(baseLen + growth * 4, MAX_LEN);
       const segs = segRef.current;
@@ -254,14 +254,14 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.6 } }}
-      className="fixed inset-0 z-[80] overflow-hidden bg-[#FDFCF8]"
+      className="fixed inset-0 z-[80] overflow-hidden"
+      style={{
+        backgroundColor: "#F0EDE6",
+        backgroundImage:
+          "linear-gradient(to right, rgba(79,70,229,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(79,70,229,0.07) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+      }}
     >
-      {/* soft gradient wash */}
-      <div className="absolute inset-0" style={{
-        background:
-          "radial-gradient(1200px 700px at 20% 15%, rgba(79,70,229,0.10), transparent 60%), radial-gradient(1000px 600px at 85% 85%, rgba(0,212,255,0.10), transparent 60%)",
-      }} aria-hidden />
-      <div className="absolute inset-0 grid-bg opacity-25" aria-hidden />
 
       {/* HUD */}
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10">
