@@ -830,9 +830,9 @@ const WORLDS: World[] = [
     role: "Lead Product Designer",
     tools: "Figma · FigJam",
     outcome: "Cut task time 38% · +22% payment completion",
-    color: "electric blue",
-    accent: "#3B82F6",
-    gradient: "linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #22d3ee 100%)",
+    color: "electric mint",
+    accent: "#63FFB8",
+    gradient: "linear-gradient(135deg, #0B3B2E 0%, #14A075 45%, #63FFB8 100%)",
   },
   {
     id: "skillnest",
@@ -843,9 +843,9 @@ const WORLDS: World[] = [
     role: "Product Designer",
     tools: "Figma · Maze",
     outcome: "3.2× booking rate · Discovery NPS +18",
-    color: "purple + green",
+    color: "purple + mint",
     accent: "#A78BFA",
-    gradient: "linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #34d399 100%)",
+    gradient: "linear-gradient(135deg, #3A1D6E 0%, #7C6CFF 55%, #63FFB8 100%)",
   },
   {
     id: "luca",
@@ -869,9 +869,9 @@ const WORLDS: World[] = [
     role: "AI Product Designer",
     tools: "Figma · AI tools",
     outcome: "Insight comprehension +64% in usability studies",
-    color: "orange + cyan",
-    accent: "#FF6B35",
-    gradient: "linear-gradient(135deg, #7c2d12 0%, #FF6B35 50%, #00D9B8 100%)",
+    color: "coral + mint",
+    accent: "#FF8A65",
+    gradient: "linear-gradient(135deg, #4A1E14 0%, #FF8A65 55%, #63FFB8 100%)",
   },
 ];
 
