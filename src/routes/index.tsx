@@ -358,6 +358,17 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
           >
             {String(score).padStart(5, "0")}
           </span>
+          <button
+            onClick={() => setPaused((p) => !p)}
+            aria-label={paused ? "Resume snake" : "Pause snake"}
+            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-white"
+          >
+            {paused ? (
+              <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><path d="M0 0l10 6-10 6V0z"/></svg>
+            ) : (
+              <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><rect x="0" y="0" width="3" height="12"/><rect x="7" y="0" width="3" height="12"/></svg>
+            )}
+          </button>
         </div>
       </div>
 
