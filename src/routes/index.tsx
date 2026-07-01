@@ -107,7 +107,7 @@ function PortfolioInner({
   };
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground grain-overlay">
+    <div className="relative min-h-[85vh] bg-background text-foreground grain-overlay">
       <AnimatePresence>
         {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
       </AnimatePresence>
@@ -648,7 +648,7 @@ function useOnView(onView: () => void) {
 
 function SceneLabel({ n, title }: { n: string; title: string }) {
   return (
-    <div className="mb-10 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+    <div className="mb-6 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
       <span className="tabular-nums text-primary">{n}</span>
       <span className="h-px w-8 bg-border" />
       <span>{title}</span>
@@ -665,7 +665,7 @@ function SceneHero({ onView }: { onView: () => void }) {
     <section
       id="hero"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative min-h-screen overflow-hidden pt-24 md:pt-28"
+      className="relative min-h-[85vh] overflow-hidden pt-24 md:pt-28"
     >
       <div className="absolute inset-0 grid-bg opacity-70" aria-hidden />
       <div
@@ -699,7 +699,7 @@ function SceneHero({ onView }: { onView: () => void }) {
           </h1>
 
           <Reveal delay={0.45}>
-            <div className="mt-10 flex flex-wrap items-center gap-2">
+            <div className="mt-6 flex flex-wrap items-center gap-2">
               {["UI/UX Designer", "Fintech", "AI Products", "Design Systems"].map((t) => (
                 <span
                   key={t}
@@ -712,7 +712,7 @@ function SceneHero({ onView }: { onView: () => void }) {
           </Reveal>
 
           <Reveal delay={0.55}>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-4">
               <MagneticButton href="#projects" primary>
                 See selected work →
               </MagneticButton>
@@ -933,7 +933,7 @@ const WHY = [
 function SceneWhyHire({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
   return (
-    <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative py-16 md:py-20">
+    <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative py-10 md:py-14">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
         <SceneLabel n="02" title="Scene Two — Why Hire Me" />
         <Reveal>
@@ -953,7 +953,7 @@ function SceneWhyHire({ onView }: { onView: () => void }) {
           </h2>
         </Reveal>
 
-        <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {WHY.map((w, i) => (
             <Reveal key={w.n} delay={i * 0.07}>
               <WhyCard {...w} />
@@ -1018,7 +1018,7 @@ function SceneStoryboard({ onView }: { onView: () => void }) {
     <section
       id="storyboard"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative bg-muted/60 py-16 md:py-20"
+      className="relative bg-muted/60 py-10 md:py-14"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
@@ -1264,7 +1264,7 @@ function SceneProjects({ onView }: { onView: () => void }) {
     <section
       id="projects"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-16 md:py-20"
+      className="relative py-10 md:py-14"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <SceneLabel n="04" title="Scene Four — Selected Work" />
@@ -1281,7 +1281,7 @@ function SceneProjects({ onView }: { onView: () => void }) {
           </Reveal>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        <div className="mt-6 flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Real Project — Live
@@ -1659,7 +1659,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
     <section
       id="problems"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-16 md:py-20"
+      className="relative py-10 md:py-14"
       style={{ backgroundColor: "#F8F7F4" }}
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
@@ -1817,7 +1817,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
 
         {/* Final message */}
         <Reveal delay={0.1}>
-          <div className="mt-14 border-t border-[rgba(17,24,39,0.08)] pt-12 text-center md:mt-16">
+          <div className="mt-10 border-t border-[rgba(17,24,39,0.08)] pt-12 text-center md:mt-10">
             <p className="mx-auto max-w-3xl font-display text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.2] tracking-[-0.025em] text-foreground">
               I don't start with screens. I start with problems.
               <span className="text-muted-foreground"> The interface is simply the outcome of solving them.</span>
@@ -1942,7 +1942,7 @@ function SceneTimeline({ onView }: { onView: () => void }) {
     <section
       id="timeline"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-16 md:py-20"
+      className="relative py-10 md:py-14"
     >
       <div className="mx-auto max-w-[1200px] px-6 md:px-10">
         <SceneLabel n="06" title="Scene Six — The Journey" />
@@ -1981,7 +1981,7 @@ function TimelineFlow() {
   }
 
   return (
-    <div className="relative mt-14">
+    <div className="relative mt-10">
       {/* Mobile: simple vertical rail */}
       <div className="md:hidden">
         <div className="relative space-y-6 pl-8">
@@ -2085,7 +2085,7 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden py-16 md:py-24"
+      className="relative overflow-hidden py-10 md:py-14"
       style={{
         background:
           "radial-gradient(1000px 500px at 50% 20%, rgba(79,70,229,0.08), transparent 60%), radial-gradient(800px 400px at 80% 80%, rgba(0,212,255,0.08), transparent 60%)",
