@@ -402,42 +402,42 @@ function Hero() {
           </motion.div>
 
           <h1 className="text-hero">
-            <MaskLine delay={1.85}>Designing</MaskLine>
-            <MaskLine delay={1.95}>
+            <MaskLine delay={0.15}>Designing digital</MaskLine>
+            <MaskLine delay={0.25}>
               experiences <span className="italic text-primary text-glow-orange">that</span>
             </MaskLine>
-            <MaskLine delay={2.05}>feel effortless.</MaskLine>
+            <MaskLine delay={0.35}>feel effortless.</MaskLine>
           </h1>
 
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.3, duration: 0.6 }}
+            transition={{ delay: 0.6, duration: 0.6 }}
             className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl"
           >
-            UI/UX Designer specializing in <span className="text-foreground">Fintech</span>,{" "}
+            Product Designer focused on <span className="text-foreground">Fintech</span>,{" "}
             <span className="text-foreground">AI</span>, and{" "}
-            <span className="text-foreground">Product Design</span>. I simplify complexity so users can move with confidence.
+            <span className="text-foreground">complex systems</span>. I simplify complexity so users can move with confidence.
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.45, duration: 0.6 }}
+            transition={{ delay: 0.75, duration: 0.6 }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
             <a
               href="#worlds"
               className="magnetic-btn group relative inline-flex items-center gap-3 rounded-full bg-primary px-7 py-4 text-sm font-semibold text-primary-foreground glow-orange"
             >
-              Begin Journey
+              View Projects
               <span className="transition-transform group-hover:translate-x-1">→</span>
             </a>
             <a
               href="#case"
               className="magnetic-btn inline-flex items-center gap-3 rounded-full border border-border px-7 py-4 text-sm font-medium text-foreground hover:bg-white/5"
             >
-              View Case Studies
+              Case Studies
             </a>
           </motion.div>
         </div>
