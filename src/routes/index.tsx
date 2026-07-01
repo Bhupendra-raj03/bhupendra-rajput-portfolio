@@ -529,6 +529,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
           </div>
           <button
             onClick={onEnter}
+            onPointerDown={(e) => { e.stopPropagation(); }}
+            onPointerUp={(e) => { e.stopPropagation(); onEnter(); }}
+            onTouchEnd={(e) => { e.stopPropagation(); e.preventDefault(); onEnter(); }}
             className="pointer-events-auto mt-7 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.24em] text-white shadow-[0_20px_60px_-15px_rgba(79,70,229,0.6)] transition-transform hover:scale-[1.03] active:scale-[0.97]"
             style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
           >
