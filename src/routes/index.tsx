@@ -200,47 +200,132 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         ref={wrapRef}
         className="absolute inset-0 cursor-none"
       >
-        {/* Snake trail */}
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          <defs>
-            <linearGradient id="snakeGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#4F46E5" />
-              <stop offset="100%" stopColor="#00D4FF" />
-            </linearGradient>
-            <filter id="snakeGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="6" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          {trail.length > 1 && (
-            <polyline
-              points={trail.map((p) => `${p.x},${p.y}`).join(" ")}
-              fill="none"
-              stroke="url(#snakeGrad)"
-              strokeWidth={10}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity={0.35}
-              filter="url(#snakeGlow)"
-            />
-          )}
-          {trail.length > 1 && (
-            <polyline
-              points={trail.map((p) => `${p.x},${p.y}`).join(" ")}
-              fill="none"
-              stroke="url(#snakeGrad)"
-              strokeWidth={4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-          {trail[0] && (
-            <circle cx={trail[0].x} cy={trail[0].y} r={9} fill="url(#snakeGrad)" filter="url(#snakeGlow)" />
-          )}
-        </svg>
+        {/* Nokia-inspired pixel snake — chubby, rounded, friendly */}
+        {(() => {
+          const STEP = 6; // sample every Nth trail point → one pixel segment
+          const SEG = 22; // segment size in px (chubby)
+          const blocks: Array<{ x: number; y: number; i: number }> = [];
+          for (let i = 0; i < trail.length; i += STEP) {
+            blocks.push({ x: trail[i].x, y: trail[i].y, i });
+          }
+          const head = blocks[0];
+          // direction for eyes
+          const next = blocks[1] ?? head;
+          const dx = head ? head.x - next.x : 1;
+          const dy = head ? head.y - next.y : 0;
+          const facingX = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) || 1 : 0;
+          const facingY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) || 0 : 0;
+          return (
+            <div className="pointer-events-none absolute inset-0">
+              {/* body — render tail → head so head paints on top */}
+              {blocks.slice(1).reverse().map((b) => {
+                const glyph = b.i % 2 === 0 ? "UX" : "AI";
+                const isSoft = b.i > blocks.length * 0.75 * STEP;
+                return (
+                  <div
+                    key={`seg-${b.i}`}
+                    className="absolute"
+                    style={{
+                      left: b.x - SEG / 2,
+                      top: b.y - SEG / 2,
+                      width: SEG,
+                      height: SEG,
+                      borderRadius: 7,
+                      background: isSoft
+                        ? "linear-gradient(180deg,#A5B4FC 0%,#818CF8 100%)"
+                        : "linear-gradient(180deg,#6366F1 0%,#4F46E5 100%)",
+                      boxShadow:
+                        "inset 0 1.5px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(49,46,129,0.35), 0 4px 10px rgba(79,70,229,0.22)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontFamily:
+                        "ui-monospace, 'SF Mono', Menlo, monospace",
+                      fontSize: 8.5,
+                      fontWeight: 700,
+                      letterSpacing: "0.02em",
+                      color: "rgba(255,255,255,0.82)",
+                      textShadow: "0 1px 0 rgba(49,46,129,0.4)",
+                    }}
+                  >
+                    {glyph}
+                  </div>
+                );
+              })}
+              {/* head — chubby, rounded, with tiny eyes + smile */}
+              {head && (
+                <div
+                  className="absolute"
+                  style={{
+                    left: head.x - (SEG + 4) / 2,
+                    top: head.y - (SEG + 4) / 2,
+                    width: SEG + 4,
+                    height: SEG + 4,
+                    borderRadius: 9,
+                    background:
+                      "linear-gradient(180deg,#6366F1 0%,#4F46E5 55%,#4338CA 100%)",
+                    boxShadow:
+                      "inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2.5px 0 rgba(49,46,129,0.45), 0 6px 14px rgba(79,70,229,0.35)",
+                  }}
+                >
+                  {/* eyes */}
+                  <span
+                    className="absolute rounded-[2px] bg-white"
+                    style={{
+                      width: 4,
+                      height: 4,
+                      top: 6 + facingY * 2,
+                      left: 6 + facingX * 2,
+                    }}
+                  />
+                  <span
+                    className="absolute rounded-[2px] bg-white"
+                    style={{
+                      width: 4,
+                      height: 4,
+                      top: 6 + facingY * 2,
+                      right: 6 - facingX * 2,
+                    }}
+                  />
+                  {/* smile */}
+                  <span
+                    className="absolute"
+                    style={{
+                      left: "50%",
+                      bottom: 4,
+                      transform: "translateX(-50%)",
+                      width: 6,
+                      height: 2,
+                      borderRadius: 2,
+                      background: "rgba(255,255,255,0.85)",
+                    }}
+                  />
+                  {/* soft cheek blush */}
+                  <span
+                    className="absolute rounded-full"
+                    style={{
+                      left: 2,
+                      bottom: 5,
+                      width: 3,
+                      height: 2,
+                      background: "rgba(255,138,101,0.55)",
+                    }}
+                  />
+                  <span
+                    className="absolute rounded-full"
+                    style={{
+                      right: 2,
+                      bottom: 5,
+                      width: 3,
+                      height: 2,
+                      background: "rgba(255,138,101,0.55)",
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Blocks */}
         {BUILD_BLOCKS.map((b, i) => {
