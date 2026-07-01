@@ -1078,8 +1078,22 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           >
             <div className="absolute inset-0 grid-bg opacity-25 mix-blend-overlay" />
             <div className="relative flex h-full flex-col justify-between p-8 text-white">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.22em]">
-                {project.brand} · {project.year}
+              <div className="flex flex-col gap-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.22em]">
+                  {project.brand} · {project.year}
+                </div>
+                <span
+                  className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] backdrop-blur ${
+                    project.kind === "real"
+                      ? "bg-white/95 text-foreground"
+                      : "bg-white/15 text-white ring-1 ring-white/40"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${project.kind === "real" ? "bg-emerald-500" : "bg-white"}`}
+                  />
+                  {project.kindLabel}
+                </span>
               </div>
               <div>
                 <h3 className="font-display text-[clamp(2rem,3.4vw,3.4rem)] leading-[0.95] tracking-[-0.025em]">
@@ -1111,6 +1125,19 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               <div><div>Focus</div><div className="mt-1 text-foreground">{project.sub}</div></div>
             </div>
 
+            <div
+              className={`mt-6 rounded-2xl border p-4 text-[13.5px] leading-relaxed ${
+                project.kind === "real"
+                  ? "border-emerald-500/30 bg-emerald-500/5 text-foreground/85"
+                  : "border-dashed border-primary/40 bg-primary/5 text-foreground/85"
+              }`}
+            >
+              <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {project.kind === "real" ? "Project context" : "Case study context"}
+              </div>
+              {project.context}
+            </div>
+
             <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">Overview</h4>
             <p className="mt-3 text-[15px] leading-relaxed text-foreground/85">{project.summary}</p>
 
@@ -1127,7 +1154,9 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               ))}
             </ul>
 
-            <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">What happened after ship</h4>
+            <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">
+              {project.kind === "real" ? "What happened after ship" : "What this case study demonstrates"}
+            </h4>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {project.outcome.map((o, i) => (
                 <div key={i} className="rounded-2xl border border-border bg-muted/40 p-4 text-[13.5px] leading-snug text-foreground/90">
