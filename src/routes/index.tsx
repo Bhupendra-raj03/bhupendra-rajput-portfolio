@@ -138,129 +138,159 @@ function PortfolioInner({
 function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const centerRef = useRef<HTMLDivElement | null>(null);
-  const [trail, setTrail] = useState<Array<{ x: number; y: number }>>([]);
-  const [foods, setFoods] = useState<Array<{ id: number; x: number; y: number; label: string }>>([]);
+  const CELL = 24;
+  const TICK_MS = 110;
+
+  const [dims, setDims] = useState({ cols: 40, rows: 24 });
+  const [snake, setSnake] = useState<Array<{ x: number; y: number }>>([]);
+  const [food, setFood] = useState<{ x: number; y: number; label: string } | null>(null);
   const [score, setScore] = useState(0);
-  const [growth, setGrowth] = useState(0);
-  const targetRef = useRef({ x: -9999, y: -9999 });
-  const segRef = useRef<Array<{ x: number; y: number }>>([]);
-  const rafRef = useRef<number | null>(null);
-  const foodIdRef = useRef(1);
+  const dirRef = useRef<{ x: number; y: number }>({ x: 1, y: 0 });
+  const nextDirRef = useRef<{ x: number; y: number }>({ x: 1, y: 0 });
+  const snakeRef = useRef<Array<{ x: number; y: number }>>([]);
+  const centerBoxRef = useRef<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
 
   const FOOD_WORDS = [
     "UX", "AI", "UI", "Figma", "Product", "Research", "Systems",
     "Fintech", "Prototype", "Users", "Strategy", "Testing",
   ];
 
-  // spawn food avoiding center card
-  const spawnFood = () => {
-    const rect = wrapRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const cRect = centerRef.current?.getBoundingClientRect();
-    for (let tries = 0; tries < 30; tries++) {
-      const x = 60 + Math.random() * (rect.width - 120);
-      const y = 60 + Math.random() * (rect.height - 120);
-      if (cRect) {
-        const pad = 40;
-        const inCenter =
-          x > cRect.left - rect.left - pad &&
-          x < cRect.right - rect.left + pad &&
-          y > cRect.top - rect.top - pad &&
-          y < cRect.bottom - rect.top + pad;
-        if (inCenter) continue;
-      }
-      const label = FOOD_WORDS[Math.floor(Math.random() * FOOD_WORDS.length)];
-      setFoods((prev) => [...prev, { id: foodIdRef.current++, x, y, label }]);
-      return;
-    }
+  const inCenter = (x: number, y: number) => {
+    const b = centerBoxRef.current;
+    if (!b) return false;
+    return x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
   };
 
-  // seed initial foods
+  const randomCell = (cols: number, rows: number) => {
+    const snakeSet = new Set(snakeRef.current.map((s) => `${s.x},${s.y}`));
+    for (let i = 0; i < 60; i++) {
+      const x = Math.floor(Math.random() * cols);
+      const y = Math.floor(Math.random() * rows);
+      if (snakeSet.has(`${x},${y}`)) continue;
+      if (inCenter(x, y)) continue;
+      return { x, y };
+    }
+    return { x: 1, y: 1 };
+  };
+
+  const spawnFood = (cols = dims.cols, rows = dims.rows) => {
+    const c = randomCell(cols, rows);
+    const label = FOOD_WORDS[Math.floor(Math.random() * FOOD_WORDS.length)];
+    setFood({ ...c, label });
+  };
+
+  // measure viewport + center exclusion zone
   useEffect(() => {
-    const t = setTimeout(() => {
-      for (let i = 0; i < 5; i++) spawnFood();
-    }, 200);
-    const interval = setInterval(() => {
-      setFoods((prev) => (prev.length < 8 ? prev : prev));
-      spawnFood();
-    }, 2200);
-    return () => {
-      clearTimeout(t);
-      clearInterval(interval);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // rAF snake loop — dt-compensated for consistent feel across refresh rates
-  useEffect(() => {
-    const baseLen = 16;
-    const MAX_LEN = 15 * 3;
-    let lastTime = performance.now();
-    const loop = (now: number) => {
-      const rawDt = (now - lastTime) / 1000;
-      const dt = Math.min(rawDt, 0.05); // cap at 20fps so tab-switch doesn't snap
-      lastTime = now;
-
-      // viewport scale factor: normalize feel across screen sizes
-      const viewportScale = Math.min(window.innerWidth, window.innerHeight) / 1080;
-      const scale = Math.max(0.65, Math.min(1.35, viewportScale));
-
-      const targetLen = Math.min(baseLen + growth * 4, MAX_LEN);
-      const segs = segRef.current;
-      if (segs.length === 0) {
-        for (let i = 0; i < targetLen; i++) segs.push({ ...targetRef.current });
-      }
-      while (segs.length < targetLen) segs.push({ ...segs[segs.length - 1] });
-      if (segs.length > targetLen) segs.length = targetLen;
-
-      // head: snappy but smooth (time constant ~70ms, scaled by viewport)
-      const headTC = 0.07 / scale;
-      const headK = 1 - Math.exp(-dt / headTC);
-      segs[0].x += (targetRef.current.x - segs[0].x) * headK;
-      segs[0].y += (targetRef.current.y - segs[0].y) * headK;
-
-      // body: tight follow for precise turns (time constant ~50ms)
-      const bodyTC = 0.05 / scale;
-      const bodyK = 1 - Math.exp(-dt / bodyTC);
-      for (let i = 1; i < segs.length; i++) {
-        segs[i].x += (segs[i - 1].x - segs[i].x) * bodyK;
-        segs[i].y += (segs[i - 1].y - segs[i].y) * bodyK;
-      }
-
-      // collision: food
-      const head = segs[0];
-      setFoods((prev) => {
-        let eaten = 0;
-        const next = prev.filter((f) => {
-          const d = Math.hypot(head.x - f.x, head.y - f.y);
-          if (d < 26) { eaten++; return false; }
-          return true;
-        });
-        if (eaten > 0) {
-          setScore((s) => s + eaten * 10);
-          setGrowth((g) => g + eaten);
-        }
-        return next;
-      });
-
-      setTrail(segs.map((s) => ({ x: s.x, y: s.y })));
-      rafRef.current = requestAnimationFrame(loop);
-    };
-    rafRef.current = requestAnimationFrame(loop);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [growth]);
-
-  useEffect(() => {
-    const onMove = (e: MouseEvent) => {
+    const measure = () => {
       const rect = wrapRef.current?.getBoundingClientRect();
       if (!rect) return;
-      targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      const cols = Math.floor(rect.width / CELL);
+      const rows = Math.floor(rect.height / CELL);
+      setDims({ cols, rows });
+      const cRect = centerRef.current?.getBoundingClientRect();
+      if (cRect) {
+        const pad = CELL;
+        centerBoxRef.current = {
+          x0: Math.floor((cRect.left - rect.left - pad) / CELL),
+          y0: Math.floor((cRect.top - rect.top - pad) / CELL),
+          x1: Math.ceil((cRect.right - rect.left + pad) / CELL),
+          y1: Math.ceil((cRect.bottom - rect.top + pad) / CELL),
+        };
+      }
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, []);
+
+  // init snake once we know dims
+  useEffect(() => {
+    if (snakeRef.current.length > 0) return;
+    const startY = Math.max(2, Math.floor(dims.rows * 0.75));
+    const init = [
+      { x: 5, y: startY },
+      { x: 4, y: startY },
+      { x: 3, y: startY },
+      { x: 2, y: startY },
+    ];
+    snakeRef.current = init;
+    setSnake(init);
+    spawnFood(dims.cols, dims.rows);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dims.cols, dims.rows]);
+
+  const setDirection = (dx: number, dy: number) => {
+    const cur = dirRef.current;
+    // ignore reverse
+    if (cur.x + dx === 0 && cur.y + dy === 0) return;
+    nextDirRef.current = { x: dx, y: dy };
+  };
+
+  // keyboard
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      switch (e.key) {
+        case "ArrowUp": case "w": case "W": setDirection(0, -1); break;
+        case "ArrowDown": case "s": case "S": setDirection(0, 1); break;
+        case "ArrowLeft": case "a": case "A": setDirection(-1, 0); break;
+        case "ArrowRight": case "d": case "D": setDirection(1, 0); break;
+        default: return;
+      }
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // tick loop
+  useEffect(() => {
+    const id = setInterval(() => {
+      const { cols, rows } = dims;
+      if (cols <= 0 || rows <= 0 || snakeRef.current.length === 0) return;
+      dirRef.current = nextDirRef.current;
+      const d = dirRef.current;
+      const head = snakeRef.current[0];
+      let nx = (head.x + d.x + cols) % cols;
+      let ny = (head.y + d.y + rows) % rows;
+      // avoid entering center exclusion zone: skip through it by continuing motion
+      if (inCenter(nx, ny)) {
+        // wrap past exclusion in current direction
+        const b = centerBoxRef.current!;
+        if (d.x > 0) nx = (b.x1 + 1) % cols;
+        else if (d.x < 0) nx = (b.x0 - 1 + cols) % cols;
+        else if (d.y > 0) ny = (b.y1 + 1) % rows;
+        else if (d.y < 0) ny = (b.y0 - 1 + rows) % rows;
+      }
+      const newHead = { x: nx, y: ny };
+      // self-collision → reset but keep score
+      const hitSelf = snakeRef.current.some((s) => s.x === nx && s.y === ny);
+      let next: Array<{ x: number; y: number }>;
+      if (hitSelf) {
+        const startY = Math.max(2, Math.floor(rows * 0.75));
+        next = [
+          { x: 5, y: startY },
+          { x: 4, y: startY },
+          { x: 3, y: startY },
+          { x: 2, y: startY },
+        ];
+        dirRef.current = { x: 1, y: 0 };
+        nextDirRef.current = { x: 1, y: 0 };
+      } else {
+        next = [newHead, ...snakeRef.current];
+        if (food && nx === food.x && ny === food.y) {
+          setScore((s) => s + 10);
+          snakeRef.current = next;
+          spawnFood(cols, rows);
+        } else {
+          next.pop();
+        }
+      }
+      snakeRef.current = next;
+      setSnake(next);
+    }, TICK_MS);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dims.cols, dims.rows, food?.x, food?.y]);
 
   return (
     <motion.div
@@ -271,7 +301,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         backgroundColor: "#F0EDE6",
         backgroundImage:
           "linear-gradient(to right, rgba(79,70,229,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(79,70,229,0.07) 1px, transparent 1px)",
-        backgroundSize: "20px 20px",
+        backgroundSize: `${CELL}px ${CELL}px`,
       }}
     >
 
@@ -280,7 +310,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         <div className="flex items-center gap-3">
           <span className="h-2 w-2 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            Snake · Warm-up
+            Welcome · Snake Arcade
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -296,128 +326,100 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         </div>
       </div>
 
-      {/* Snake playfield — full screen, non-blocking */}
-      <div ref={wrapRef} className="absolute inset-0 cursor-none">
+      {/* Snake playfield — full screen grid */}
+      <div ref={wrapRef} className="absolute inset-0">
         {/* Snake body */}
-        {(() => {
-          const STEP = 3;
-          const SEG = 18;
-          const blocks: Array<{ x: number; y: number; i: number }> = [];
-          for (let i = 0; i < trail.length; i += STEP) {
-            blocks.push({ x: trail[i].x, y: trail[i].y, i });
-          }
-          const head = blocks[0];
-          const next = blocks[1] ?? head;
-          const dx = head ? head.x - next.x : 1;
-          const dy = head ? head.y - next.y : 0;
-          const facingX = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) || 1 : 0;
-          const facingY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) || 0 : 0;
-          return (
-            <div className="pointer-events-none absolute inset-0">
-              {blocks.slice(1).reverse().map((b, idx, arr) => {
-                // pixel block segments, fading toward tail
-                const t = arr.length > 0 ? idx / arr.length : 0;
-                const size = SEG - Math.round((1 - t) * 4);
-                const isSoft = b.i > blocks.length * 0.6 * STEP;
-                return (
-                  <div
-                    key={`seg-${b.i}`}
-                    className="absolute"
-                    style={{
-                      left: b.x - size / 2,
-                      top: b.y - size / 2,
-                      width: size,
-                      height: size,
-                      borderRadius: 2,
-                      background: isSoft
-                        ? "#818CF8"
-                        : "#4F46E5",
-                      boxShadow:
-                        "inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1.5px 0 rgba(49,46,129,0.35), 0 2px 6px rgba(79,70,229,0.18)",
-                    }}
-                  />
-                );
-              })}
-              {head && (
-                <div
-                  className="absolute"
-                  style={{
-                    left: head.x - (SEG + 2) / 2,
-                    top: head.y - (SEG + 2) / 2,
-                    width: SEG + 2,
-                    height: SEG + 2,
-                    borderRadius: 3,
-                    background: "#4F46E5",
-                    boxShadow:
-                      "inset 0 1.5px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(49,46,129,0.4), 0 4px 12px rgba(79,70,229,0.30)",
-                  }}
-                >
-                  {/* pixel smiley face */}
-                  <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5 + facingY * 2, left: 5 + facingX * 2 }} />
-                  <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5 + facingY * 2, right: 5 - facingX * 2 }} />
-                  <span
-                    className="absolute"
-                    style={{
-                      left: "50%",
-                      bottom: 4,
-                      transform: "translateX(-50%)",
-                      width: 7,
-                      height: 4,
-                      borderBottomLeftRadius: 4,
-                      borderBottomRightRadius: 4,
-                      border: "1.5px solid rgba(255,255,255,0.95)",
-                      borderTop: "none",
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* Food pellets — word tokens */}
-        <AnimatePresence>
-          {foods.map((f) => (
-            <motion.div
-              key={f.id}
-              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 select-none"
-              style={{ left: f.x, top: f.y }}
-              initial={{ opacity: 0, scale: 0.4 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.6 }}
-              transition={{ duration: 0.3 }}
-            >
+        <div className="pointer-events-none absolute inset-0">
+          {snake.map((s, idx) => {
+            const isHead = idx === 0;
+            const t = snake.length > 1 ? idx / snake.length : 0;
+            return (
               <div
-                className="rounded-full border border-white/70 px-2.5 py-1 backdrop-blur-md"
+                key={`seg-${idx}`}
+                className="absolute"
                 style={{
-                  background: "rgba(255,255,255,0.7)",
+                  left: s.x * CELL + 2,
+                  top: s.y * CELL + 2,
+                  width: CELL - 4,
+                  height: CELL - 4,
+                  borderRadius: isHead ? 4 : 2,
+                  background: isHead ? "#4F46E5" : t > 0.6 ? "#818CF8" : "#6366F1",
+                  boxShadow: isHead
+                    ? "inset 0 1.5px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(49,46,129,0.4), 0 4px 12px rgba(79,70,229,0.3)"
+                    : "inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -1.5px 0 rgba(49,46,129,0.3)",
+                  transition: "background 0.2s",
+                }}
+              >
+                {isHead && (
+                  <>
+                    <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5, left: 5 }} />
+                    <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5, right: 5 }} />
+                    <span
+                      className="absolute"
+                      style={{
+                        left: "50%",
+                        bottom: 4,
+                        transform: "translateX(-50%)",
+                        width: 7,
+                        height: 4,
+                        borderBottomLeftRadius: 4,
+                        borderBottomRightRadius: 4,
+                        border: "1.5px solid rgba(255,255,255,0.95)",
+                        borderTop: "none",
+                      }}
+                    />
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Food pellet */}
+        {food && (
+          <motion.div
+            key={`${food.x}-${food.y}-${food.label}`}
+            className="pointer-events-none absolute select-none"
+            style={{ left: food.x * CELL, top: food.y * CELL, width: CELL, height: CELL }}
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.25 }}
+          >
+            <div className="flex h-full w-full items-center justify-center">
+              <div
+                className="rounded-full border border-white/70 px-2 py-0.5 backdrop-blur-md"
+                style={{
+                  background: "rgba(255,255,255,0.85)",
                   boxShadow: "0 8px 24px -12px rgba(79,70,229,0.35)",
                 }}
               >
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full" style={{ background: "linear-gradient(135deg,#FF6B6B,#FFD93D)" }} />
-                  <span className="font-mono text-[10px] font-semibold tracking-wide text-foreground">
-                    {f.label}
+                  <span className="font-mono text-[9px] font-semibold tracking-wide text-foreground">
+                    {food.label}
                   </span>
                 </div>
               </div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
+            </div>
+          </motion.div>
+        )}
 
-        {/* Center content — no card, directly on background */}
+        {/* Welcome center content */}
         <div
           ref={centerRef}
           className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center"
         >
-          <div className="text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
-            Portfolio · 2026
+          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/70 px-3 py-1 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
+              Welcome, Recruiter
+            </span>
           </div>
-          <div className="mt-4 font-display text-[clamp(2rem,5.4vw,5rem)] leading-[0.95] tracking-[-0.035em] text-foreground">
+          <div className="mt-5 font-display text-[clamp(2rem,5.4vw,5rem)] leading-[0.95] tracking-[-0.035em] text-foreground">
             BHUPENDRA RAJPUT
           </div>
-          <div className="mt-3 font-display text-[clamp(0.95rem,1.4vw,1.25rem)] text-muted-foreground">
-            UI/UX Designer
+          <div className="mt-3 font-display text-[clamp(0.95rem,1.4vw,1.25rem)] text-foreground/70">
+            UI/UX Designer · Crafting effortless digital experiences
           </div>
           <div className="mt-2 text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
             Fintech · AI · Product Design
@@ -432,11 +434,40 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
             <span>→</span>
           </button>
           <div className="mt-5 text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80">
-            Move your cursor · Feed the snake · Enjoy
+            Play while you wait · Arrow keys / WASD · Or tap the D-pad
+          </div>
+        </div>
+
+        {/* D-pad controls */}
+        <div className="pointer-events-auto absolute bottom-6 right-6 z-20 select-none md:bottom-10 md:right-10">
+          <div className="grid grid-cols-3 grid-rows-3 gap-1.5">
+            <div />
+            <DpadBtn label="▲" onPress={() => setDirection(0, -1)} />
+            <div />
+            <DpadBtn label="◀" onPress={() => setDirection(-1, 0)} />
+            <div className="flex items-center justify-center rounded-lg bg-white/60 backdrop-blur-md" />
+            <DpadBtn label="▶" onPress={() => setDirection(1, 0)} />
+            <div />
+            <DpadBtn label="▼" onPress={() => setDirection(0, 1)} />
+            <div />
           </div>
         </div>
       </div>
     </motion.div>
+  );
+}
+
+function DpadBtn({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <button
+      onPointerDown={(e) => {
+        e.preventDefault();
+        onPress();
+      }}
+      className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/80 bg-white/80 text-[13px] font-semibold text-[color:var(--primary)] shadow-[0_6px_16px_-8px_rgba(79,70,229,0.4)] backdrop-blur-md transition-transform active:scale-90"
+    >
+      {label}
+    </button>
   );
 }
 
