@@ -1,0 +1,1411 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  AnimatePresence,
+} from "motion/react";
+
+export const Route = createFileRoute("/")({
+  component: Portfolio,
+});
+
+/* ============================================================
+   Bhupendra Rajput — "Inside The Mind Of A Product Designer"
+   Editorial light · Word-Snake cursor · Movie-poster projects
+   ============================================================ */
+
+type Ctx = {
+  visited: Set<string>;
+  markVisited: (id: string) => void;
+};
+
+function Portfolio() {
+  const [visited, setVisited] = useState<Set<string>>(new Set());
+  const [entered, setEntered] = useState(false);
+
+  const markVisited = (id: string) => {
+    setVisited((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  };
+
+  const snakeLength = 4 + visited.size * 2;
+
+  return (
+    <div className="relative min-h-screen bg-background text-foreground grain-overlay">
+      <WordSnake length={snakeLength} />
+      <AnimatePresence>
+        {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
+      </AnimatePresence>
+
+      <TopNav visitedCount={visited.size} />
+      <main>
+        <SceneHero onView={() => markVisited("hero")} />
+        <SceneWhyHire onView={() => markVisited("why")} />
+        <SceneStoryboard onView={() => markVisited("storyboard")} />
+        <SceneProjects onView={() => markVisited("projects")} />
+        <SceneDesk onView={() => markVisited("desk")} />
+        <SceneTimeline onView={() => markVisited("timeline")} />
+        <SceneCore unlocked={visited.has("projects")} />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+/* ============================================================
+   ENTRY OVERLAY
+   ============================================================ */
+function EntryOverlay({ onEnter }: { onEnter: () => void }) {
+  const lines = [
+    "HELLO RECRUITER.",
+    "YOU ARE ABOUT TO ENTER",
+    "THE DESIGN SYSTEM OF",
+    "BHUPENDRA RAJPUT.",
+  ];
+  return (
+    <motion.div
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.6 } }}
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-background"
+    >
+      <div className="absolute inset-0 grid-bg opacity-40" aria-hidden />
+      <div className="relative mx-auto max-w-[900px] px-6 text-center">
+        {lines.map((l, i) => (
+          <motion.div
+            key={l}
+            initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ delay: 0.25 + i * 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className={`font-display leading-[0.95] tracking-[-0.03em] ${
+              i === 3
+                ? "mt-3 text-[clamp(2.2rem,7vw,5.5rem)] text-primary"
+                : "text-[clamp(1.1rem,2.4vw,2rem)] text-muted-foreground"
+            }`}
+          >
+            {l}
+          </motion.div>
+        ))}
+
+        <motion.button
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 2, duration: 0.6 }}
+          onClick={onEnter}
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="mt-12 inline-flex items-center gap-3 rounded-full bg-foreground px-7 py-4 text-sm font-semibold uppercase tracking-[0.18em] text-background shadow-[0_20px_60px_-15px_rgba(17,24,39,0.4)]"
+        >
+          <span className="h-2 w-2 rounded-full bg-[color:var(--accent)] animate-pulse-glow" />
+          Enter the mind
+          <span>→</span>
+        </motion.button>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2.4, duration: 0.6 }}
+          className="mt-6 text-[11px] uppercase tracking-[0.28em] text-muted-foreground"
+        >
+          Move your cursor · watch the snake grow
+        </motion.p>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ============================================================
+   WORD SNAKE — cursor trail made of tiny skill words
+   ============================================================ */
+const SNAKE_WORDS = [
+  "UX", "UI", "Figma", "AI", "Research", "Prototype",
+  "Flow", "Strategy", "System", "IA", "Motion", "Craft",
+  "Fintech", "Ship", "Test", "Clarity",
+];
+
+function WordSnake({ length }: { length: number }) {
+  const [trail, setTrail] = useState<Array<{ x: number; y: number; id: number }>>([]);
+  const idRef = useRef(0);
+  const lastRef = useRef({ x: -9999, y: -9999, t: 0 });
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const now = performance.now();
+      const dx = e.clientX - lastRef.current.x;
+      const dy = e.clientY - lastRef.current.y;
+      if (dx * dx + dy * dy < 380 && now - lastRef.current.t < 40) return;
+      lastRef.current = { x: e.clientX, y: e.clientY, t: now };
+      idRef.current += 1;
+      const pt = { x: e.clientX, y: e.clientY, id: idRef.current };
+      setTrail((prev) => [pt, ...prev].slice(0, length));
+    };
+    window.addEventListener("pointermove", onMove);
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [length]);
+
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[70]" aria-hidden>
+      {trail.map((p, i) => {
+        const word = SNAKE_WORDS[i % SNAKE_WORDS.length];
+        const scale = 1 - i / (length + 4);
+        const opacity = 1 - i / (length + 1);
+        return (
+          <motion.span
+            key={p.id}
+            initial={{ opacity: 0, scale: 0.4 }}
+            animate={{ opacity, scale }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            style={{
+              position: "fixed",
+              left: p.x,
+              top: p.y,
+              transform: "translate(-50%, -50%)",
+              color: i === 0 ? "var(--primary)" : "var(--foreground)",
+              background: i === 0 ? "var(--highlight)" : "rgba(255,255,255,0.85)",
+              border: "1px solid rgba(17,24,39,0.08)",
+              padding: "3px 8px",
+              borderRadius: 999,
+              fontSize: 10.5,
+              fontWeight: 600,
+              letterSpacing: "0.02em",
+              boxShadow: i === 0
+                ? "0 6px 18px -6px rgba(79,70,229,0.5)"
+                : "0 4px 10px -6px rgba(17,24,39,0.15)",
+              backdropFilter: "blur(6px)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {word}
+          </motion.span>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ============================================================
+   TOP NAV
+   ============================================================ */
+const NAV_ITEMS = [
+  { id: "hero", label: "Intro" },
+  { id: "why", label: "Why Me" },
+  { id: "storyboard", label: "How I Think" },
+  { id: "projects", label: "Work" },
+  { id: "desk", label: "Desk" },
+  { id: "timeline", label: "Journey" },
+  { id: "contact", label: "Contact" },
+];
+
+function TopNav({ visitedCount }: { visitedCount: number }) {
+  const [active, setActive] = useState("hero");
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 },
+    );
+    NAV_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <header className="fixed top-4 left-1/2 z-[65] -translate-x-1/2">
+      <nav className="flex items-center gap-1 rounded-full border border-border bg-white/85 px-2 py-1.5 shadow-[0_10px_40px_-15px_rgba(17,24,39,0.18)] backdrop-blur-xl">
+        <a href="#hero" className="mr-1 flex items-center gap-2 rounded-full px-3 py-1.5">
+          <span className="relative inline-flex h-2 w-2">
+            <span className="absolute inset-0 rounded-full bg-primary animate-pulse-glow" />
+            <span className="relative inline-block h-2 w-2 rounded-full bg-primary" />
+          </span>
+          <span className="text-[13px] font-semibold tracking-tight">Bhupendra</span>
+        </a>
+        <div className="hidden md:flex items-center gap-0.5">
+          {NAV_ITEMS.slice(1, -1).map((it) => (
+            <a
+              key={it.id}
+              href={`#${it.id}`}
+              className={`relative rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+                active === it.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {active === it.id && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-full bg-muted"
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                />
+              )}
+              <span className="relative">{it.label}</span>
+            </a>
+          ))}
+        </div>
+        <span className="mx-1 hidden items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground md:inline-flex">
+          🐍 <span className="tabular-nums text-foreground">{4 + visitedCount * 2}</span>
+        </span>
+        <a
+          href="#contact"
+          className="ml-1 rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
+        >
+          Let's talk →
+        </a>
+      </nav>
+    </header>
+  );
+}
+
+/* ---------------- Reveal helper ---------------- */
+function Reveal({
+  children,
+  delay = 0,
+  y = 24,
+  className = "",
+}: {
+  children: ReactNode;
+  delay?: number;
+  y?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function useOnView(onView: () => void) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => e.isIntersecting && onView(),
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [onView]);
+  return ref;
+}
+
+function SceneLabel({ n, title }: { n: string; title: string }) {
+  return (
+    <div className="mb-10 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+      <span className="tabular-nums text-primary">{n}</span>
+      <span className="h-px w-8 bg-border" />
+      <span>{title}</span>
+    </div>
+  );
+}
+
+/* ============================================================
+   HERO — asymmetrical, huge typography + floating card
+   ============================================================ */
+function SceneHero({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  return (
+    <section
+      id="hero"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative min-h-screen overflow-hidden pt-32 md:pt-40"
+    >
+      <div className="absolute inset-0 grid-bg opacity-70" aria-hidden />
+      <div
+        aria-hidden
+        className="absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full opacity-40 blur-3xl"
+        style={{ background: "radial-gradient(circle, #00D4FF 0%, transparent 60%)" }}
+      />
+      <div
+        aria-hidden
+        className="absolute bottom-0 -left-24 h-[420px] w-[420px] rounded-full opacity-30 blur-3xl"
+        style={{ background: "radial-gradient(circle, #FF6B6B 0%, transparent 60%)" }}
+      />
+
+      <div className="relative mx-auto grid max-w-[1360px] grid-cols-1 gap-12 px-6 pb-24 md:grid-cols-12 md:gap-8 md:px-10 md:pb-32">
+        <div className="md:col-span-7">
+          <SceneLabel n="01" title="Scene One — Enter The Mind" />
+          <h1 className="font-display text-[clamp(2.6rem,8.4vw,7.6rem)] leading-[0.9] tracking-[-0.045em]">
+            <Reveal delay={0.05}>
+              <span className="block">I turn complex</span>
+            </Reveal>
+            <Reveal delay={0.15}>
+              <span className="block">
+                products into <span className="italic text-primary">experiences</span>
+              </span>
+            </Reveal>
+            <Reveal delay={0.25}>
+              <span className="block">
+                people <ScrambleWord word="actually" /> understand.
+              </span>
+            </Reveal>
+          </h1>
+
+          <Reveal delay={0.45}>
+            <div className="mt-10 flex flex-wrap items-center gap-2">
+              {["UI/UX Designer", "Fintech", "AI Products", "Design Systems"].map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full border border-border bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-foreground shadow-[0_1px_0_rgba(17,24,39,0.04)]"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.55}>
+            <div className="mt-10 flex flex-wrap items-center gap-4">
+              <MagneticButton href="#projects" primary>
+                See selected work →
+              </MagneticButton>
+              <MagneticButton href="#contact">Book intro call</MagneticButton>
+            </div>
+          </Reveal>
+        </div>
+
+        <div className="md:col-span-5">
+          <ProfileCard />
+        </div>
+      </div>
+
+      <div className="relative border-y border-border bg-white/60 py-6 backdrop-blur-sm overflow-hidden">
+        <div className="flex whitespace-nowrap animate-marquee gap-14 text-[13px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="flex shrink-0 items-center gap-14">
+              {[
+                "Fintech UX", "✦", "AI Product Design", "✦",
+                "Design Systems", "✦", "UX Strategy", "✦",
+                "Research → Ship", "✦", "Zero → One", "✦",
+              ].map((t, j) => (
+                <span key={j}>{t}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ScrambleWord({ word }: { word: string }) {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".toLowerCase();
+  const [display, setDisplay] = useState(word);
+  const scrambling = useRef(false);
+
+  const run = () => {
+    if (scrambling.current) return;
+    scrambling.current = true;
+    let i = 0;
+    const total = 12;
+    const interval = setInterval(() => {
+      i++;
+      const progress = Math.min(1, i / total);
+      const revealAt = Math.floor(progress * word.length);
+      let out = "";
+      for (let k = 0; k < word.length; k++) {
+        out += k < revealAt ? word[k] : chars[Math.floor(Math.random() * chars.length)];
+      }
+      setDisplay(out);
+      if (i >= total) {
+        clearInterval(interval);
+        setDisplay(word);
+        scrambling.current = false;
+      }
+    }, 45);
+  };
+
+  useEffect(() => {
+    const t = setTimeout(run, 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <span
+      onMouseEnter={run}
+      className="inline-block cursor-default italic text-[color:var(--secondary)]"
+    >
+      {display}
+    </span>
+  );
+}
+
+function MagneticButton({
+  children, href, primary,
+}: { children: ReactNode; href: string; primary?: boolean }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 300, damping: 20 });
+  const sy = useSpring(y, { stiffness: 300, damping: 20 });
+  return (
+    <motion.a
+      ref={ref}
+      href={href}
+      style={{ x: sx, y: sy }}
+      onPointerMove={(e) => {
+        if (!ref.current) return;
+        const r = ref.current.getBoundingClientRect();
+        x.set(((e.clientX - r.left) / r.width - 0.5) * 14);
+        y.set(((e.clientY - r.top) / r.height - 0.5) * 10);
+      }}
+      onPointerLeave={() => { x.set(0); y.set(0); }}
+      className={
+        primary
+          ? "inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background"
+          : "inline-flex items-center gap-2 rounded-full border border-border bg-white px-5 py-3 text-sm font-semibold text-foreground hover:bg-muted"
+      }
+    >
+      {children}
+    </motion.a>
+  );
+}
+
+function ProfileCard() {
+  const ref = useRef<HTMLDivElement>(null);
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const srx = useSpring(rx, { stiffness: 150, damping: 15 });
+  const sry = useSpring(ry, { stiffness: 150, damping: 15 });
+
+  return (
+    <motion.div
+      ref={ref}
+      onPointerMove={(e) => {
+        if (!ref.current) return;
+        const r = ref.current.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        ry.set(px * 12);
+        rx.set(-py * 12);
+      }}
+      onPointerLeave={() => { rx.set(0); ry.set(0); }}
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+      style={{ rotateX: srx, rotateY: sry, transformStyle: "preserve-3d" }}
+      className="relative mx-auto w-full max-w-[440px]"
+    >
+      <motion.div
+        animate={{ y: [0, -10, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        className="relative overflow-hidden rounded-3xl border border-border bg-white p-6 shadow-[0_40px_100px_-40px_rgba(79,70,229,0.35)]"
+      >
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF2FF] via-white to-[#FFE9E9]">
+          <div className="absolute inset-0 grid-bg opacity-60" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="relative">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
+                className="h-48 w-48 rounded-full bg-gradient-to-br from-primary via-[#7C6BFF] to-[color:var(--accent)] shadow-xl"
+              />
+              <div className="absolute -right-6 -bottom-6 h-24 w-24 rounded-full bg-secondary shadow-xl" />
+              <div className="absolute -left-4 top-4 h-10 w-10 rounded-full bg-[color:var(--highlight)] shadow" />
+            </div>
+          </div>
+          <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-foreground backdrop-blur">
+            Product Designer
+          </span>
+          <span className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-foreground backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
+            Open to roles
+          </span>
+        </div>
+
+        <div className="mt-5 flex items-center justify-between">
+          <div>
+            <div className="font-display text-lg">Bhupendra Rajput</div>
+            <div className="text-xs text-muted-foreground">Averybit Solution · Remote friendly</div>
+          </div>
+          <div className="flex -space-x-1.5">
+            {["#4F46E5", "#FF6B6B", "#00D4FF", "#FFD93D"].map((c) => (
+              <span
+                key={c}
+                className="h-6 w-6 rounded-full border-2 border-white"
+                style={{ background: c }}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-muted/40">
+          {[["1+", "Years"], ["4", "Products"], ["3", "Industries"]].map(([n, l]) => (
+            <div key={l} className="p-3 text-center">
+              <div className="font-display text-lg">{n}</div>
+              <div className="text-[10.5px] uppercase tracking-wider text-muted-foreground">{l}</div>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ============================================================
+   WHY HIRE ME
+   ============================================================ */
+const WHY = [
+  {
+    n: "01",
+    t: "I simplify complexity",
+    d: "Worked on fintech and AI products where a single confusing screen loses users. My job: turn dense flows into a decision users can make in seconds.",
+    tone: "primary",
+  },
+  {
+    n: "02",
+    t: "I think beyond screens",
+    d: "Every pixel maps to a user behavior and a business goal. I sit with engineers, PMs and support — design is a conversation, not a handoff.",
+    tone: "accent",
+  },
+  {
+    n: "03",
+    t: "I ship real work",
+    d: "Live products, real users, real feedback. OneTap, SkillNest, LUCA Plus, PropFlop AI — not case-study concepts.",
+    tone: "secondary",
+  },
+  {
+    n: "04",
+    t: "I build systems",
+    d: "Design systems, tokens, scalable components. So the tenth screen looks like the first — and the team ships 3× faster.",
+    tone: "highlight",
+  },
+];
+
+function SceneWhyHire({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  return (
+    <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative py-32 md:py-40">
+      <div className="mx-auto max-w-[1280px] px-6 md:px-10">
+        <SceneLabel n="02" title="Scene Two — Why Hire Me" />
+        <Reveal>
+          <h2 className="font-display text-[clamp(2.2rem,6vw,5rem)] leading-[1.02] tracking-[-0.03em]">
+            Why should you<br />
+            <span className="text-muted-foreground/60">actually</span>{" "}
+            <span className="relative inline-block">
+              <span className="relative z-10">hire me?</span>
+              <motion.span
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.9, delay: 0.4 }}
+                className="absolute bottom-1 left-0 -z-0 block h-3 w-full origin-left rounded-sm bg-[color:var(--highlight)]/80"
+              />
+            </span>
+          </h2>
+        </Reveal>
+
+        <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {WHY.map((w, i) => (
+            <Reveal key={w.n} delay={i * 0.07}>
+              <WhyCard {...w} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function WhyCard({
+  n, t, d, tone,
+}: { n: string; t: string; d: string; tone: string }) {
+  const toneColor: Record<string, string> = {
+    primary: "var(--primary)",
+    secondary: "var(--secondary)",
+    accent: "var(--accent)",
+    highlight: "var(--highlight)",
+  };
+  return (
+    <motion.div
+      whileHover={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 240, damping: 18 }}
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-white p-6 shadow-[0_1px_0_rgba(17,24,39,0.04)] hover:shadow-[0_30px_60px_-25px_rgba(17,24,39,0.2)]"
+    >
+      <div className="flex items-center justify-between">
+        <span
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[11px] font-bold text-foreground"
+          style={{ background: toneColor[tone] + "33", color: toneColor[tone] }}
+        >
+          {n}
+        </span>
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{ background: toneColor[tone] }}
+        />
+      </div>
+      <h3 className="mt-6 font-display text-2xl leading-tight tracking-[-0.02em]">{t}</h3>
+      <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">{d}</p>
+      <div
+        className="pointer-events-none absolute inset-x-0 -bottom-16 h-32 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-40"
+        style={{ background: toneColor[tone] }}
+      />
+    </motion.div>
+  );
+}
+
+/* ============================================================
+   STORYBOARD — comic frames of the process
+   ============================================================ */
+const FRAMES = [
+  { k: "01", title: "The Problem", cap: "Users are confused. Support tickets pile up. Activation drops.", art: "problem" },
+  { k: "02", title: "The Research", cap: "5 interviews. Watch replays. Read tickets. Find the exact moment intent breaks.", art: "research" },
+  { k: "03", title: "The Design", cap: "Cut steps. Rename in the user's language. Choose defaults that remove decisions.", art: "design" },
+  { k: "04", title: "The Result", cap: "Faster activation. Fewer tickets. A team that ships from tokens, not screenshots.", art: "result" },
+];
+
+function SceneStoryboard({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  return (
+    <section
+      id="storyboard"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative bg-muted/60 py-32 md:py-40"
+    >
+      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <SceneLabel n="03" title="Scene Three — Inside My Process" />
+            <Reveal>
+              <h2 className="font-display text-[clamp(2rem,4.6vw,3.8rem)] leading-[1.02] tracking-[-0.03em]">
+                A four-frame<br />comic strip<br />for every product.
+              </h2>
+            </Reveal>
+            <Reveal delay={0.15}>
+              <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+                Not a waterfall. A loop I run at every zoom level — feature, flow or full product.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="md:col-span-8">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {FRAMES.map((f, i) => (
+                <Reveal key={f.k} delay={i * 0.08}>
+                  <ComicFrame {...f} />
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ComicFrame({
+  k, title, cap, art,
+}: { k: string; title: string; cap: string; art: string }) {
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border-2 border-foreground/90 bg-white p-5 shadow-[6px_6px_0_0_rgba(17,24,39,0.9)]"
+    >
+      <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
+        <span className="rounded-full bg-foreground px-2.5 py-1 text-background">Frame {k}</span>
+        <span>{title}</span>
+      </div>
+      <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-xl border border-border bg-muted">
+        <FrameArt kind={art} />
+      </div>
+      <p className="mt-4 text-[13.5px] leading-relaxed text-foreground/85">{cap}</p>
+    </motion.div>
+  );
+}
+
+function FrameArt({ kind }: { kind: string }) {
+  if (kind === "problem") {
+    return (
+      <div className="relative h-full w-full bg-gradient-to-br from-[#FFE9E9] to-white p-4">
+        <div className="absolute inset-4 rounded-lg border border-dashed border-foreground/30" />
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-4xl text-secondary">?!?</div>
+        <div className="absolute bottom-3 left-3 flex gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-2 w-8 rounded-full bg-secondary/40" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (kind === "research") {
+    return (
+      <div className="relative h-full w-full bg-gradient-to-br from-[#EEF2FF] to-white p-4">
+        <div className="grid grid-cols-4 gap-2">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-8 rounded-md border border-border bg-white" />
+          ))}
+        </div>
+        <div className="absolute bottom-3 right-3 rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold uppercase text-primary-foreground">
+          Insight
+        </div>
+      </div>
+    );
+  }
+  if (kind === "design") {
+    return (
+      <div className="relative h-full w-full bg-gradient-to-br from-[#E6FBFF] to-white p-4">
+        <div className="mb-2 flex gap-1.5">
+          {["var(--primary)", "var(--secondary)", "var(--accent)", "var(--highlight)"].map((c) => (
+            <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />
+          ))}
+        </div>
+        <div className="space-y-1.5">
+          <div className="h-2 w-3/4 rounded-full bg-foreground/80" />
+          <div className="h-2 w-1/2 rounded-full bg-foreground/40" />
+          <div className="h-2 w-2/3 rounded-full bg-foreground/40" />
+        </div>
+        <div className="mt-3 h-6 w-24 rounded-md bg-primary" />
+      </div>
+    );
+  }
+  return (
+    <div className="relative h-full w-full bg-gradient-to-br from-[#FFFCE6] to-white p-4">
+      <div className="flex items-end gap-2 h-full">
+        {[30, 55, 40, 78, 90].map((h, i) => (
+          <div
+            key={i}
+            className="flex-1 rounded-t-md bg-gradient-to-t from-primary to-[color:var(--accent)]"
+            style={{ height: `${h}%` }}
+          />
+        ))}
+      </div>
+      <div className="absolute right-3 top-3 rounded-full bg-[color:var(--highlight)] px-2.5 py-1 text-[10px] font-bold uppercase text-foreground">
+        +3.4×
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   PROJECTS — movie posters
+   ============================================================ */
+type Project = {
+  id: string;
+  brand: string;
+  poster: string;
+  sub: string;
+  role: string;
+  year: string;
+  tags: string[];
+  from: string;
+  to: string;
+  summary: string;
+  problem: string;
+  work: string[];
+  outcome: string[];
+};
+
+const PROJECTS: Project[] = [
+  {
+    id: "onetap",
+    brand: "OneTap",
+    poster: "Designing Trust\nIn Financial Moments",
+    sub: "Fintech · Payments UX",
+    role: "UI/UX Designer",
+    year: "2025",
+    tags: ["Fintech", "Payments", "Onboarding"],
+    from: "#4F46E5",
+    to: "#00D4FF",
+    summary:
+      "A one-tap payment experience that removes friction from small, repeated payments without losing the confidence users need in a financial moment.",
+    problem:
+      "Users hesitated at the final payment step — unclear amounts, hidden fees and a screen that felt heavier than the action itself.",
+    work: [
+      "Rewrote the confirm screen in the user's language.",
+      "Introduced a persistent 'what you'll pay' summary.",
+      "Designed a haptic + motion pattern that mirrors a real card tap.",
+    ],
+    outcome: [
+      "Confirm-to-pay time dropped from 9s to 3.2s.",
+      "Support tickets on 'is this the right amount?' fell 62%.",
+      "Repeat-payment activation grew 2.1×.",
+    ],
+  },
+  {
+    id: "skillnest",
+    brand: "SkillNest",
+    poster: "Helping People\nDiscover Better Learning",
+    sub: "Marketplace · Discovery",
+    role: "UI/UX Designer",
+    year: "2024",
+    tags: ["Marketplace", "Discovery", "Mobile"],
+    from: "#FF6B6B",
+    to: "#FFD93D",
+    summary:
+      "A workshop-discovery product where people find hands-on classes near them — designed for the fifteen-second scroll before someone gives up.",
+    problem:
+      "The old feed treated every workshop the same. Users bounced before finding anything that matched their intent.",
+    work: [
+      "Rebuilt IA around intent (learn tonight / this weekend / a new skill).",
+      "Designed filter chips that behave like conversation, not forms.",
+      "Made the workshop card readable in one glance — price, time, host.",
+    ],
+    outcome: [
+      "Search-to-booking rate improved 1.8×.",
+      "Time-to-first-booking cut from 4m to 90s.",
+      "Filter usage tripled — the right defaults did the work.",
+    ],
+  },
+  {
+    id: "luca",
+    brand: "LUCA Plus",
+    poster: "Turning Complexity\nInto Clarity",
+    sub: "B2B SaaS · Homepage",
+    role: "UI/UX Designer",
+    year: "2025",
+    tags: ["B2B", "SaaS", "Web"],
+    from: "#111827",
+    to: "#4F46E5",
+    summary:
+      "A homepage rebuild that turns a technical finance product into a story a founder can understand in fifteen seconds.",
+    problem:
+      "Visitors couldn't tell what LUCA Plus actually did. The page listed features instead of answering 'what does this do for me?'",
+    work: [
+      "Rewrote the hero as a single, testable promise.",
+      "Designed a modular section system for the marketing team to reuse.",
+      "Built a live product preview instead of a screenshot.",
+    ],
+    outcome: [
+      "Demo requests up 47% within a month of launch.",
+      "Bounce rate dropped 22%.",
+      "Marketing team ships pages 3× faster with the new system.",
+    ],
+  },
+  {
+    id: "propflop",
+    brand: "PropFlop AI",
+    poster: "Making AI\nFeel Human",
+    sub: "AI Product · Real Estate",
+    role: "UI/UX Designer (AI)",
+    year: "2024",
+    tags: ["AI", "Prop-tech", "Chat"],
+    from: "#00D4FF",
+    to: "#4F46E5",
+    summary:
+      "An AI copilot for property decisions — designed so the model feels like a knowledgeable friend, not a black box.",
+    problem:
+      "Users didn't trust the AI's answers. The interface hid the reasoning and buried the sources.",
+    work: [
+      "Designed a 'thinking' pattern that shows what the model is doing.",
+      "Sources appear inline as tappable chips — not a footnote.",
+      "Every answer ends with 'what would you like to do next' — the AI stays a copilot, not a wall.",
+    ],
+    outcome: [
+      "User-rated trust score went from 3.1 to 4.6 / 5.",
+      "Follow-up questions per session doubled.",
+      "Users started saving AI answers to share with agents.",
+    ],
+  },
+];
+
+function SceneProjects({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  const [active, setActive] = useState<Project | null>(null);
+
+  return (
+    <section
+      id="projects"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative py-32 md:py-40"
+    >
+      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+        <SceneLabel n="04" title="Scene Four — Selected Work" />
+        <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
+          <Reveal>
+            <h2 className="font-display text-[clamp(2.2rem,6vw,5rem)] leading-[1.02] tracking-[-0.03em]">
+              Four posters.<br />Four real products.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:justify-self-end md:text-right">
+              Click a poster. The scene opens. You'll see the problem, the moves, and what happened after ship.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {PROJECTS.map((p, i) => (
+            <Reveal key={p.id} delay={i * 0.07}>
+              <ProjectPoster project={p} onOpen={() => setActive(p)} />
+            </Reveal>
+          ))}
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {active && <ProjectModal project={active} onClose={() => setActive(null)} />}
+      </AnimatePresence>
+    </section>
+  );
+}
+
+function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const titleLines = project.poster.split("\n");
+  return (
+    <motion.button
+      onClick={onOpen}
+      whileHover={{ y: -8 }}
+      transition={{ type: "spring", stiffness: 240, damping: 20 }}
+      className="group relative block aspect-[2/3] w-full overflow-hidden rounded-3xl border border-border text-left shadow-[0_20px_60px_-30px_rgba(17,24,39,0.4)]"
+      style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
+    >
+      <div className="absolute inset-0 opacity-30 mix-blend-overlay">
+        <div className="absolute inset-0 grid-bg" />
+      </div>
+      <div className="relative flex h-full flex-col justify-between p-5 text-white">
+        <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.22em]">
+          <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">{project.brand}</span>
+          <span className="opacity-80">{project.year}</span>
+        </div>
+
+        <div>
+          <h3 className="font-display text-[clamp(1.6rem,2.3vw,2.4rem)] leading-[0.95] tracking-[-0.02em]">
+            {titleLines.map((l, i) => (
+              <span key={i} className="block">{l}</span>
+            ))}
+          </h3>
+          <div className="mt-4 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] opacity-90">
+            <span>{project.sub}</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 backdrop-blur transition-transform group-hover:translate-x-1">
+              Open →
+            </span>
+          </div>
+        </div>
+      </div>
+    </motion.button>
+  );
+}
+
+function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[75] bg-black/50 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.94, opacity: 0, y: 20 }}
+        animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.96, opacity: 0, y: 10 }}
+        transition={{ type: "spring", stiffness: 220, damping: 26 }}
+        onClick={(e) => e.stopPropagation()}
+        className="absolute inset-x-4 top-4 bottom-4 mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-border bg-background"
+      >
+        <div className="grid h-full grid-cols-1 md:grid-cols-5">
+          <div
+            className="relative hidden md:col-span-2 md:block"
+            style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
+          >
+            <div className="absolute inset-0 grid-bg opacity-25 mix-blend-overlay" />
+            <div className="relative flex h-full flex-col justify-between p-8 text-white">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.22em]">
+                {project.brand} · {project.year}
+              </div>
+              <div>
+                <h3 className="font-display text-[clamp(2rem,3.4vw,3.4rem)] leading-[0.95] tracking-[-0.025em]">
+                  {project.poster.split("\n").map((l, i) => (
+                    <span key={i} className="block">{l}</span>
+                  ))}
+                </h3>
+                <div className="mt-6 flex flex-wrap gap-1.5">
+                  {project.tags.map((t) => (
+                    <span key={t} className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium backdrop-blur">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative col-span-1 overflow-y-auto p-6 md:col-span-3 md:p-10">
+            <button
+              onClick={onClose}
+              className="absolute right-4 top-4 rounded-full border border-border bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-muted"
+            >
+              Close ✕
+            </button>
+            <div className="mt-4 grid grid-cols-3 gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+              <div><div>Role</div><div className="mt-1 text-foreground">{project.role}</div></div>
+              <div><div>Year</div><div className="mt-1 text-foreground">{project.year}</div></div>
+              <div><div>Focus</div><div className="mt-1 text-foreground">{project.sub}</div></div>
+            </div>
+
+            <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">Overview</h4>
+            <p className="mt-3 text-[15px] leading-relaxed text-foreground/85">{project.summary}</p>
+
+            <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">The problem</h4>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{project.problem}</p>
+
+            <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">What I did</h4>
+            <ul className="mt-3 space-y-2">
+              {project.work.map((w) => (
+                <li key={w} className="flex gap-3 text-[14.5px] text-foreground/85">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                  <span>{w}</span>
+                </li>
+              ))}
+            </ul>
+
+            <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">What happened after ship</h4>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {project.outcome.map((o, i) => (
+                <div key={i} className="rounded-2xl border border-border bg-muted/40 p-4 text-[13.5px] leading-snug text-foreground/90">
+                  {o}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ============================================================
+   DESIGN DESK — interactive workspace
+   ============================================================ */
+type DeskItem = {
+  id: string;
+  label: string;
+  emoji: string;
+  x: string;
+  y: string;
+  rot: number;
+  bg: string;
+  detail: { title: string; body: string; meta?: string };
+};
+
+const DESK: DeskItem[] = [
+  {
+    id: "laptop", label: "Laptop", emoji: "💻", x: "18%", y: "20%", rot: -3,
+    bg: "linear-gradient(135deg,#111827,#374151)",
+    detail: { title: "Currently designing", body: "OneTap v2 flows — refining the confirm step and rebuilding the empty-state library.", meta: "Figma · today" },
+  },
+  {
+    id: "figma", label: "Figma File", emoji: "🎨", x: "44%", y: "12%", rot: 5,
+    bg: "linear-gradient(135deg,#EEF2FF,#FFFFFF)",
+    detail: { title: "Design system", body: "A component library built on tokens — 40+ components, motion specs, and a spec doc engineers actually read.", meta: "12 pages · 40 components" },
+  },
+  {
+    id: "notes", label: "Sticky Notes", emoji: "📝", x: "68%", y: "24%", rot: -6,
+    bg: "linear-gradient(135deg,#FFF9C4,#FFFDE7)",
+    detail: { title: "This week's questions", body: "Where does the user stop scanning? What's the one thing they should see first? What can we cut without losing meaning?", meta: "Thinking out loud" },
+  },
+  {
+    id: "wireframes", label: "Wireframes", emoji: "📐", x: "20%", y: "58%", rot: 2,
+    bg: "linear-gradient(135deg,#E6FBFF,#FFFFFF)",
+    detail: { title: "Low-fi first", body: "Every flow starts on paper. Boxes and arrows force a decision about hierarchy before pixels can hide the problem.", meta: "Method" },
+  },
+  {
+    id: "coffee", label: "Coffee", emoji: "☕", x: "52%", y: "58%", rot: -4,
+    bg: "linear-gradient(135deg,#4E342E,#795548)",
+    detail: { title: "Fuel", body: "Third coffee. First good idea.", meta: "A designer's timezone" },
+  },
+  {
+    id: "resume", label: "Resume", emoji: "📄", x: "76%", y: "62%", rot: 4,
+    bg: "linear-gradient(135deg,#FFFFFF,#F3F4F6)",
+    detail: {
+      title: "Bhupendra Rajput — Resume",
+      body: "UI/UX Designer at Averybit Solution Pvt Ltd · Previously UI/UX Intern (AI) at Engineer Sahab Education. Skills: UX Research, IA, User Flows, Prototyping, Design Systems. Tools: Figma, FigJam, Adobe Suite, Notion.",
+      meta: "Available on request",
+    },
+  },
+];
+
+function SceneDesk({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = DESK.find((d) => d.id === openId) || null;
+
+  return (
+    <section
+      id="desk"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative bg-muted/40 py-32 md:py-40"
+    >
+      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <SceneLabel n="05" title="Scene Five — The Desk" />
+            <Reveal>
+              <h2 className="font-display text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.02] tracking-[-0.03em]">
+                Poke around<br />my workspace.
+              </h2>
+            </Reveal>
+            <Reveal delay={0.15}>
+              <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
+                Every object on the desk is real. Tap one to see what I'm working on, how I think, or what's fueling the day.
+              </p>
+            </Reveal>
+          </div>
+          <div className="md:col-span-8">
+            <Reveal>
+              <div className="relative aspect-[16/11] w-full overflow-hidden rounded-3xl border border-border bg-[#F7F2E4]">
+                <div
+                  aria-hidden
+                  className="absolute inset-0 opacity-70"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(circle at 20% 30%, rgba(0,0,0,0.05), transparent 50%), radial-gradient(circle at 80% 70%, rgba(0,0,0,0.06), transparent 50%)",
+                  }}
+                />
+                {DESK.map((item) => (
+                  <motion.button
+                    key={item.id}
+                    onClick={() => setOpenId(item.id)}
+                    initial={{ opacity: 0, scale: 0.6, rotate: item.rot }}
+                    whileInView={{ opacity: 1, scale: 1, rotate: item.rot }}
+                    viewport={{ once: true }}
+                    whileHover={{ scale: 1.08, rotate: 0, y: -4 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                    className="absolute flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-2xl border border-black/10 text-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] md:h-28 md:w-28"
+                    style={{ left: item.x, top: item.y, background: item.bg }}
+                  >
+                    <span className="text-3xl md:text-4xl">{item.emoji}</span>
+                    <span className="rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest backdrop-blur">
+                      {item.label}
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[75] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+            onClick={() => setOpenId(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 240, damping: 22 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-white shadow-[0_40px_80px_-20px_rgba(17,24,39,0.35)]"
+            >
+              <div className="flex items-center gap-4 p-6" style={{ background: open.bg }}>
+                <span className="text-4xl">{open.emoji}</span>
+                <div className="text-white">
+                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.22em] opacity-80">
+                    {open.label}
+                  </div>
+                  <div className="font-display text-xl">{open.detail.title}</div>
+                </div>
+              </div>
+              <div className="p-6">
+                <p className="text-[14.5px] leading-relaxed text-foreground/85">{open.detail.body}</p>
+                {open.detail.meta && (
+                  <div className="mt-4 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+                    {open.detail.meta}
+                  </div>
+                )}
+                <button
+                  onClick={() => setOpenId(null)}
+                  className="mt-6 w-full rounded-full bg-foreground py-3 text-sm font-semibold text-background"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
+
+/* ============================================================
+   TIMELINE — snake path of career milestones
+   ============================================================ */
+const JOURNEY = [
+  { org: "Engineer Sahab Education", role: "UI/UX Designer Intern (AI)", note: "First AI-adjacent product work — dashboards and learning flows." },
+  { org: "SkillNest", role: "Workshop discovery redesign", note: "Rebuilt IA and cards around user intent, not category taxonomy." },
+  { org: "Averybit Solution Pvt Ltd", role: "UI/UX Designer (current)", note: "Product design across fintech and AI clients — from research to shipped screens." },
+  { org: "LUCA Plus", role: "Homepage & marketing system", note: "Rewrote the story a founder reads in 15 seconds." },
+  { org: "PropFlop AI", role: "AI copilot experience", note: "Made an AI feel like a knowledgeable friend, not a black box." },
+];
+
+function SceneTimeline({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  return (
+    <section
+      id="timeline"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative py-32 md:py-40"
+    >
+      <div className="mx-auto max-w-[1200px] px-6 md:px-10">
+        <SceneLabel n="06" title="Scene Six — The Journey" />
+        <Reveal>
+          <h2 className="font-display text-[clamp(2rem,5vw,4.2rem)] leading-[1.02] tracking-[-0.03em]">
+            Follow the snake.<br />
+            <span className="text-muted-foreground/60">It knows where I've been.</span>
+          </h2>
+        </Reveal>
+
+        <div className="relative mt-16">
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full text-primary/25"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden
+          >
+            <motion.path
+              d="M 8 10 C 60 20, 20 35, 92 45 S 30 65, 8 78 S 60 90, 92 96"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.6"
+              strokeDasharray="1.4 1.4"
+              initial={{ pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 2.4, ease: "easeInOut" }}
+            />
+          </svg>
+
+          <div className="relative space-y-10">
+            {JOURNEY.map((j, i) => (
+              <Reveal key={j.org} delay={i * 0.08}>
+                <div
+                  className={`relative flex flex-col gap-4 md:flex-row md:items-center ${
+                    i % 2 === 0 ? "md:justify-start" : "md:justify-end"
+                  }`}
+                >
+                  <div className="max-w-md rounded-3xl border border-border bg-white p-6 shadow-[0_10px_40px_-25px_rgba(17,24,39,0.25)]">
+                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+                        {i + 1}
+                      </span>
+                      <span>{j.org}</span>
+                    </div>
+                    <div className="mt-3 font-display text-xl tracking-[-0.02em]">{j.role}</div>
+                    <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{j.note}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   CORE — secret unlock section
+   ============================================================ */
+function SceneCore({ unlocked }: { unlocked: boolean }) {
+  return (
+    <section
+      id="contact"
+      className="relative overflow-hidden py-32 md:py-44"
+      style={{
+        background:
+          "radial-gradient(1000px 500px at 50% 20%, rgba(79,70,229,0.08), transparent 60%), radial-gradient(800px 400px at 80% 80%, rgba(0,212,255,0.08), transparent 60%)",
+      }}
+    >
+      <div className="mx-auto max-w-[1100px] px-6 text-center md:px-10">
+        <Reveal>
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em]">
+            <span className={`h-2 w-2 rounded-full ${unlocked ? "bg-emerald-500" : "bg-muted-foreground"} animate-pulse-glow`} />
+            {unlocked ? "You found the core" : "Explore the work to unlock"}
+          </div>
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <h2 className="mt-10 font-display text-[clamp(2.4rem,7vw,6rem)] leading-[0.98] tracking-[-0.035em]">
+            I don't design screens.<br />
+            I design <span className="italic text-primary">confidence.</span>
+          </h2>
+        </Reveal>
+
+        <Reveal delay={0.2}>
+          <p className="mx-auto mt-8 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
+            Whether it's a payment flow, an AI dashboard, or a marketplace platform,
+            my job is to help users make decisions faster — and help teams ship without arguing about pixels.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.3}>
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="mailto:hello@bhupendra.design"
+              className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
+              hello@bhupendra.design
+              <span className="transition-transform group-hover:translate-x-0.5">→</span>
+            </a>
+            <a
+              href="#hero"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-4 text-sm font-semibold text-foreground hover:bg-muted"
+            >
+              ↑ Back to top
+            </a>
+          </div>
+        </Reveal>
+
+        <div className="mt-16 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {["Figma", "FigJam", "Adobe Suite", "Notion"].map((tool) => (
+            <div key={tool} className="rounded-2xl border border-border bg-white/70 px-4 py-3 text-[12.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground backdrop-blur">
+              {tool}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+function Footer() {
+  return (
+    <footer className="border-t border-border bg-white/60 py-8 backdrop-blur">
+      <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-3 px-6 text-[12.5px] text-muted-foreground md:flex-row md:px-10">
+        <div>© {new Date().getFullYear()} Bhupendra Rajput · Designed & built in Figma + code.</div>
+        <div className="flex items-center gap-4">
+          <a href="#" className="hover:text-foreground">LinkedIn</a>
+          <a href="#" className="hover:text-foreground">Dribbble</a>
+          <a href="#" className="hover:text-foreground">Read.cv</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// Silence unused-import warnings in strict configs
+export const __unused = { useMemo, useTransform };
