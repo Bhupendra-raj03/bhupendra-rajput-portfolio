@@ -55,42 +55,43 @@
 
 :root {
   --radius: 0.75rem;
-  /* Portfolio palette — Editorial Light */
-  --background: #FAFAF7;
+  /* Portfolio palette — "Inside The Mind" Editorial Light */
+  --background: #FDFCF8;
   --surface: #FFFFFF;
   --foreground: #111827;
   --card: #FFFFFF;
   --card-foreground: #111827;
   --popover: #FFFFFF;
   --popover-foreground: #111827;
-  --primary: #2B59FF;
+  --primary: #4F46E5;
   --primary-foreground: #FFFFFF;
-  --secondary: #FF7A59;
+  --secondary: #FF6B6B;
   --secondary-foreground: #FFFFFF;
-  --muted: #F3F3EE;
+  --muted: #F4F1E8;
   --muted-foreground: #6B7280;
-  --accent: #7CC6FE;
+  --accent: #00D4FF;
   --accent-foreground: #111827;
   --destructive: oklch(0.63 0.24 27);
   --destructive-foreground: #FFFFFF;
-  --border: #E5E7EB;
-  --input: #E5E7EB;
-  --ring: #2B59FF;
-  --glow-orange: #FF7A59;
-  --glow-cyan: #7CC6FE;
-  --chart-1: #2B59FF;
-  --chart-2: #FF7A59;
-  --chart-3: #7CC6FE;
+  --border: #E8E5DC;
+  --input: #E8E5DC;
+  --ring: #4F46E5;
+  --highlight: #FFD93D;
+  --glow-orange: #FF6B6B;
+  --glow-cyan: #00D4FF;
+  --chart-1: #4F46E5;
+  --chart-2: #FF6B6B;
+  --chart-3: #00D4FF;
   --chart-4: #111827;
-  --chart-5: #6B7280;
+  --chart-5: #FFD93D;
   --sidebar: #FFFFFF;
   --sidebar-foreground: #111827;
-  --sidebar-primary: #2B59FF;
+  --sidebar-primary: #4F46E5;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #F3F3EE;
+  --sidebar-accent: #F4F1E8;
   --sidebar-accent-foreground: #111827;
-  --sidebar-border: #E5E7EB;
-  --sidebar-ring: #2B59FF;
+  --sidebar-border: #E8E5DC;
+  --sidebar-ring: #4F46E5;
 }
 
 .dark {
