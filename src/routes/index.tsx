@@ -41,11 +41,8 @@ function Portfolio() {
     });
   };
 
-  const snakeLength = 4 + visited.size * 2;
-
   return (
     <div className="relative min-h-screen bg-background text-foreground grain-overlay">
-      <NokiaSnake growth={visited.size} />
       <AnimatePresence>
         {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
       </AnimatePresence>
