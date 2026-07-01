@@ -48,6 +48,8 @@ function Portfolio() {
         {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
       </AnimatePresence>
 
+      {entered && <CursorTrail />}
+
       <TopNav visitedCount={visited.size} />
       <main>
         <SceneHero onView={() => markVisited("hero")} />
