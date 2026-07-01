@@ -193,8 +193,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 
   // rAF snake loop — dt-compensated for consistent feel across refresh rates
   useEffect(() => {
-    const baseLen = 16;
-    const MAX_LEN = 15 * 3;
+      const baseLen = 4;
+    const MAX_LEN = 15 * 2;
     let lastTime = performance.now();
     const loop = (now: number) => {
       const rawDt = (now - lastTime) / 1000;
