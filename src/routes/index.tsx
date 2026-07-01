@@ -953,32 +953,9 @@ function SceneProjects({ onView }: { onView: () => void }) {
           </span>
         </div>
 
-        <Reveal delay={0.05}>
-          <div className="mt-10 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-            <span className="h-px w-8 bg-border" />
-            <span>01 · Real Client Work</span>
-          </div>
-        </Reveal>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PROJECTS.filter((p) => p.kind === "real").map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.07}>
-              <ProjectPoster project={p} onOpen={() => setActive(p)} />
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal delay={0.05}>
-          <div className="mt-16 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-            <span className="h-px w-8 bg-border" />
-            <span>02 · Self-Initiated Case Studies</span>
-          </div>
-          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
-            Not live products. Concept projects built to demonstrate research, product thinking and end-to-end UX process.
-          </p>
-        </Reveal>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PROJECTS.filter((p) => p.kind === "concept").map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.07}>
+        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[...PROJECTS.filter((p) => p.kind === "real"), ...PROJECTS.filter((p) => p.kind === "concept")].map((p, i) => (
+            <Reveal key={p.id} delay={i * 0.06}>
               <ProjectPoster project={p} onOpen={() => setActive(p)} />
             </Reveal>
           ))}
