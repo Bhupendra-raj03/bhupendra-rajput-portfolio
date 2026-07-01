@@ -101,6 +101,15 @@ function PortfolioInner({
   setVisited: React.Dispatch<React.SetStateAction<Set<string>>>;
 }) {
 
+  // Always start the portfolio at the very top on load / after entry.
+  // Also disable browser scroll restoration so refreshes don't jump mid-page.
+  useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, []);
+
   const markVisited = (id: string) => {
     setVisited((prev) => {
       if (prev.has(id)) return prev;
