@@ -1137,6 +1137,7 @@ type Project = {
   context: string;
   overview?: ProjectOverview;
   href?: string;
+  website?: string;
 };
 
 type ProjectOverview = {
