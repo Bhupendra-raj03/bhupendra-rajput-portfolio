@@ -30,6 +30,7 @@ type Ctx = {
 
 function Portfolio() {
   const [visited, setVisited] = useState<Set<string>>(new Set());
+  const [entered, setEntered] = useState(false);
 
   const markVisited = (id: string) => {
     setVisited((prev) => {
@@ -40,8 +41,15 @@ function Portfolio() {
     });
   };
 
+  const snakeLength = 4 + visited.size * 2;
+
   return (
     <div className="relative min-h-screen bg-background text-foreground grain-overlay">
+      <NokiaSnake growth={visited.size} />
+      <AnimatePresence>
+        {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
+      </AnimatePresence>
+
       <TopNav visitedCount={visited.size} />
       <main>
         <SceneHero onView={() => markVisited("hero")} />
@@ -58,190 +66,604 @@ function Portfolio() {
 }
 
 /* ============================================================
-   ENTRY OVERLAY — Two-layer: portfolio intro + optional Nokia snake
+   ENTRY OVERLAY
    ============================================================ */
-const SKILL_PELLETS = ["Research", "AI", "Fintech", "Systems", "Strategy", "Prototype"] as const;
-type SkillPellet = (typeof SKILL_PELLETS)[number];
+type BlockDef = { id: string; label: string; x: number; y: number };
 
-type Cell = { x: number; y: number };
-type Dir = { x: 1 | -1 | 0; y: 1 | -1 | 0 };
+const BUILD_BLOCKS: BlockDef[] = [
+  { id: "research",  label: "Research",  x: 14, y: 22 },
+  { id: "users",     label: "Users",     x: 82, y: 18 },
+  { id: "strategy",  label: "Strategy",  x: 24, y: 74 },
+  { id: "ai",        label: "AI",        x: 74, y: 78 },
+  { id: "systems",   label: "Systems",   x: 8,  y: 52 },
+  { id: "fintech",   label: "Fintech",   x: 90, y: 48 },
+  { id: "prototype", label: "Prototype", x: 40, y: 12 },
+  { id: "testing",   label: "Testing",   x: 60, y: 88 },
+];
 
-const HERO_COLS = 56;
-const HERO_ROWS = 22;
+function EntryOverlay({ onEnter }: { onEnter: () => void }) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [absorbed, setAbsorbed] = useState<Set<string>>(new Set());
+  const [trail, setTrail] = useState<Array<{ x: number; y: number }>>([]);
+  const targetRef = useRef({ x: -9999, y: -9999 });
+  const segRef = useRef<Array<{ x: number; y: number }>>([]);
+  const rafRef = useRef<number | null>(null);
+  const collectedCount = absorbed.size;
+  const total = BUILD_BLOCKS.length;
+  const complete = collectedCount >= total;
+  const [pulseId, setPulseId] = useState<string | null>(null);
 
-function HeroSnakeGame() {
-  const [snake, setSnake] = useState<Cell[]>(() => {
-    const y = Math.floor(HERO_ROWS / 2);
-    return [
-      { x: 10, y }, { x: 9, y }, { x: 8, y }, { x: 7, y }, { x: 6, y },
-    ];
-  });
-  const dirRef = useRef<Dir>({ x: 1, y: 0 });
-  const [pellet, setPellet] = useState<Cell>({ x: 40, y: 6 });
-  const [pelletIdx, setPelletIdx] = useState(0);
-  const [collected, setCollected] = useState<SkillPellet[]>([]);
-  const [interactive, setInteractive] = useState(false);
-  const [flash, setFlash] = useState<string | null>(null);
-
-  const currentLabel = SKILL_PELLETS[pelletIdx % SKILL_PELLETS.length];
-
-  const spawnPellet = (occupied: Cell[]) => {
-    for (let i = 0; i < 200; i++) {
-      const c = {
-        x: 2 + Math.floor(Math.random() * (HERO_COLS - 4)),
-        y: 2 + Math.floor(Math.random() * (HERO_ROWS - 4)),
-      };
-      if (!occupied.some((s) => s.x === c.x && s.y === c.y)) {
-        setPellet(c);
-        return;
+  // rAF loop — smooth spring-follow snake segments
+  useEffect(() => {
+    const baseLen = 14;
+    const grow = 5;
+    const spacing = 0.32; // 0..1 easing per segment
+    const loop = () => {
+      const targetLen = baseLen + absorbed.size * grow;
+      const segs = segRef.current;
+      if (segs.length === 0) {
+        for (let i = 0; i < targetLen; i++) segs.push({ ...targetRef.current });
       }
-    }
-  };
-
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setSnake((prev) => {
-        const head = prev[0];
-        let dir = dirRef.current;
-        if (!interactive) {
-          const dx = pellet.x - head.x;
-          const dy = pellet.y - head.y;
-          const options: Dir[] = [];
-          if (Math.abs(dx) >= Math.abs(dy)) {
-            if (dx !== 0) options.push({ x: dx > 0 ? 1 : -1, y: 0 });
-            if (dy !== 0) options.push({ x: 0, y: dy > 0 ? 1 : -1 });
-          } else {
-            if (dy !== 0) options.push({ x: 0, y: dy > 0 ? 1 : -1 });
-            if (dx !== 0) options.push({ x: dx > 0 ? 1 : -1, y: 0 });
+      while (segs.length < targetLen) segs.push({ ...segs[segs.length - 1] });
+      if (segs.length > targetLen) segs.length = targetLen;
+      // head follows cursor
+      segs[0].x += (targetRef.current.x - segs[0].x) * 0.35;
+      segs[0].y += (targetRef.current.y - segs[0].y) * 0.35;
+      for (let i = 1; i < segs.length; i++) {
+        segs[i].x += (segs[i - 1].x - segs[i].x) * spacing;
+        segs[i].y += (segs[i - 1].y - segs[i].y) * spacing;
+      }
+      setTrail(segs.map((s) => ({ x: s.x, y: s.y })));
+      // collision
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (rect) {
+        const head = segs[0];
+        for (const b of BUILD_BLOCKS) {
+          if (absorbed.has(b.id)) continue;
+          const bx = (b.x / 100) * rect.width;
+          const by = (b.y / 100) * rect.height;
+          const d = Math.hypot(head.x - bx, head.y - by);
+          if (d < 46) {
+            setAbsorbed((prev) => {
+              if (prev.has(b.id)) return prev;
+              const n = new Set(prev);
+              n.add(b.id);
+              return n;
+            });
+            setPulseId(b.id);
+            setTimeout(() => setPulseId(null), 500);
           }
-          options.push({ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 });
-          for (const o of options) {
-            const nx = head.x + o.x;
-            const ny = head.y + o.y;
-            const reverses = prev[1] && nx === prev[1].x && ny === prev[1].y;
-            const wall = nx < 0 || ny < 0 || nx >= HERO_COLS || ny >= HERO_ROWS;
-            const self = prev.some((s, i) => i < prev.length - 1 && s.x === nx && s.y === ny);
-            if (!reverses && !wall && !self) { dir = o as Dir; break; }
-          }
-          dirRef.current = dir;
         }
-        let nx = head.x + dir.x;
-        let ny = head.y + dir.y;
-        if (nx < 0) nx = HERO_COLS - 1;
-        if (ny < 0) ny = HERO_ROWS - 1;
-        if (nx >= HERO_COLS) nx = 0;
-        if (ny >= HERO_ROWS) ny = 0;
-        const newHead = { x: nx, y: ny };
-        const ate = nx === pellet.x && ny === pellet.y;
-        const next = [newHead, ...prev];
-        if (!ate) next.pop();
-        if (ate) {
-          const label = SKILL_PELLETS[pelletIdx % SKILL_PELLETS.length];
-          setCollected((c) => (c.includes(label) ? c : [...c, label]));
-          setFlash(`+${label}`);
-          setTimeout(() => setFlash(null), 900);
-          setPelletIdx((i) => i + 1);
-          spawnPellet(next);
-        }
-        return next;
-      });
-    }, 110);
-    return () => window.clearInterval(id);
-  }, [pellet, pelletIdx, interactive]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const map: Record<string, Dir> = {
-        ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 },
-        ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
-        w: { x: 0, y: -1 }, s: { x: 0, y: 1 },
-        a: { x: -1, y: 0 }, d: { x: 1, y: 0 },
-      };
-      const nx = map[e.key];
-      if (!nx) return;
-      e.preventDefault();
-      if (!interactive) setInteractive(true);
-      const d = dirRef.current;
-      if (nx.x === -d.x && nx.y === -d.y) return;
-      dirRef.current = nx;
+      }
+      rafRef.current = requestAnimationFrame(loop);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [interactive]);
+    rafRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [absorbed]);
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
 
   return (
-    <>
-      <svg
-        aria-hidden
-        viewBox={`0 0 ${HERO_COLS} ${HERO_ROWS}`}
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-      >
-        <defs>
-          <linearGradient id="heroSnakeGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#4F46E5" />
-            <stop offset="100%" stopColor="#00D4FF" />
-          </linearGradient>
-        </defs>
-        <rect
-          x={pellet.x + 0.15} y={pellet.y + 0.15}
-          width={0.7} height={0.7} rx={0.12}
-          fill="#FF6B6B" opacity={0.9}
-        >
-          <animate attributeName="opacity" values="0.55;1;0.55" dur="1.2s" repeatCount="indefinite" />
-        </rect>
-        {snake.map((s, i) => (
-          <rect
-            key={i}
-            x={s.x + 0.08} y={s.y + 0.08}
-            width={0.84} height={0.84} rx={0.14}
-            fill="url(#heroSnakeGrad)"
-            opacity={i === 0 ? 0.95 : Math.max(0.25, 0.9 - i * 0.03)}
-          />
-        ))}
-      </svg>
+    <motion.div
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.6 } }}
+      className="fixed inset-0 z-[80] overflow-hidden bg-[#FDFCF8]"
+    >
+      {/* soft gradient wash */}
+      <div className="absolute inset-0" style={{
+        background:
+          "radial-gradient(1200px 700px at 20% 15%, rgba(79,70,229,0.10), transparent 60%), radial-gradient(1000px 600px at 85% 85%, rgba(0,212,255,0.10), transparent 60%)",
+      }} aria-hidden />
+      <div className="absolute inset-0 grid-bg opacity-25" aria-hidden />
 
-      <div
-        className="pointer-events-none absolute z-[1] rounded-md bg-white/90 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-foreground shadow"
-        style={{
-          left: `${((pellet.x + 0.5) / HERO_COLS) * 100}%`,
-          top: `${(pellet.y / HERO_ROWS) * 100}%`,
-          transform: "translate(-50%, -140%)",
-        }}
-      >
-        {currentLabel}
+      {/* HUD */}
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10">
+        <div className="flex items-center gap-3">
+          <span className="h-2 w-2 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
+            Build the Designer
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
+            {String(collectedCount).padStart(2, "0")} / {String(total).padStart(2, "0")} Traits
+          </span>
+          <div className="h-1.5 w-32 overflow-hidden rounded-full bg-[rgba(17,24,39,0.08)]">
+            <motion.div
+              className="h-full rounded-full"
+              style={{ background: "linear-gradient(90deg,#4F46E5,#00D4FF)" }}
+              animate={{ width: `${(collectedCount / total) * 100}%` }}
+              transition={{ type: "spring", stiffness: 180, damping: 22 }}
+            />
+          </div>
+          <button
+            onClick={onEnter}
+            className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Skip →
+          </button>
+        </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-4 left-4 z-[5] flex items-center gap-2 md:bottom-6 md:left-6">
-        <div className="flex items-center gap-1.5 rounded-full border border-border bg-white/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-xl">
-          <span className="text-[color:var(--primary)]">
-            {interactive ? "You're driving" : "Auto"}
-          </span>
-          <span className="h-1 w-1 rounded-full bg-border" />
-          <span className="hidden sm:inline">Press ↑ ↓ ← → to play</span>
-          <span className="sm:hidden">Arrows to play</span>
-        </div>
-        <div className="flex items-center gap-1 rounded-full border border-border bg-white/85 px-2.5 py-1 text-[10px] font-semibold tabular-nums text-foreground backdrop-blur-xl">
-          🐍 {collected.length}/{SKILL_PELLETS.length}
-        </div>
-        <AnimatePresence>
-          {flash && (
+      {/* Snake playfield */}
+      <div
+        ref={wrapRef}
+        className="absolute inset-0 cursor-none"
+      >
+        {/* Snake trail */}
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+          <defs>
+            <linearGradient id="snakeGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#4F46E5" />
+              <stop offset="100%" stopColor="#00D4FF" />
+            </linearGradient>
+            <filter id="snakeGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          {trail.length > 1 && (
+            <polyline
+              points={trail.map((p) => `${p.x},${p.y}`).join(" ")}
+              fill="none"
+              stroke="url(#snakeGrad)"
+              strokeWidth={10}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity={0.35}
+              filter="url(#snakeGlow)"
+            />
+          )}
+          {trail.length > 1 && (
+            <polyline
+              points={trail.map((p) => `${p.x},${p.y}`).join(" ")}
+              fill="none"
+              stroke="url(#snakeGrad)"
+              strokeWidth={4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+          {trail[0] && (
+            <circle cx={trail[0].x} cy={trail[0].y} r={9} fill="url(#snakeGrad)" filter="url(#snakeGlow)" />
+          )}
+        </svg>
+
+        {/* Blocks */}
+        {BUILD_BLOCKS.map((b, i) => {
+          const isAbsorbed = absorbed.has(b.id);
+          const isPulsing = pulseId === b.id;
+          return (
             <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="rounded-full bg-[color:var(--primary)] px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white"
+              key={b.id}
+              className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
+              style={{ left: `${b.x}%`, top: `${b.y}%` }}
+              initial={{ opacity: 0, scale: 0.6, y: 12 }}
+              animate={
+                complete
+                  ? { opacity: 0, scale: 0.2, x: 0, y: 0, left: "50%", top: "50%" }
+                  : isAbsorbed
+                  ? { opacity: 0, scale: 0.3 }
+                  : { opacity: 1, scale: 1, y: [0, -6, 0] }
+              }
+              transition={
+                complete
+                  ? { duration: 0.9, ease: [0.22, 1, 0.36, 1] }
+                  : isAbsorbed
+                  ? { duration: 0.35 }
+                  : {
+                      opacity: { delay: 0.1 + i * 0.06, duration: 0.5 },
+                      scale: { delay: 0.1 + i * 0.06, duration: 0.5 },
+                      y: { duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut" },
+                    }
+              }
             >
-              {flash}
+              <div
+                className={`relative rounded-2xl border px-4 py-2.5 backdrop-blur-xl transition-shadow ${
+                  isPulsing
+                    ? "border-[color:var(--primary)]"
+                    : "border-white/60"
+                }`}
+                style={{
+                  background: "rgba(255,255,255,0.55)",
+                  boxShadow: isPulsing
+                    ? "0 20px 60px -20px rgba(79,70,229,0.5), 0 0 0 4px rgba(79,70,229,0.15)"
+                    : "0 12px 40px -18px rgba(17,24,39,0.25)",
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
+                  />
+                  <span className="font-display text-[13px] tracking-[-0.01em] text-foreground">
+                    {b.label}
+                  </span>
+                </div>
+              </div>
+              {isPulsing && (
+                <motion.div
+                  className="pointer-events-none absolute inset-0 rounded-2xl"
+                  initial={{ scale: 1, opacity: 0.7 }}
+                  animate={{ scale: 1.8, opacity: 0 }}
+                  transition={{ duration: 0.6 }}
+                  style={{ border: "2px solid rgba(79,70,229,0.6)" }}
+                />
+              )}
+            </motion.div>
+          );
+        })}
+
+        {/* Instruction */}
+        <AnimatePresence>
+          {!complete && collectedCount === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ delay: 0.8 }}
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center"
+            >
+              <div className="font-display text-[clamp(1.4rem,3vw,2.4rem)] leading-[1.05] tracking-[-0.03em] text-foreground">
+                Move your cursor.<br />Collect the traits.
+              </div>
+              <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
+                Assemble the mindset of a product designer
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Reveal */}
+        <AnimatePresence>
+          {complete && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.7, duration: 0.6 }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
+            >
+              <motion.div
+                initial={{ opacity: 0, letterSpacing: "0.4em" }}
+                animate={{ opacity: 1, letterSpacing: "-0.035em" }}
+                transition={{ delay: 0.8, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-[clamp(2rem,5.4vw,5.5rem)] leading-[0.95] tracking-[-0.035em] text-foreground"
+              >
+                BHUPENDRA RAJPUT
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.2, duration: 0.6 }}
+                className="mt-3 font-display text-[clamp(1rem,1.6vw,1.4rem)] text-muted-foreground"
+              >
+                UI/UX Designer
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.35, duration: 0.6 }}
+                className="mt-2 text-[11px] font-semibold uppercase tracking-[0.32em] text-muted-foreground"
+              >
+                Fintech × AI × Product Design
+              </motion.div>
+              <motion.button
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.7, duration: 0.6 }}
+                onClick={onEnter}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="mt-8 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.24em] text-white shadow-[0_20px_60px_-15px_rgba(79,70,229,0.6)]"
+                style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
+                Enter the Portfolio
+                <span>→</span>
+              </motion.button>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-    </>
+    </motion.div>
   );
 }
 
+/* ============================================================
+   NOKIA SNAKE MASCOT — pixel-art guide living in the corner
+   Follows a scripted loop, eats UX pellets, waves speech bubbles.
+   ============================================================ */
+const SNAKE_COLS = 16;
+const SNAKE_ROWS = 10;
+const SNAKE_CELL = 12; // px
 
+const PELLET_WORDS = ["Research", "AI", "Fintech", "Systems", "Strategy", "Prototype"];
+
+const SNAKE_BUBBLES = [
+  "hi there 👋",
+  "scroll down ↓",
+  "peek my work →",
+  "yum, research!",
+  "one more pellet…",
+  "designing…",
+];
+
+type Cell = { x: number; y: number };
+
+// Deterministic looping path around the little playfield
+function buildSnakePath(): Cell[] {
+  const path: Cell[] = [];
+  // outer clockwise ring, inset 1
+  for (let x = 1; x < SNAKE_COLS - 1; x++) path.push({ x, y: 1 });
+  for (let y = 1; y < SNAKE_ROWS - 1; y++) path.push({ x: SNAKE_COLS - 2, y });
+  for (let x = SNAKE_COLS - 2; x > 0; x--) path.push({ x, y: SNAKE_ROWS - 2 });
+  for (let y = SNAKE_ROWS - 2; y > 0; y--) path.push({ x: 1, y });
+  return path;
+}
+const SNAKE_PATH = buildSnakePath();
+
+function pickPellet(bodySet: Set<string>): Cell {
+  for (let i = 0; i < 60; i++) {
+    const x = 2 + Math.floor(Math.random() * (SNAKE_COLS - 4));
+    const y = 2 + Math.floor(Math.random() * (SNAKE_ROWS - 4));
+    if (!bodySet.has(`${x},${y}`)) return { x, y };
+  }
+  return { x: 4, y: 4 };
+}
+
+function NokiaSnake({ growth }: { growth: number }) {
+  const [step, setStep] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [minimized, setMinimized] = useState(false);
+  const [pellet, setPellet] = useState<Cell>({ x: 6, y: 4 });
+  const [pelletWord, setPelletWord] = useState(PELLET_WORDS[0]);
+  const [eaten, setEaten] = useState(0);
+  const [bubble, setBubble] = useState<string | null>("hi, I'm Snek 🐍");
+  const [munch, setMunch] = useState(false);
+
+  const baseLen = 5;
+  const length = Math.min(SNAKE_PATH.length - 2, baseLen + growth + eaten);
+
+  // Advance snake along scripted path
+  useEffect(() => {
+    if (minimized) return;
+    const speed = hovered ? 260 : 160;
+    const id = window.setInterval(() => setStep((s) => s + 1), speed);
+    return () => window.clearInterval(id);
+  }, [hovered, minimized]);
+
+  // Compute body cells from step + length
+  const body = useMemo<Cell[]>(() => {
+    const out: Cell[] = [];
+    for (let i = 0; i < length; i++) {
+      const idx = ((step - i) % SNAKE_PATH.length + SNAKE_PATH.length) % SNAKE_PATH.length;
+      out.push(SNAKE_PATH[idx]);
+    }
+    return out;
+  }, [step, length]);
+
+  const head = body[0];
+  const bodySet = useMemo(() => new Set(body.map((c) => `${c.x},${c.y}`)), [body]);
+
+  // Eat detection
+  useEffect(() => {
+    if (!head) return;
+    if (head.x === pellet.x && head.y === pellet.y) {
+      setEaten((n) => n + 1);
+      setMunch(true);
+      const nextWord = PELLET_WORDS[(PELLET_WORDS.indexOf(pelletWord) + 1) % PELLET_WORDS.length];
+      setPelletWord(nextWord);
+      setPellet(pickPellet(bodySet));
+      setBubble(`+${nextWord}`);
+      const t1 = window.setTimeout(() => setMunch(false), 220);
+      const t2 = window.setTimeout(() => setBubble(null), 1600);
+      return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+    }
+  }, [head?.x, head?.y]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Occasional idle bubbles
+  useEffect(() => {
+    if (minimized) return;
+    const id = window.setInterval(() => {
+      if (Math.random() < 0.55) {
+        const b = SNAKE_BUBBLES[Math.floor(Math.random() * SNAKE_BUBBLES.length)];
+        setBubble(b);
+        window.setTimeout(() => setBubble(null), 2200);
+      }
+    }, 7000);
+    return () => window.clearInterval(id);
+  }, [minimized]);
+
+  // Hover reaction
+  useEffect(() => {
+    if (hovered) setBubble("hey! 👀");
+  }, [hovered]);
+
+  const W = SNAKE_COLS * SNAKE_CELL;
+  const H = SNAKE_ROWS * SNAKE_CELL;
+
+  if (minimized) {
+    return (
+      <button
+        onClick={() => setMinimized(false)}
+        className="fixed bottom-4 left-4 z-[70] flex h-9 items-center gap-2 rounded-full border border-border bg-white/90 px-3 text-[11px] font-semibold text-foreground shadow-[0_10px_30px_-15px_rgba(17,24,39,0.25)] backdrop-blur-md hover:bg-white"
+        aria-label="Show snake mascot"
+      >
+        <span className="inline-block h-2 w-2 rounded-[2px] bg-primary" />
+        Snek
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className="fixed bottom-4 left-4 z-[70] select-none"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      aria-hidden
+    >
+      {/* Speech bubble */}
+      <AnimatePresence>
+        {bubble && (
+          <motion.div
+            key={bubble}
+            initial={{ opacity: 0, y: 6, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.95 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="mb-2 inline-flex max-w-[220px] items-center gap-1.5 rounded-2xl rounded-bl-sm border border-border bg-white px-3 py-1.5 text-[11.5px] font-medium text-foreground shadow-[0_10px_30px_-15px_rgba(17,24,39,0.25)]"
+            style={{ fontFamily: "ui-sans-serif, system-ui" }}
+          >
+            {bubble}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Cabinet — Nokia-esque LCD */}
+      <div className="group relative rounded-[14px] border border-border bg-white/90 p-2 shadow-[0_20px_50px_-25px_rgba(17,24,39,0.35)] backdrop-blur-md">
+        <div className="mb-1.5 flex items-center justify-between px-1">
+          <div className="flex items-center gap-1">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
+            <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Snek · your guide
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="tabular-nums text-[9px] font-bold text-muted-foreground">
+              {String(eaten).padStart(3, "0")}
+            </span>
+            <button
+              onClick={() => setMinimized(true)}
+              className="grid h-3.5 w-3.5 place-items-center rounded-[3px] border border-border text-[9px] leading-none text-muted-foreground hover:bg-muted"
+              aria-label="Hide snake"
+            >
+              −
+            </button>
+          </div>
+        </div>
+
+        <div
+          className="relative overflow-hidden rounded-[8px]"
+          style={{
+            width: W,
+            height: H,
+            // Nokia LCD-inspired soft green wash, kept premium & light
+            background:
+              "linear-gradient(180deg, #EEF6EC 0%, #E4EFDE 100%)",
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(17,24,39,0.06)",
+          }}
+        >
+          {/* Pixel grid */}
+          <div
+            className="absolute inset-0 opacity-[0.35]"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(17,24,39,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,24,39,0.05) 1px, transparent 1px)",
+              backgroundSize: `${SNAKE_CELL}px ${SNAKE_CELL}px`,
+            }}
+          />
+
+          {/* Pellet */}
+          <motion.div
+            key={`${pellet.x}-${pellet.y}-${pelletWord}`}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 500, damping: 20 }}
+            className="absolute"
+            style={{
+              left: pellet.x * SNAKE_CELL + 2,
+              top: pellet.y * SNAKE_CELL + 2,
+              width: SNAKE_CELL - 4,
+              height: SNAKE_CELL - 4,
+              background: "var(--primary)",
+              borderRadius: 2,
+              boxShadow: "0 0 0 2px rgba(79,70,229,0.15)",
+            }}
+          />
+
+          {/* Snake body — pixel blocks */}
+          {body.map((c, i) => {
+            const isHead = i === 0;
+            const shade = isHead
+              ? "#111827"
+              : `rgba(17,24,39,${Math.max(0.35, 0.9 - i * 0.045)})`;
+            return (
+              <motion.div
+                key={`s-${i}`}
+                initial={false}
+                animate={{
+                  left: c.x * SNAKE_CELL + 1,
+                  top: c.y * SNAKE_CELL + 1,
+                  scale: isHead && munch ? 1.15 : 1,
+                }}
+                transition={{ type: "tween", duration: 0.11, ease: "linear" }}
+                className="absolute"
+                style={{
+                  width: SNAKE_CELL - 2,
+                  height: SNAKE_CELL - 2,
+                  background: shade,
+                  borderRadius: 2,
+                }}
+              >
+                {isHead && (
+                  <>
+                    <span
+                      className="absolute"
+                      style={{
+                        top: 2,
+                        left: 2,
+                        width: 2,
+                        height: 2,
+                        background: "#EEF6EC",
+                        borderRadius: 1,
+                      }}
+                    />
+                    <span
+                      className="absolute"
+                      style={{
+                        top: 2,
+                        right: 2,
+                        width: 2,
+                        height: 2,
+                        background: "#EEF6EC",
+                        borderRadius: 1,
+                      }}
+                    />
+                  </>
+                )}
+              </motion.div>
+            );
+          })}
+
+          {/* Pellet label — tiny caption under the LCD */}
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between px-1">
+          <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            next: <span className="text-foreground">{pelletWord}</span>
+          </span>
+          <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            len {String(length).padStart(2, "0")}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ============================================================
    TOP NAV
@@ -389,10 +811,7 @@ function SceneHero({ onView }: { onView: () => void }) {
         style={{ background: "radial-gradient(circle, #FF6B6B 0%, transparent 60%)" }}
       />
 
-      {/* Snake game — full-hero background layer, sits behind content */}
-      <HeroSnakeGame />
-
-      <div className="relative z-[2] mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-6 pb-12 md:grid-cols-12 md:gap-8 md:px-10 md:pb-16">
+      <div className="relative mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-6 pb-12 md:grid-cols-12 md:gap-8 md:px-10 md:pb-16">
         <div className="md:col-span-7">
           <SceneLabel n="01" title="Scene One — Enter The Mind" />
           <h1 className="font-display text-[clamp(2rem,5.4vw,6rem)] leading-[0.9] tracking-[-0.045em]">
