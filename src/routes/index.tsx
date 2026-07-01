@@ -1272,6 +1272,46 @@ const PROJECTS: Project[] = [
       "A card + filter system built to be scanned, not read.",
       "A case study that documents the research → IA → interface path clearly.",
     ],
+    overview: {
+      subtitle:
+        "Making workshop discovery and booking simple, trustworthy, and personalized.",
+      description:
+        "SkillNest is a mobile platform designed to help users discover, compare, and book skill-based workshops across categories such as design, technology, fitness, and creative arts. The goal was to reduce decision friction while creating a seamless booking experience from discovery to confirmation.",
+      duration: "1 Month",
+      platform: { primary: "Mobile App", secondary: ["Android", "iOS"] },
+      industry: ["EdTech", "Learning", "Workshop Booking"],
+      team: { label: "Solo Project", detail: "1 UX/UI Designer" },
+      timeline: ["Research", "Define", "Ideate", "Design", "Prototype"],
+      responsibilities: [
+        "UX Research",
+        "User Interviews",
+        "Competitive Analysis",
+        "Information Architecture",
+        "User Flow",
+        "Wireframing",
+        "UI Design",
+        "Design System",
+        "Interactive Prototype",
+      ],
+      tools: ["Figma", "FigJam", "Google Forms", "Maze", "Photoshop"],
+      goals: [
+        "Simplify workshop discovery",
+        "Build trust through verified trainers",
+        "Reduce booking friction",
+        "Improve workshop recommendations",
+        "Increase booking confidence",
+        "Create an engaging mobile experience",
+      ],
+      metrics: [
+        { value: "20+", label: "High-Fidelity Screens" },
+        { value: "20+", label: "Wireframes" },
+        { value: "8+", label: "User Interviews" },
+        { value: "4", label: "Competitor Analyses" },
+        { value: "10+", label: "Feature Benchmarks" },
+        { value: "1", label: "Complete Design System" },
+        { value: "100%", label: "Mobile-first" },
+      ],
+    },
   },
 ];
 
