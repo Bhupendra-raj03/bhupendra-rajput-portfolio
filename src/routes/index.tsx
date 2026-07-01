@@ -3,6 +3,7 @@ import onetapCover from "@/assets/onetap-cover.png.asset.json";
 import skillnestCover from "@/assets/skillnest-cover.png.asset.json";
 import lucaCover from "@/assets/luca-cover-v2.png.asset.json";
 import propflopCover from "@/assets/propflop-cover-v2.png.asset.json";
+import bhupendraPortrait from "@/assets/bhupendra-portrait.png.asset.json";
 import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
 import designFrameAsset from "@/assets/design-frame.png.asset.json";
 import resultFrameAsset from "@/assets/result-frame.png.asset.json";
@@ -851,19 +852,12 @@ function ProfileCard() {
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
         className="relative overflow-hidden rounded-3xl border border-border bg-white p-6 shadow-[0_40px_100px_-40px_rgba(79,70,229,0.35)]"
       >
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#EEF2FF] via-white to-[#FFE9E9]">
-          <div className="absolute inset-0 grid-bg opacity-60" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-                className="h-48 w-48 rounded-full bg-gradient-to-br from-primary via-[#7C6BFF] to-[color:var(--accent)] shadow-xl"
-              />
-              <div className="absolute -right-6 -bottom-6 h-24 w-24 rounded-full bg-secondary shadow-xl" />
-              <div className="absolute -left-4 top-4 h-10 w-10 rounded-full bg-[color:var(--highlight)] shadow" />
-            </div>
-          </div>
+        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted">
+          <img
+            src={bhupendraPortrait.url}
+            alt="Bhupendra Rajput"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
           <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-foreground backdrop-blur">
             Product Designer
           </span>
@@ -873,20 +867,8 @@ function ProfileCard() {
           </span>
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
-          <div>
-            <div className="font-display text-lg">Bhupendra Rajput</div>
-            <div className="text-xs text-muted-foreground">Averybit Solution · Remote friendly</div>
-          </div>
-          <div className="flex -space-x-1.5">
-            {["#4F46E5", "#FF6B6B", "#00D4FF", "#FFD93D"].map((c) => (
-              <span
-                key={c}
-                className="h-6 w-6 rounded-full border-2 border-white"
-                style={{ background: c }}
-              />
-            ))}
-          </div>
+        <div className="mt-5">
+          <div className="font-display text-lg">Bhupendra Rajput</div>
         </div>
 
         <div className="mt-5 grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-muted/40">
