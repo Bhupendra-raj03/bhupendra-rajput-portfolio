@@ -148,6 +148,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const rafRef = useRef<number | null>(null);
   const foodIdRef = useRef(1);
   const hasInputRef = useRef(false);
+  const lastInputAtRef = useRef(0);
   const autoAngleRef = useRef(0);
 
   const FOOD_WORDS = [
@@ -261,6 +262,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       if (!rect) return;
       targetRef.current = { x: clientX - rect.left, y: clientY - rect.top };
       hasInputRef.current = true;
+      lastInputAtRef.current = performance.now();
     };
     const onMouse = (e: MouseEvent) => setFromClient(e.clientX, e.clientY);
     const onTouch = (e: TouchEvent) => {
@@ -282,6 +284,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 
   // Auto-orbit: when no cursor/touch input (mobile idle, or before first touch),
   // drive the snake in a smooth ellipse around the centre so it's always alive.
+  // Auto-orbit only when idle: no cursor/touch input for > 2.5s.
+  // On mobile, once the user taps once we keep the snake heading to that
+  // last point until they tap again — no unwanted auto-orbit interrupts play.
   useEffect(() => {
     let raf = 0;
     let last = performance.now();
@@ -289,7 +294,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       const rect = wrapRef.current?.getBoundingClientRect();
-      if (rect && !hasInputRef.current) {
+      const idleFor = now - lastInputAtRef.current;
+      if (rect && (!hasInputRef.current || idleFor > 2500)) {
         autoAngleRef.current += dt * 0.6;
         const cx = rect.width / 2;
         const cy = rect.height / 2;
@@ -303,16 +309,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    // On mobile: treat as no cursor available, keep auto-orbit even after taps by resetting flag
-    const isCoarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
-    let resetInt: ReturnType<typeof setInterval> | null = null;
-    if (isCoarse) {
-      resetInt = setInterval(() => { hasInputRef.current = false; }, 1600);
-    }
-    return () => {
-      cancelAnimationFrame(raf);
-      if (resetInt) clearInterval(resetInt);
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   return (
