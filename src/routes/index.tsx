@@ -347,7 +347,11 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       </div>
 
       {/* Snake playfield — full screen, non-blocking */}
-      <div ref={wrapRef} className="absolute inset-0 cursor-none">
+      <div
+        ref={wrapRef}
+        className="absolute inset-0 cursor-none"
+        style={{ touchAction: "none" }}
+      >
         {/* Snake body */}
         {(() => {
           const STEP = 2;
