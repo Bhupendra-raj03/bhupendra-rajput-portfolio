@@ -1596,7 +1596,7 @@ function ProjectOverviewBento({ project }: { project: Project }) {
                   {step}
                 </span>
                 {i < o.timeline.length - 1 && (
-                  <span className="text-white/25">→</span>
+                  <span className="text-white/70">→</span>
                 )}
               </span>
             ))}
@@ -1606,7 +1606,7 @@ function ProjectOverviewBento({ project }: { project: Project }) {
 
       {/* Description */}
       <div className="mt-2.5 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-white/[0.01] p-5 transition-colors hover:border-white/20 md:p-6">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75">
           Project Description
         </div>
         <p className="mt-3 text-[15px] leading-relaxed text-white/85">
@@ -1616,7 +1616,7 @@ function ProjectOverviewBento({ project }: { project: Project }) {
 
       {/* Responsibilities */}
       <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75">
           Responsibilities
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1634,10 +1634,10 @@ function ProjectOverviewBento({ project }: { project: Project }) {
       {/* Tools */}
       <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
         <div className="flex items-center justify-between">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75">
             Tools Used
           </div>
-          <div className="text-[10px] uppercase tracking-[0.2em] text-white/30">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-white/70">
             {o.tools.length} tools
           </div>
         </div>
@@ -1658,7 +1658,7 @@ function ProjectOverviewBento({ project }: { project: Project }) {
 
       {/* Goals */}
       <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75">
           Project Goals
         </div>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1679,10 +1679,10 @@ function ProjectOverviewBento({ project }: { project: Project }) {
       {/* Key Metrics */}
       <div className="mt-2.5 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.05] via-white/[0.02] to-transparent p-5 md:p-6">
         <div className="flex items-baseline justify-between">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75">
             Key Metrics
           </div>
-          <div className="text-[10px] uppercase tracking-[0.2em] text-white/30">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-white/70">
             At a glance
           </div>
         </div>
@@ -1705,7 +1705,7 @@ function ProjectOverviewBento({ project }: { project: Project }) {
 
       {/* Case study context (kept, restyled) */}
       <div className="mt-2.5 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-5 text-[13px] leading-relaxed text-white/70">
-        <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/40">
+        <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75">
           {project.kind === "real" ? "Project context" : "Case study context"}
         </div>
         {project.context}
@@ -1729,7 +1729,7 @@ function BentoCard({
 }) {
   return (
     <div className="group rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.04]">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/75">
         {label}
       </div>
       {value && (
