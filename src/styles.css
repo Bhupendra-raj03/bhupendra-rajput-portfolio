@@ -133,17 +133,17 @@
 @utility text-hero {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(3.5rem, 11vw, 10rem);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
+  font-size: clamp(2rem, 5.4vw, 6rem); /* cap at 96px */
+  line-height: 0.95;
+  letter-spacing: -0.035em;
 }
 
 @utility text-section {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.5rem, 6vw, 5.5rem);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.6rem, 3.4vw, 3rem); /* cap ~48px */
+  line-height: 1.02;
+  letter-spacing: -0.03em;
 }
 
 @utility grain-overlay {
