@@ -1423,13 +1423,18 @@ function SceneProjects({ onView }: { onView: () => void }) {
 
 function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => void }) {
   const titleLines = project.poster.split("\n");
-  return (
-    <motion.button
-      onClick={onOpen}
-      whileHover={{ y: -8 }}
-      transition={{ type: "spring", stiffness: 240, damping: 20 }}
-      className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border text-left shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]"
-      style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
+  const sharedProps = {
+    whileHover: { y: -8 },
+    transition: { type: "spring" as const, stiffness: 240, damping: 20 },
+    className: "group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border text-left shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]",
+    style: { background: `linear-gradient(160deg, ${project.from}, ${project.to})` },
+  };
+  return project.href ? (
+    <motion.a
+      href={project.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...sharedProps}
     >
       {project.cover && (
         <img
