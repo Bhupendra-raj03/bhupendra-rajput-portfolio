@@ -191,12 +191,14 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // rAF snake loop
+  // rAF snake loop — capped at 15 visible blocks
   useEffect(() => {
     const baseLen = 16;
     const spacing = 0.32;
+    // STEP=6 in render → visible blocks = trail.length / 6. Cap at 15 blocks.
+    const MAX_LEN = 15 * 6;
     const loop = () => {
-      const targetLen = baseLen + growth * 4;
+      const targetLen = Math.min(baseLen + growth * 4, MAX_LEN);
       const segs = segRef.current;
       if (segs.length === 0) {
         for (let i = 0; i < targetLen; i++) segs.push({ ...targetRef.current });
@@ -300,35 +302,28 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
           const facingY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) || 0 : 0;
           return (
             <div className="pointer-events-none absolute inset-0">
-              {blocks.slice(1).reverse().map((b) => {
-                const glyph = b.i % 2 === 0 ? "UX" : "AI";
-                const isSoft = b.i > blocks.length * 0.75 * STEP;
+              {blocks.slice(1).reverse().map((b, idx, arr) => {
+                // pixel-style circular segments, fading toward tail
+                const t = arr.length > 0 ? idx / arr.length : 0;
+                const size = SEG - Math.round((1 - t) * 6);
+                const isSoft = b.i > blocks.length * 0.6 * STEP;
                 return (
                   <div
                     key={`seg-${b.i}`}
                     className="absolute"
                     style={{
-                      left: b.x - SEG / 2,
-                      top: b.y - SEG / 2,
-                      width: SEG,
-                      height: SEG,
-                      borderRadius: 7,
+                      left: b.x - size / 2,
+                      top: b.y - size / 2,
+                      width: size,
+                      height: size,
+                      borderRadius: "50%",
                       background: isSoft
                         ? "linear-gradient(180deg,#A5B4FC 0%,#818CF8 100%)"
                         : "linear-gradient(180deg,#6366F1 0%,#4F46E5 100%)",
                       boxShadow:
-                        "inset 0 1.5px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(49,46,129,0.35), 0 4px 10px rgba(79,70,229,0.22)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
-                      fontSize: 8.5,
-                      fontWeight: 700,
-                      color: "rgba(255,255,255,0.82)",
+                        "inset 0 1.5px 0 rgba(255,255,255,0.4), inset 0 -2px 0 rgba(49,46,129,0.4), 0 3px 8px rgba(79,70,229,0.22)",
                     }}
-                  >
-                    {glyph}
-                  </div>
+                  />
                 );
               })}
               {head && (
@@ -339,16 +334,30 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                     top: head.y - (SEG + 4) / 2,
                     width: SEG + 4,
                     height: SEG + 4,
-                    borderRadius: 9,
+                    borderRadius: "50%",
                     background:
                       "linear-gradient(180deg,#6366F1 0%,#4F46E5 55%,#4338CA 100%)",
                     boxShadow:
                       "inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2.5px 0 rgba(49,46,129,0.45), 0 6px 14px rgba(79,70,229,0.35)",
                   }}
                 >
-                  <span className="absolute rounded-[2px] bg-white" style={{ width: 4, height: 4, top: 6 + facingY * 2, left: 6 + facingX * 2 }} />
-                  <span className="absolute rounded-[2px] bg-white" style={{ width: 4, height: 4, top: 6 + facingY * 2, right: 6 - facingX * 2 }} />
-                  <span className="absolute" style={{ left: "50%", bottom: 4, transform: "translateX(-50%)", width: 6, height: 2, borderRadius: 2, background: "rgba(255,255,255,0.85)" }} />
+                  {/* pixel smiley face */}
+                  <span className="absolute rounded-full bg-white" style={{ width: 4, height: 4, top: 7 + facingY * 2, left: 6 + facingX * 2 }} />
+                  <span className="absolute rounded-full bg-white" style={{ width: 4, height: 4, top: 7 + facingY * 2, right: 6 - facingX * 2 }} />
+                  <span
+                    className="absolute"
+                    style={{
+                      left: "50%",
+                      bottom: 5,
+                      transform: "translateX(-50%)",
+                      width: 9,
+                      height: 5,
+                      borderBottomLeftRadius: 9,
+                      borderBottomRightRadius: 9,
+                      border: "1.5px solid rgba(255,255,255,0.95)",
+                      borderTop: "none",
+                    }}
+                  />
                 </div>
               )}
             </div>
@@ -385,43 +394,34 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
           ))}
         </AnimatePresence>
 
-        {/* Center card — always visible, above snake */}
+        {/* Center content — no card, directly on background */}
         <div
           ref={centerRef}
           className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center"
         >
-          <div
-            className="pointer-events-auto rounded-3xl border border-white/70 px-8 py-9 md:px-12 md:py-11 backdrop-blur-xl"
-            style={{
-              background: "rgba(255,255,255,0.78)",
-              boxShadow:
-                "0 40px 100px -30px rgba(17,24,39,0.28), 0 0 0 1px rgba(255,255,255,0.6) inset",
-            }}
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
+            Portfolio · 2026
+          </div>
+          <div className="mt-4 font-display text-[clamp(2rem,5.4vw,5rem)] leading-[0.95] tracking-[-0.035em] text-foreground">
+            BHUPENDRA RAJPUT
+          </div>
+          <div className="mt-3 font-display text-[clamp(0.95rem,1.4vw,1.25rem)] text-muted-foreground">
+            UI/UX Designer
+          </div>
+          <div className="mt-2 text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
+            Fintech · AI · Product Design
+          </div>
+          <button
+            onClick={onEnter}
+            className="pointer-events-auto mt-7 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.24em] text-white shadow-[0_20px_60px_-15px_rgba(79,70,229,0.6)] transition-transform hover:scale-[1.03] active:scale-[0.97]"
+            style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
           >
-            <div className="text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
-              Portfolio · 2026
-            </div>
-            <div className="mt-4 font-display text-[clamp(1.8rem,4.4vw,4rem)] leading-[0.95] tracking-[-0.035em] text-foreground">
-              BHUPENDRA RAJPUT
-            </div>
-            <div className="mt-3 font-display text-[clamp(0.95rem,1.4vw,1.25rem)] text-muted-foreground">
-              UI/UX Designer
-            </div>
-            <div className="mt-2 text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
-              Fintech · AI · Product Design
-            </div>
-            <button
-              onClick={onEnter}
-              className="mt-7 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.24em] text-white shadow-[0_20px_60px_-15px_rgba(79,70,229,0.6)] transition-transform hover:scale-[1.03] active:scale-[0.97]"
-              style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
-              Enter the Portfolio
-              <span>→</span>
-            </button>
-            <div className="mt-5 text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80">
-              Move your cursor · Feed the snake · Enjoy
-            </div>
+            <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
+            Enter the Portfolio
+            <span>→</span>
+          </button>
+          <div className="mt-5 text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80">
+            Move your cursor · Feed the snake · Enjoy
           </div>
         </div>
       </div>
