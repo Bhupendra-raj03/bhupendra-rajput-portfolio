@@ -173,14 +173,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const lastInputAtRef = useRef(0);
   const autoAngleRef = useRef(0);
   const [paused, setPaused] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [mobileStarted, setMobileStarted] = useState(false);
   const pausedRef = useRef(false);
   useEffect(() => { pausedRef.current = paused; }, [paused]);
-  useEffect(() => {
-    const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-    setIsMobile(coarse);
-  }, []);
 
   const FOOD_WORDS = [
     "UX", "AI", "UI", "Figma", "Product", "Research", "Systems",
