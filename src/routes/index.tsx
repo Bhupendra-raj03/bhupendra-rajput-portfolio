@@ -1135,6 +1135,21 @@ type Project = {
   kind: "real" | "concept";
   kindLabel: string;
   context: string;
+  overview?: ProjectOverview;
+};
+
+type ProjectOverview = {
+  subtitle: string;
+  description: string;
+  duration: string;
+  platform: { primary: string; secondary: string[] };
+  industry: string[];
+  team: { label: string; detail: string };
+  timeline: string[];
+  responsibilities: string[];
+  tools: string[];
+  goals: string[];
+  metrics: { value: string; label: string }[];
 };
 
 const PROJECTS: Project[] = [
