@@ -1201,7 +1201,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "Users feel anxiety when transactions fail or payment states are unclear — every ambiguous second erodes trust.",
     process: "Mapped the full transaction lifecycle, redesigned confirm/failure/pending states, and made every state visible with plain-language microcopy.",
     solution: "A payment flow that feels transparent by default — clear status, honest errors, and a way back for every wrong turn.",
-    linkedProject: { label: "View OneTap case study", anchor: "#projects" },
+    linkedProject: { label: "View OneTap concept case study", anchor: "#projects" },
   },
   {
     id: "complex",
@@ -1212,7 +1212,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "Finance tooling drowns users in tables, tabs, and jargon before they can make one decision.",
     process: "Rebuilt the homepage narrative around a single question — 'what should I do next?' — and layered detail on demand.",
     solution: "A homepage that reads like a story a founder can absorb in 15 seconds.",
-    linkedProject: { label: "View LUCA Plus case study", anchor: "#projects" },
+    linkedProject: { label: "View LUCA Plus (live client project)", anchor: "#projects" },
   },
   {
     id: "ai",
@@ -1223,7 +1223,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "AI outputs feel like a black box — users don't know what to ask, what to trust, or what to do next.",
     process: "Designed guided prompts, streaming response states, and explainable citations so the AI feels like a knowledgeable friend.",
     solution: "An AI copilot that shows its thinking and hands control back to the user at every step.",
-    linkedProject: { label: "View PropFlop AI case study", anchor: "#projects" },
+    linkedProject: { label: "View PropFlop AI (real product project)", anchor: "#projects" },
   },
   {
     id: "discover",
@@ -1234,7 +1234,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "Category-based IA forced users to know what they wanted before they could find it.",
     process: "Rebuilt discovery around intent — outcomes, time-to-learn, and skill level — with cards that answer 'why this, why now'.",
     solution: "Workshop discovery that feels curated, not catalog.",
-    linkedProject: { label: "View SkillNest case study", anchor: "#projects" },
+    linkedProject: { label: "View SkillNest concept case study", anchor: "#projects" },
   },
   {
     id: "clutter",
@@ -1614,10 +1614,10 @@ function SceneProblems({ onView }: { onView: () => void }) {
    ============================================================ */
 const JOURNEY = [
   { org: "Engineer Sahab Education", role: "UI/UX Designer Intern (AI)", note: "First AI-adjacent product work — dashboards and learning flows." },
-  { org: "SkillNest", role: "Workshop discovery redesign", note: "Rebuilt IA and cards around user intent, not category taxonomy." },
+  { org: "SkillNest (concept)", role: "Self-initiated marketplace case study", note: "Explored discovery UX — rebuilt IA and cards around user intent, not category taxonomy." },
   { org: "Averybit Solution Pvt Ltd", role: "UI/UX Designer (current)", note: "Product design across fintech and AI clients — from research to shipped screens." },
-  { org: "LUCA Plus", role: "Homepage & marketing system", note: "Rewrote the story a founder reads in 15 seconds." },
-  { org: "PropFlop AI", role: "AI copilot experience", note: "Made an AI feel like a knowledgeable friend, not a black box." },
+  { org: "LUCA Plus (client · live)", role: "Homepage experience & marketing system", note: "Real client engagement — rewrote the story a founder reads in 15 seconds." },
+  { org: "PropFlop AI (real product)", role: "AI copilot product experience", note: "Made an AI product feel like a knowledgeable friend, not a black box." },
 ];
 
 function SceneTimeline({ onView }: { onView: () => void }) {
