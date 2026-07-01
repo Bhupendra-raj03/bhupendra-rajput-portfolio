@@ -91,8 +91,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
             transition={{ delay: 0.25 + i * 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className={`font-display leading-[0.95] tracking-[-0.03em] ${
               i === 3
-                ? "mt-3 text-[clamp(2.2rem,7vw,5.5rem)] text-primary"
-                : "text-[clamp(1.1rem,2.4vw,2rem)] text-muted-foreground"
+                ? "mt-2 text-[clamp(1.6rem,4.4vw,3.4rem)] text-primary"
+                : "text-[clamp(0.9rem,1.4vw,1.15rem)] text-muted-foreground"
             }`}
           >
             {l}
@@ -327,7 +327,7 @@ function SceneHero({ onView }: { onView: () => void }) {
     <section
       id="hero"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative min-h-screen overflow-hidden pt-32 md:pt-40"
+      className="relative min-h-screen overflow-hidden pt-24 md:pt-28"
     >
       <div className="absolute inset-0 grid-bg opacity-70" aria-hidden />
       <div
@@ -344,7 +344,7 @@ function SceneHero({ onView }: { onView: () => void }) {
       <div className="relative mx-auto grid max-w-[1360px] grid-cols-1 gap-12 px-6 pb-24 md:grid-cols-12 md:gap-8 md:px-10 md:pb-32">
         <div className="md:col-span-7">
           <SceneLabel n="01" title="Scene One — Enter The Mind" />
-          <h1 className="font-display text-[clamp(2.6rem,8.4vw,7.6rem)] leading-[0.9] tracking-[-0.045em]">
+          <h1 className="font-display text-[clamp(2rem,5.4vw,6rem)] leading-[0.9] tracking-[-0.045em]">
             <Reveal delay={0.05}>
               <span className="block">I turn complex</span>
             </Reveal>
@@ -389,9 +389,9 @@ function SceneHero({ onView }: { onView: () => void }) {
       </div>
 
       <div className="relative border-y border-border bg-white/60 py-6 backdrop-blur-sm overflow-hidden">
-        <div className="flex whitespace-nowrap animate-marquee gap-14 text-[13px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+        <div className="flex whitespace-nowrap animate-marquee gap-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
           {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="flex shrink-0 items-center gap-14">
+            <div key={i} className="flex shrink-0 items-center gap-10">
               {[
                 "Fintech UX", "✦", "AI Product Design", "✦",
                 "Design Systems", "✦", "UX Strategy", "✦",
@@ -594,11 +594,11 @@ const WHY = [
 function SceneWhyHire({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
   return (
-    <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative py-32 md:py-40">
+    <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative py-16 md:py-20">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
         <SceneLabel n="02" title="Scene Two — Why Hire Me" />
         <Reveal>
-          <h2 className="font-display text-[clamp(2.2rem,6vw,5rem)] leading-[1.02] tracking-[-0.03em]">
+          <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
             Why should you<br />
             <span className="text-muted-foreground/60">actually</span>{" "}
             <span className="relative inline-block">
@@ -679,14 +679,14 @@ function SceneStoryboard({ onView }: { onView: () => void }) {
     <section
       id="storyboard"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative bg-muted/60 py-32 md:py-40"
+      className="relative bg-muted/60 py-16 md:py-20"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
           <div className="md:col-span-4">
             <SceneLabel n="03" title="Scene Three — Inside My Process" />
             <Reveal>
-              <h2 className="font-display text-[clamp(2rem,4.6vw,3.8rem)] leading-[1.02] tracking-[-0.03em]">
+              <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
                 A four-frame<br />comic strip<br />for every product.
               </h2>
             </Reveal>
@@ -925,13 +925,13 @@ function SceneProjects({ onView }: { onView: () => void }) {
     <section
       id="projects"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-32 md:py-40"
+      className="relative py-16 md:py-20"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <SceneLabel n="04" title="Scene Four — Selected Work" />
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
           <Reveal>
-            <h2 className="font-display text-[clamp(2.2rem,6vw,5rem)] leading-[1.02] tracking-[-0.03em]">
+            <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
               Real client work.<br />Plus the case studies behind the thinking.
             </h2>
           </Reveal>
@@ -1027,7 +1027,7 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
         </div>
 
         <div>
-          <h3 className="font-display text-[clamp(1.6rem,2.3vw,2.4rem)] leading-[0.95] tracking-[-0.02em]">
+          <h3 className="font-display text-[clamp(1.15rem,1.6vw,1.5rem)] leading-[0.95] tracking-[-0.02em]">
             {titleLines.map((l, i) => (
               <span key={i} className="block">{l}</span>
             ))}
@@ -1096,7 +1096,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                 </span>
               </div>
               <div>
-                <h3 className="font-display text-[clamp(2rem,3.4vw,3.4rem)] leading-[0.95] tracking-[-0.025em]">
+                <h3 className="font-display text-[clamp(1.4rem,2.2vw,2rem)] leading-[0.95] tracking-[-0.025em]">
                   {project.poster.split("\n").map((l, i) => (
                     <span key={i} className="block">{l}</span>
                   ))}
@@ -1112,7 +1112,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             </div>
           </div>
 
-          <div className="relative col-span-1 overflow-y-auto p-6 md:col-span-3 md:p-10">
+          <div className="relative col-span-1 overflow-y-auto p-5 md:col-span-3 md:p-7">
             <button
               onClick={onClose}
               className="absolute right-4 top-4 rounded-full border border-border bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-muted"
@@ -1343,15 +1343,15 @@ function SceneProblems({ onView }: { onView: () => void }) {
     <section
       id="problems"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-32 md:py-40"
+      className="relative py-16 md:py-20"
       style={{ backgroundColor: "#F8F7F4" }}
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-14">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4">
             <SceneLabel n="05" title="Scene Five — Problems" />
             <Reveal>
-              <h2 className="font-display text-[clamp(2rem,4.8vw,3.8rem)] leading-[1.02] tracking-[-0.035em]">
+              <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.035em]">
                 Problems<br />I love solving.
               </h2>
             </Reveal>
@@ -1457,7 +1457,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
                     </div>
 
                     <p
-                      className="relative mt-4 font-display text-[clamp(1.1rem,1.6vw,1.55rem)] leading-[1.15] tracking-[-0.02em] text-foreground transition-colors"
+                      className="relative mt-4 font-display text-[clamp(0.95rem,1.15vw,1.1rem)] leading-[1.15] tracking-[-0.02em] text-foreground transition-colors"
                       style={{
                         backgroundImage: `linear-gradient(90deg, ${p.accent}, ${p.accent})`,
                         backgroundRepeat: "no-repeat",
@@ -1501,8 +1501,8 @@ function SceneProblems({ onView }: { onView: () => void }) {
 
         {/* Final message */}
         <Reveal delay={0.1}>
-          <div className="mt-24 border-t border-[rgba(17,24,39,0.08)] pt-12 text-center md:mt-32">
-            <p className="mx-auto max-w-3xl font-display text-[clamp(1.4rem,2.4vw,2.1rem)] leading-[1.2] tracking-[-0.025em] text-foreground">
+          <div className="mt-14 border-t border-[rgba(17,24,39,0.08)] pt-12 text-center md:mt-16">
+            <p className="mx-auto max-w-3xl font-display text-[clamp(1.05rem,1.5vw,1.35rem)] leading-[1.2] tracking-[-0.025em] text-foreground">
               I don't start with screens. I start with problems.
               <span className="text-muted-foreground"> The interface is simply the outcome of solving them.</span>
             </p>
@@ -1529,7 +1529,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
               style={{ borderColor: "rgba(17,24,39,0.08)" }}
             >
               <div
-                className="relative p-8 md:p-10"
+                className="relative p-5 md:p-6"
                 style={{
                   background: `linear-gradient(135deg, ${open.soft}, #ffffff 70%)`,
                 }}
@@ -1543,12 +1543,12 @@ function SceneProblems({ onView }: { onView: () => void }) {
                     {open.category}
                   </span>
                 </div>
-                <h3 className="mt-5 font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.1] tracking-[-0.03em]">
+                <h3 className="mt-5 font-display text-[clamp(1.2rem,1.9vw,1.6rem)] leading-[1.1] tracking-[-0.03em]">
                   "{open.problem}"
                 </h3>
               </div>
 
-              <div className="space-y-8 p-8 md:p-10">
+              <div className="space-y-8 p-5 md:p-6">
                 {[
                   { label: "How I approached it", body: open.approach },
                   { label: "Design process", body: open.process },
@@ -1626,12 +1626,12 @@ function SceneTimeline({ onView }: { onView: () => void }) {
     <section
       id="timeline"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-32 md:py-40"
+      className="relative py-16 md:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-6 md:px-10">
         <SceneLabel n="06" title="Scene Six — The Journey" />
         <Reveal>
-          <h2 className="font-display text-[clamp(2rem,5vw,4.2rem)] leading-[1.02] tracking-[-0.03em]">
+          <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
             Follow the snake.<br />
             <span className="text-muted-foreground/60">It knows where I've been.</span>
           </h2>
@@ -1692,7 +1692,7 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden py-32 md:py-44"
+      className="relative overflow-hidden py-16 md:py-24"
       style={{
         background:
           "radial-gradient(1000px 500px at 50% 20%, rgba(79,70,229,0.08), transparent 60%), radial-gradient(800px 400px at 80% 80%, rgba(0,212,255,0.08), transparent 60%)",
@@ -1707,7 +1707,7 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <h2 className="mt-10 font-display text-[clamp(2.4rem,7vw,6rem)] leading-[0.98] tracking-[-0.035em]">
+          <h2 className="mt-6 font-display text-[clamp(1.8rem,4vw,3.4rem)] leading-[0.98] tracking-[-0.035em]">
             I don't design screens.<br />
             I design <span className="italic text-primary">confidence.</span>
           </h2>
