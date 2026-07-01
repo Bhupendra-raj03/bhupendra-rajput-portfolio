@@ -921,7 +921,7 @@ const WHY = [
   {
     n: "03",
     t: "I ship real work",
-    d: "Real client work on LUCA Plus and PropFlop AI — shipped in production. Alongside self-initiated case studies (OneTap, SkillNest) that show how I think when I own the brief end-to-end.",
+    d: "Real client work on LUCA Plus and PropFlo AI — shipped in production. Alongside self-initiated case studies (OneTap, SkillNest) that show how I think when I own the brief end-to-end.",
     tone: "secondary",
   },
   {
@@ -1188,7 +1188,7 @@ const PROJECTS: Project[] = [
   },
   {
     id: "propflop",
-    brand: "PropFlop AI",
+    brand: "PropFlo AI",
     poster: "Making AI\nFeel Human",
     sub: "AI Product · Real Estate",
     role: "UI/UX Designer (AI)",
@@ -1199,6 +1199,7 @@ const PROJECTS: Project[] = [
     kind: "real",
     kindLabel: "Real Product Project",
     cover: propflopCover.url,
+    website: "https://www.propflo.ai/",
     context:
       "Real AI product engagement. I worked on the product experience and interface design — how the model is introduced, how it responds, and how users stay in control.",
     summary:
@@ -1898,7 +1899,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "AI outputs feel like a black box — users don't know what to ask, what to trust, or what to do next.",
     process: "Designed guided prompts, streaming response states, and explainable citations so the AI feels like a knowledgeable friend.",
     solution: "An AI copilot that shows its thinking and hands control back to the user at every step.",
-    linkedProject: { label: "View PropFlop AI (real product project)", anchor: "#projects" },
+    linkedProject: { label: "View PropFlo AI (real product project)", anchor: "#projects" },
   },
   {
     id: "discover",
@@ -2388,7 +2389,7 @@ const MILESTONES = [
   },
   {
     id: "propflop",
-    title: "AI Product Experience Through PropFlop AI",
+    title: "AI Product Experience Through PropFlo AI",
     story: "Designed an AI copilot that feels like a knowledgeable friend, not a black box. Focused on making complex predictions feel conversational and trustworthy.",
     lesson: "The best AI products don't feel like AI. They feel like a really smart colleague who happens to be available 24/7.",
     skill: "AI Product Design",
