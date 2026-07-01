@@ -150,6 +150,15 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const hasInputRef = useRef(false);
   const lastInputAtRef = useRef(0);
   const autoAngleRef = useRef(0);
+  const [paused, setPaused] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileStarted, setMobileStarted] = useState(false);
+  const pausedRef = useRef(false);
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
+  useEffect(() => {
+    const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+    setIsMobile(coarse);
+  }, []);
 
   const FOOD_WORDS = [
     "UX", "AI", "UI", "Figma", "Product", "Research", "Systems",
@@ -205,6 +214,11 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       const dt = Math.min(rawDt, 0.05); // cap at 20fps so tab-switch doesn't snap
       lastTime = now;
 
+      if (pausedRef.current) {
+        rafRef.current = requestAnimationFrame(loop);
+        return;
+      }
+
       // viewport scale factor: normalize feel across screen sizes
       const viewportScale = Math.min(window.innerWidth, window.innerHeight) / 1080;
       const scale = Math.max(0.65, Math.min(1.35, viewportScale));
@@ -258,6 +272,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 
   useEffect(() => {
     const setFromClient = (clientX: number, clientY: number) => {
+      if (pausedRef.current) return;
       const rect = wrapRef.current?.getBoundingClientRect();
       if (!rect) return;
       targetRef.current = { x: clientX - rect.left, y: clientY - rect.top };
