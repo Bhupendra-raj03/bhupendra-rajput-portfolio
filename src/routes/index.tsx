@@ -1339,10 +1339,11 @@ function SceneProblems({ onView }: { onView: () => void }) {
                       x: parallax.x * (i % 2 === 0 ? 1 : -1) * 0.4,
                       y: p.y + parallax.y * (i % 3 === 0 ? 0.6 : 0.3),
                     }}
-                    className={`group col-span-12 sm:col-span-6 md:col-start-${p.col} md:col-span-${p.span} relative flex flex-col justify-between overflow-hidden rounded-[24px] border bg-white p-6 text-left ${sizeMap[p.size]}`}
+                    className={`group col-span-12 sm:col-span-6 relative flex flex-col justify-between overflow-hidden rounded-[24px] border bg-white p-6 text-left ${sizeMap[p.size]}`}
                     style={{
                       borderColor: "rgba(17,24,39,0.08)",
                       boxShadow: "0 20px 40px -24px rgba(17,24,39,0.18), 0 4px 12px -6px rgba(17,24,39,0.06)",
+                      gridColumn: `${p.col} / span ${p.span}`,
                     }}
                   >
                     {/* Soft accent glow */}
