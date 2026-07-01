@@ -416,78 +416,81 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         className="absolute inset-0 cursor-none"
         style={{ touchAction: "none" }}
       >
-        {/* Snake body */}
+        {/* Snake body — word-chain style */}
         {(() => {
           const STEP = 2;
-          const SEG = 18;
-          const blocks: Array<{ x: number; y: number; i: number }> = [];
+          const bodyWords = [
+            "UX", "UI", "AI", "Figma", "Product", "Research", "Systems",
+            "Fintech", "Flow", "Design", "Craft", "Strategy",
+          ];
+          const segments: Array<{ x: number; y: number; i: number }> = [];
           for (let i = 0; i < trail.length; i += STEP) {
-            blocks.push({ x: trail[i].x, y: trail[i].y, i });
+            segments.push({ x: trail[i].x, y: trail[i].y, i });
           }
-          const head = blocks[0];
-          const next = blocks[1] ?? head;
+          const head = segments[0];
+          const next = segments[1] ?? head;
           const dx = head ? head.x - next.x : 1;
           const dy = head ? head.y - next.y : 0;
           const facingX = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) || 1 : 0;
           const facingY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) || 0 : 0;
           return (
             <div className="pointer-events-none absolute inset-0">
-              {blocks.slice(1).reverse().map((b, idx, arr) => {
-                // pixel block segments, fading toward tail
+              {segments.slice(1).reverse().map((b, idx, arr) => {
                 const t = arr.length > 0 ? idx / arr.length : 0;
-                const size = SEG - Math.round((1 - t) * 4);
-                const isSoft = b.i > blocks.length * 0.6 * STEP;
+                const fontSize = 9 + Math.round(t * 7);
+                const word = bodyWords[b.i % bodyWords.length];
                 return (
-                  <div
+                  <span
                     key={`seg-${b.i}`}
-                    className="absolute"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 select-none font-mono font-bold uppercase"
                     style={{
-                      left: b.x - size / 2,
-                      top: b.y - size / 2,
-                      width: size,
-                      height: size,
-                      borderRadius: 2,
-                      background: isSoft
-                        ? "#818CF8"
-                        : "#4F46E5",
-                      boxShadow:
-                        "inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1.5px 0 rgba(49,46,129,0.35), 0 2px 6px rgba(79,70,229,0.18)",
+                      left: b.x,
+                      top: b.y,
+                      fontSize,
+                      lineHeight: 1,
+                      color: t > 0.5 ? "#818CF8" : "#4F46E5",
+                      textShadow: "0 0 8px rgba(79,70,229,0.35)",
+                      opacity: 0.3 + t * 0.7,
                     }}
-                  />
+                  >
+                    {word}
+                  </span>
                 );
               })}
               {head && (
-                <div
-                  className="absolute"
+                <span
+                  className="absolute -translate-x-1/2 -translate-y-1/2 select-none font-mono font-bold"
                   style={{
-                    left: head.x - (SEG + 2) / 2,
-                    top: head.y - (SEG + 2) / 2,
-                    width: SEG + 2,
-                    height: SEG + 2,
-                    borderRadius: 3,
-                    background: "#4F46E5",
-                    boxShadow:
-                      "inset 0 1.5px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(49,46,129,0.4), 0 4px 12px rgba(79,70,229,0.30)",
+                    left: head.x,
+                    top: head.y,
+                    fontSize: 16,
+                    lineHeight: 1,
+                    color: "#4F46E5",
+                    textShadow: "0 0 10px rgba(79,70,229,0.45)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 3,
                   }}
                 >
-                  {/* pixel smiley face */}
-                  <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5 + facingY * 2, left: 5 + facingX * 2 }} />
-                  <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5 + facingY * 2, right: 5 - facingX * 2 }} />
                   <span
-                    className="absolute"
+                    className="inline-block rounded-full bg-[#4F46E5]"
                     style={{
-                      left: "50%",
-                      bottom: 4,
-                      transform: "translateX(-50%)",
-                      width: 7,
+                      width: 4,
                       height: 4,
-                      borderBottomLeftRadius: 4,
-                      borderBottomRightRadius: 4,
-                      border: "1.5px solid rgba(255,255,255,0.95)",
-                      borderTop: "none",
+                      transform: `translate(${facingX * 1.5}px, ${facingY * 1.5}px)`,
+                      boxShadow: "0 0 6px rgba(79,70,229,0.6)",
                     }}
                   />
-                </div>
+                  <span
+                    className="inline-block rounded-full bg-[#4F46E5]"
+                    style={{
+                      width: 4,
+                      height: 4,
+                      transform: `translate(${facingX * 1.5}px, ${facingY * 1.5}px)`,
+                      boxShadow: "0 0 6px rgba(79,70,229,0.6)",
+                    }}
+                  />
+                </span>
               )}
             </div>
           );
