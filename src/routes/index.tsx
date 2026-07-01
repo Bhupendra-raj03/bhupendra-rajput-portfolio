@@ -33,6 +33,70 @@ function Portfolio() {
   const [visited, setVisited] = useState<Set<string>>(new Set());
   const [entered, setEntered] = useState(false);
 
+  return <PortfolioInner visited={visited} entered={entered} setEntered={setEntered} setVisited={setVisited} />;
+}
+
+function CursorTrail() {
+  const WORDS = ["UX", "AI", "Figma", "Design", "Research", "Systems", "Product", "Fintech", "Flow", "Craft"];
+  const [pts, setPts] = useState<Array<{ x: number; y: number; id: number; word: string }>>([]);
+  const idRef = useRef(0);
+  const lastRef = useRef({ x: 0, y: 0, t: 0 });
+  const wordIdxRef = useRef(0);
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      const now = performance.now();
+      const { x, y, t } = lastRef.current;
+      const d = Math.hypot(e.clientX - x, e.clientY - y);
+      if (d < 42 && now - t < 90) return;
+      lastRef.current = { x: e.clientX, y: e.clientY, t: now };
+      const id = ++idRef.current;
+      const word = WORDS[wordIdxRef.current++ % WORDS.length];
+      setPts((prev) => {
+        const next = [...prev, { x: e.clientX, y: e.clientY, id, word }];
+        return next.length > 14 ? next.slice(next.length - 14) : next;
+      });
+      window.setTimeout(() => {
+        setPts((prev) => prev.filter((p) => p.id !== id));
+      }, 900);
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
+
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[70]" aria-hidden>
+      {pts.map((p, i) => (
+        <motion.span
+          key={p.id}
+          initial={{ opacity: 0.85, scale: 0.6, x: p.x, y: p.y }}
+          animate={{ opacity: 0, scale: 1.1, y: p.y - 24 }}
+          transition={{ duration: 0.9, ease: "easeOut" }}
+          className="absolute -translate-x-1/2 -translate-y-1/2 select-none text-[10.5px] font-semibold uppercase tracking-[0.22em]"
+          style={{
+            color: i % 2 === 0 ? "var(--primary)" : "var(--accent, #00D4FF)",
+            textShadow: "0 0 12px rgba(79,70,229,0.35)",
+          }}
+        >
+          {p.word}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+function PortfolioInner({
+  visited,
+  entered,
+  setEntered,
+  setVisited,
+}: {
+  visited: Set<string>;
+  entered: boolean;
+  setEntered: (v: boolean) => void;
+  setVisited: React.Dispatch<React.SetStateAction<Set<string>>>;
+}) {
+
   const markVisited = (id: string) => {
     setVisited((prev) => {
       if (prev.has(id)) return prev;
