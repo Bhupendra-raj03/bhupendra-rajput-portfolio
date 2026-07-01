@@ -63,319 +63,384 @@ function Portfolio() {
 }
 
 /* ============================================================
-   ENTRY OVERLAY
+   ENTRY OVERLAY — Two-layer: portfolio intro + optional Nokia snake
    ============================================================ */
-type BlockDef = { id: string; label: string; x: number; y: number };
+const SKILL_PELLETS = ["Research", "AI", "Fintech", "Systems", "Strategy", "Prototype"] as const;
+type SkillPellet = (typeof SKILL_PELLETS)[number];
 
-const BUILD_BLOCKS: BlockDef[] = [
-  { id: "research",  label: "Research",  x: 14, y: 22 },
-  { id: "users",     label: "Users",     x: 82, y: 18 },
-  { id: "strategy",  label: "Strategy",  x: 24, y: 74 },
-  { id: "ai",        label: "AI",        x: 74, y: 78 },
-  { id: "systems",   label: "Systems",   x: 8,  y: 52 },
-  { id: "fintech",   label: "Fintech",   x: 90, y: 48 },
-  { id: "prototype", label: "Prototype", x: 40, y: 12 },
-  { id: "testing",   label: "Testing",   x: 60, y: 88 },
-];
+const ARENA_COLS = 28;
+const ARENA_ROWS = 9;
+type Cell = { x: number; y: number };
+type Dir = { x: 1 | -1 | 0; y: 1 | -1 | 0 };
 
 function EntryOverlay({ onEnter }: { onEnter: () => void }) {
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-  const [absorbed, setAbsorbed] = useState<Set<string>>(new Set());
-  const [trail, setTrail] = useState<Array<{ x: number; y: number }>>([]);
-  const targetRef = useRef({ x: -9999, y: -9999 });
-  const segRef = useRef<Array<{ x: number; y: number }>>([]);
-  const rafRef = useRef<number | null>(null);
-  const collectedCount = absorbed.size;
-  const total = BUILD_BLOCKS.length;
-  const complete = collectedCount >= total;
-  const [pulseId, setPulseId] = useState<string | null>(null);
+  const [collected, setCollected] = useState<SkillPellet[]>([]);
+  const [snake, setSnake] = useState<Cell[]>(() => {
+    const start = { x: 6, y: Math.floor(ARENA_ROWS / 2) };
+    return [start, { x: start.x - 1, y: start.y }, { x: start.x - 2, y: start.y }];
+  });
+  const dirRef = useRef<Dir>({ x: 1, y: 0 });
+  const [pelletIdx, setPelletIdx] = useState(0);
+  const [pellet, setPellet] = useState<Cell>({ x: 20, y: 4 });
+  const [interactive, setInteractive] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
 
-  // rAF loop — smooth spring-follow snake segments
+  const complete = collected.length >= SKILL_PELLETS.length;
+  const currentLabel = SKILL_PELLETS[pelletIdx % SKILL_PELLETS.length];
+
+  const spawnPellet = (occupied: Cell[]) => {
+    let tries = 0;
+    while (tries++ < 200) {
+      const c = {
+        x: 2 + Math.floor(Math.random() * (ARENA_COLS - 4)),
+        y: 1 + Math.floor(Math.random() * (ARENA_ROWS - 2)),
+      };
+      if (!occupied.some((s) => s.x === c.x && s.y === c.y)) {
+        setPellet(c);
+        return;
+      }
+    }
+  };
+
   useEffect(() => {
-    const baseLen = 14;
-    const grow = 5;
-    const spacing = 0.32; // 0..1 easing per segment
-    const loop = () => {
-      const targetLen = baseLen + absorbed.size * grow;
-      const segs = segRef.current;
-      if (segs.length === 0) {
-        for (let i = 0; i < targetLen; i++) segs.push({ ...targetRef.current });
-      }
-      while (segs.length < targetLen) segs.push({ ...segs[segs.length - 1] });
-      if (segs.length > targetLen) segs.length = targetLen;
-      // head follows cursor
-      segs[0].x += (targetRef.current.x - segs[0].x) * 0.35;
-      segs[0].y += (targetRef.current.y - segs[0].y) * 0.35;
-      for (let i = 1; i < segs.length; i++) {
-        segs[i].x += (segs[i - 1].x - segs[i].x) * spacing;
-        segs[i].y += (segs[i - 1].y - segs[i].y) * spacing;
-      }
-      setTrail(segs.map((s) => ({ x: s.x, y: s.y })));
-      // collision
-      const rect = wrapRef.current?.getBoundingClientRect();
-      if (rect) {
-        const head = segs[0];
-        for (const b of BUILD_BLOCKS) {
-          if (absorbed.has(b.id)) continue;
-          const bx = (b.x / 100) * rect.width;
-          const by = (b.y / 100) * rect.height;
-          const d = Math.hypot(head.x - bx, head.y - by);
-          if (d < 46) {
-            setAbsorbed((prev) => {
-              if (prev.has(b.id)) return prev;
-              const n = new Set(prev);
-              n.add(b.id);
-              return n;
-            });
-            setPulseId(b.id);
-            setTimeout(() => setPulseId(null), 500);
+    if (complete) return;
+    const tick = () => {
+      setSnake((prev) => {
+        const head = prev[0];
+        let dir = dirRef.current;
+        if (!interactive) {
+          const dx = pellet.x - head.x;
+          const dy = pellet.y - head.y;
+          const options: Dir[] = [];
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            if (dx !== 0) options.push({ x: dx > 0 ? 1 : -1, y: 0 });
+            if (dy !== 0) options.push({ x: 0, y: dy > 0 ? 1 : -1 });
+          } else {
+            if (dy !== 0) options.push({ x: 0, y: dy > 0 ? 1 : -1 });
+            if (dx !== 0) options.push({ x: dx > 0 ? 1 : -1, y: 0 });
           }
+          options.push({ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 });
+          for (const o of options) {
+            const nx = head.x + o.x;
+            const ny = head.y + o.y;
+            const reverses = prev[1] && nx === prev[1].x && ny === prev[1].y;
+            const wall = nx < 0 || ny < 0 || nx >= ARENA_COLS || ny >= ARENA_ROWS;
+            const self = prev.some((s, i) => i < prev.length - 1 && s.x === nx && s.y === ny);
+            if (!reverses && !wall && !self) {
+              dir = o as Dir;
+              break;
+            }
+          }
+          dirRef.current = dir;
         }
-      }
-      rafRef.current = requestAnimationFrame(loop);
+        let nx = head.x + dir.x;
+        let ny = head.y + dir.y;
+        if (nx < 0) nx = ARENA_COLS - 1;
+        if (ny < 0) ny = ARENA_ROWS - 1;
+        if (nx >= ARENA_COLS) nx = 0;
+        if (ny >= ARENA_ROWS) ny = 0;
+        const newHead = { x: nx, y: ny };
+        const ate = nx === pellet.x && ny === pellet.y;
+        const next = [newHead, ...prev];
+        if (!ate) next.pop();
+        if (ate) {
+          const label = SKILL_PELLETS[pelletIdx % SKILL_PELLETS.length];
+          setCollected((c) => (c.includes(label) ? c : [...c, label]));
+          setFlash(`+${label}`);
+          setTimeout(() => setFlash(null), 900);
+          setPelletIdx((i) => i + 1);
+          spawnPellet(next);
+        }
+        return next;
+      });
     };
-    rafRef.current = requestAnimationFrame(loop);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [absorbed]);
+    const id = window.setInterval(tick, 140);
+    return () => window.clearInterval(id);
+  }, [pellet, pelletIdx, interactive, complete]);
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      const rect = wrapRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    if (!interactive) return;
+    const onKey = (e: KeyboardEvent) => {
+      const d = dirRef.current;
+      const set = (nx: Dir) => {
+        if (nx.x === -d.x && nx.y === -d.y) return;
+        dirRef.current = nx;
+      };
+      if (e.key === "ArrowUp" || e.key === "w") set({ x: 0, y: -1 });
+      else if (e.key === "ArrowDown" || e.key === "s") set({ x: 0, y: 1 });
+      else if (e.key === "ArrowLeft" || e.key === "a") set({ x: -1, y: 0 });
+      else if (e.key === "ArrowRight" || e.key === "d") set({ x: 1, y: 0 });
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, []);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [interactive]);
 
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.6 } }}
-      className="fixed inset-0 z-[80] overflow-hidden bg-[#FDFCF8]"
+      exit={{ opacity: 0, transition: { duration: 0.5 } }}
+      className="fixed inset-0 z-[80] overflow-y-auto bg-[#F8F7F4]"
     >
-      {/* soft gradient wash */}
-      <div className="absolute inset-0" style={{
-        background:
-          "radial-gradient(1200px 700px at 20% 15%, rgba(79,70,229,0.10), transparent 60%), radial-gradient(1000px 600px at 85% 85%, rgba(0,212,255,0.10), transparent 60%)",
-      }} aria-hidden />
-      <div className="absolute inset-0 grid-bg opacity-25" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(900px 500px at 15% 10%, rgba(79,70,229,0.08), transparent 60%), radial-gradient(700px 500px at 90% 90%, rgba(0,212,255,0.08), transparent 60%)",
+        }}
+        aria-hidden
+      />
 
-      {/* HUD */}
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10">
-        <div className="flex items-center gap-3">
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-4 md:px-10">
+        <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            Build the Designer
+            Bhupendra Rajput — Portfolio
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            {String(collectedCount).padStart(2, "0")} / {String(total).padStart(2, "0")} Traits
-          </span>
-          <div className="h-1.5 w-32 overflow-hidden rounded-full bg-[rgba(17,24,39,0.08)]">
-            <motion.div
-              className="h-full rounded-full"
-              style={{ background: "linear-gradient(90deg,#4F46E5,#00D4FF)" }}
-              animate={{ width: `${(collectedCount / total) * 100}%` }}
-              transition={{ type: "spring", stiffness: 180, damping: 22 }}
-            />
-          </div>
-          <button
-            onClick={onEnter}
-            className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Skip →
-          </button>
-        </div>
+        <button
+          onClick={onEnter}
+          className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Skip Game → View Portfolio
+        </button>
       </div>
 
-      {/* Snake playfield */}
-      <div
-        ref={wrapRef}
-        className="absolute inset-0 cursor-none"
-      >
-        {/* Snake trail */}
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          <defs>
-            <linearGradient id="snakeGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#4F46E5" />
-              <stop offset="100%" stopColor="#00D4FF" />
-            </linearGradient>
-            <filter id="snakeGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="6" result="b" />
-              <feMerge>
-                <feMergeNode in="b" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          {trail.length > 1 && (
-            <polyline
-              points={trail.map((p) => `${p.x},${p.y}`).join(" ")}
-              fill="none"
-              stroke="url(#snakeGrad)"
-              strokeWidth={10}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              opacity={0.35}
-              filter="url(#snakeGlow)"
-            />
-          )}
-          {trail.length > 1 && (
-            <polyline
-              points={trail.map((p) => `${p.x},${p.y}`).join(" ")}
-              fill="none"
-              stroke="url(#snakeGrad)"
-              strokeWidth={4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          )}
-          {trail[0] && (
-            <circle cx={trail[0].x} cy={trail[0].y} r={9} fill="url(#snakeGrad)" filter="url(#snakeGlow)" />
-          )}
-        </svg>
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[1080px] flex-col items-center justify-center px-5 pb-16 pt-24">
+        <SnakeArena
+          snake={snake}
+          pellet={pellet}
+          currentLabel={currentLabel}
+          collected={collected}
+          flash={flash}
+          interactive={interactive}
+          complete={complete}
+        />
 
-        {/* Blocks */}
-        {BUILD_BLOCKS.map((b, i) => {
-          const isAbsorbed = absorbed.has(b.id);
-          const isPulsing = pulseId === b.id;
-          return (
-            <motion.div
-              key={b.id}
-              className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
-              style={{ left: `${b.x}%`, top: `${b.y}%` }}
-              initial={{ opacity: 0, scale: 0.6, y: 12 }}
-              animate={
-                complete
-                  ? { opacity: 0, scale: 0.2, x: 0, y: 0, left: "50%", top: "50%" }
-                  : isAbsorbed
-                  ? { opacity: 0, scale: 0.3 }
-                  : { opacity: 1, scale: 1, y: [0, -6, 0] }
-              }
-              transition={
-                complete
-                  ? { duration: 0.9, ease: [0.22, 1, 0.36, 1] }
-                  : isAbsorbed
-                  ? { duration: 0.35 }
-                  : {
-                      opacity: { delay: 0.1 + i * 0.06, duration: 0.5 },
-                      scale: { delay: 0.1 + i * 0.06, duration: 0.5 },
-                      y: { duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut" },
-                    }
-              }
+        <div className="mt-10 w-full max-w-[720px] text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground"
+          >
+            Hi, I'm Bhupendra.
+          </motion.div>
+          <motion.h1
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-3 font-display text-[clamp(1.9rem,4.6vw,3.4rem)] leading-[1.02] tracking-[-0.035em] text-foreground"
+          >
+            I design products that make{" "}
+            <span className="italic text-[color:var(--primary)]">complex experiences</span>{" "}
+            feel simple.
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.6 }}
+            className="mx-auto mt-4 max-w-[520px] text-[13.5px] leading-[1.55] text-muted-foreground"
+          >
+            UI/UX Designer specializing in Fintech, AI, and Product Design — helping
+            users make better decisions and teams ship without arguing about pixels.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            className="mt-7 flex flex-wrap items-center justify-center gap-3"
+          >
+            <button
+              onClick={onEnter}
+              className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[12.5px] font-semibold text-white shadow-[0_18px_50px_-15px_rgba(79,70,229,0.55)] transition-transform hover:scale-[1.02]"
+              style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
             >
-              <div
-                className={`relative rounded-2xl border px-4 py-2.5 backdrop-blur-xl transition-shadow ${
-                  isPulsing
-                    ? "border-[color:var(--primary)]"
-                    : "border-white/60"
-                }`}
-                style={{
-                  background: "rgba(255,255,255,0.55)",
-                  boxShadow: isPulsing
-                    ? "0 20px 60px -20px rgba(79,70,229,0.5), 0 0 0 4px rgba(79,70,229,0.15)"
-                    : "0 12px 40px -18px rgba(17,24,39,0.25)",
-                }}
+              View Work
+              <span>→</span>
+            </button>
+            <button
+              onClick={() => setInteractive((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-white/80 px-5 py-3 text-[12.5px] font-semibold text-foreground backdrop-blur-xl transition-transform hover:scale-[1.02]"
+            >
+              <span className="text-base leading-none">🐍</span>
+              {interactive ? "Auto-play snake" : "Play Snake"}
+              <span className="text-muted-foreground">
+                {interactive ? "· arrow keys" : "→"}
+              </span>
+            </button>
+          </motion.div>
+
+          <AnimatePresence>
+            {complete && (
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+                className="mx-auto mt-8 flex max-w-[520px] flex-col items-center gap-2 rounded-2xl border border-[color:var(--primary)]/20 bg-white/85 px-5 py-4 backdrop-blur-xl"
+                style={{ boxShadow: "0 20px 60px -25px rgba(79,70,229,0.35)" }}
               >
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
-                  />
-                  <span className="font-display text-[13px] tracking-[-0.01em] text-foreground">
-                    {b.label}
-                  </span>
+                <div className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-[color:var(--primary)]">
+                  Designer Built Successfully ✓
                 </div>
-              </div>
-              {isPulsing && (
-                <motion.div
-                  className="pointer-events-none absolute inset-0 rounded-2xl"
-                  initial={{ scale: 1, opacity: 0.7 }}
-                  animate={{ scale: 1.8, opacity: 0 }}
-                  transition={{ duration: 0.6 }}
-                  style={{ border: "2px solid rgba(79,70,229,0.6)" }}
-                />
-              )}
-            </motion.div>
-          );
-        })}
-
-        {/* Instruction */}
-        <AnimatePresence>
-          {!complete && collectedCount === 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ delay: 0.8 }}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center"
-            >
-              <div className="font-display text-[clamp(1.4rem,3vw,2.4rem)] leading-[1.05] tracking-[-0.03em] text-foreground">
-                Move your cursor.<br />Collect the traits.
-              </div>
-              <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-                Assemble the mindset of a product designer
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Reveal */}
-        <AnimatePresence>
-          {complete && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7, duration: 0.6 }}
-              className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
-            >
-              <motion.div
-                initial={{ opacity: 0, letterSpacing: "0.4em" }}
-                animate={{ opacity: 1, letterSpacing: "-0.035em" }}
-                transition={{ delay: 0.8, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display text-[clamp(2rem,5.4vw,5.5rem)] leading-[0.95] tracking-[-0.035em] text-foreground"
-              >
-                BHUPENDRA RAJPUT
+                <div className="text-[12px] text-muted-foreground">
+                  Specializations: <span className="text-foreground">Fintech UX</span> ·{" "}
+                  <span className="text-foreground">AI Product Design</span> ·{" "}
+                  <span className="text-foreground">Design Systems</span> ·{" "}
+                  <span className="text-foreground">UX Strategy</span>
+                </div>
               </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2, duration: 0.6 }}
-                className="mt-3 font-display text-[clamp(1rem,1.6vw,1.4rem)] text-muted-foreground"
-              >
-                UI/UX Designer
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.35, duration: 0.6 }}
-                className="mt-2 text-[11px] font-semibold uppercase tracking-[0.32em] text-muted-foreground"
-              >
-                Fintech × AI × Product Design
-              </motion.div>
-              <motion.button
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.7, duration: 0.6 }}
-                onClick={onEnter}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="mt-8 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.24em] text-white shadow-[0_20px_60px_-15px_rgba(79,70,229,0.6)]"
-                style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
-                Enter the Portfolio
-                <span>→</span>
-              </motion.button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </motion.div>
+  );
+}
+
+function SnakeArena({
+  snake,
+  pellet,
+  currentLabel,
+  collected,
+  flash,
+  interactive,
+  complete,
+}: {
+  snake: Cell[];
+  pellet: Cell;
+  currentLabel: SkillPellet;
+  collected: SkillPellet[];
+  flash: string | null;
+  interactive: boolean;
+  complete: boolean;
+}) {
+  const CELL = 14;
+  const W = ARENA_COLS * CELL;
+  const H = ARENA_ROWS * CELL;
+  return (
+    <div className="w-full max-w-[520px]">
+      <div className="mb-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)]" />
+          Snake · {interactive ? "You are driving" : "Auto"}
+        </span>
+        <span className="tabular-nums">
+          {collected.length} / {SKILL_PELLETS.length}
+        </span>
+      </div>
+
+      <div
+        className="relative rounded-2xl border border-border/70 p-3 shadow-[0_25px_70px_-30px_rgba(17,24,39,0.35)]"
+        style={{ background: "linear-gradient(180deg,#EDECE6,#F5F4EE)" }}
+      >
+        <div
+          className="relative overflow-hidden rounded-lg"
+          style={{
+            width: "100%",
+            aspectRatio: `${W} / ${H}`,
+            background: "linear-gradient(180deg,#E9EDE1,#D8E1CC)",
+            boxShadow: "inset 0 0 0 1px rgba(17,24,39,0.08), inset 0 2px 12px rgba(17,24,39,0.10)",
+          }}
+        >
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+            {Array.from({ length: ARENA_COLS + 1 }).map((_, i) => (
+              <line key={`v${i}`} x1={i * CELL} y1={0} x2={i * CELL} y2={H} stroke="rgba(17,24,39,0.04)" strokeWidth={0.5} />
+            ))}
+            {Array.from({ length: ARENA_ROWS + 1 }).map((_, i) => (
+              <line key={`h${i}`} x1={0} y1={i * CELL} x2={W} y2={i * CELL} stroke="rgba(17,24,39,0.04)" strokeWidth={0.5} />
+            ))}
+            {!complete && (
+              <rect
+                x={pellet.x * CELL + 2}
+                y={pellet.y * CELL + 2}
+                width={CELL - 4}
+                height={CELL - 4}
+                rx={2}
+                fill="#4F46E5"
+                opacity={0.9}
+              >
+                <animate attributeName="opacity" values="0.55;1;0.55" dur="1.2s" repeatCount="indefinite" />
+              </rect>
+            )}
+            {snake.map((s, i) => (
+              <rect
+                key={i}
+                x={s.x * CELL + 1}
+                y={s.y * CELL + 1}
+                width={CELL - 2}
+                height={CELL - 2}
+                rx={1.5}
+                fill={i === 0 ? "#111827" : "#1F2937"}
+                opacity={i === 0 ? 1 : Math.max(0.55, 1 - i * 0.04)}
+              />
+            ))}
+            {snake[0] && (
+              <circle
+                cx={snake[0].x * CELL + CELL / 2 + 2}
+                cy={snake[0].y * CELL + CELL / 2 - 2}
+                r={1.2}
+                fill="#F8F7F4"
+              />
+            )}
+          </svg>
+
+          {!complete && (
+            <div
+              className="pointer-events-none absolute rounded-md bg-white/90 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-foreground shadow"
+              style={{
+                left: `${((pellet.x + 0.5) / ARENA_COLS) * 100}%`,
+                top: `${(pellet.y / ARENA_ROWS) * 100}%`,
+                transform: "translate(-50%, -110%)",
+              }}
+            >
+              {currentLabel}
+            </div>
+          )}
+
+          <AnimatePresence>
+            {flash && (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                className="pointer-events-none absolute right-2 top-2 rounded-md bg-[color:var(--primary)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white"
+              >
+                {flash}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {complete && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="rounded-md bg-white/90 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-[color:var(--primary)]">
+                Complete ✓
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+          {SKILL_PELLETS.map((s) => {
+            const has = collected.includes(s);
+            return (
+              <span
+                key={s}
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-tight transition-colors ${
+                  has
+                    ? "border-[color:var(--primary)]/40 bg-[color:var(--primary)]/10 text-[color:var(--primary)]"
+                    : "border-border bg-white/60 text-muted-foreground"
+                }`}
+              >
+                {has ? "✓ " : ""}
+                {s}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
