@@ -1,0 +1,15 @@
+# Bhupendra Rajput — UI/UX Designer Portfolio
+
+> Interactive portfolio of Bhupendra Rajput, a UI/UX designer specializing in fintech UX, AI product design, and design systems. Currently designing at Averybit Solution Pvt Ltd.
+
+Bhupendra is a product-minded UI/UX designer with 1+ year of professional experience. His work spans fintech payment flows (OneTap, LUCA Plus), workshop discovery (SkillNest), and AI-powered experiences (PropFlo AI). Core skills include UX research, information architecture, user flows, prototyping, and design systems using Figma, FigJam, and the Adobe Suite.
+
+## Pages
+
+- [Home](/): Interactive portfolio storyboard covering profile, approach, projects, journey, and contact.
+
+## Contact
+
+- Email: bhupendrar255@gmail.com
+- LinkedIn: https://www.linkedin.com/in/bhupendra-rajput-designer
+- Behance: https://www.behance.net/bhupendrarajput
