@@ -932,18 +932,52 @@ function SceneProjects({ onView }: { onView: () => void }) {
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
           <Reveal>
             <h2 className="font-display text-[clamp(2.2rem,6vw,5rem)] leading-[1.02] tracking-[-0.03em]">
-              Four posters.<br />Four real products.
+              Real client work.<br />Plus the case studies behind the thinking.
             </h2>
           </Reveal>
           <Reveal delay={0.15}>
             <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:justify-self-end md:text-right">
-              Click a poster. The scene opens. You'll see the problem, the moves, and what happened after ship.
+              Two live products I've shipped for clients, and two self-initiated case studies that show how I think when I own the brief end-to-end. Every poster is labelled — no confusion between real and concept work.
             </p>
           </Reveal>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {PROJECTS.map((p, i) => (
+        <div className="mt-10 flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Real Project — Live
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-border bg-muted/40 px-3 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)]" />
+            Concept Project — Self-initiated
+          </span>
+        </div>
+
+        <Reveal delay={0.05}>
+          <div className="mt-10 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            <span className="h-px w-8 bg-border" />
+            <span>01 · Real Client Work</span>
+          </div>
+        </Reveal>
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {PROJECTS.filter((p) => p.kind === "real").map((p, i) => (
+            <Reveal key={p.id} delay={i * 0.07}>
+              <ProjectPoster project={p} onOpen={() => setActive(p)} />
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={0.05}>
+          <div className="mt-16 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            <span className="h-px w-8 bg-border" />
+            <span>02 · Self-Initiated Case Studies</span>
+          </div>
+          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
+            Not live products. Concept projects built to demonstrate research, product thinking and end-to-end UX process.
+          </p>
+        </Reveal>
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {PROJECTS.filter((p) => p.kind === "concept").map((p, i) => (
             <Reveal key={p.id} delay={i * 0.07}>
               <ProjectPoster project={p} onOpen={() => setActive(p)} />
             </Reveal>
