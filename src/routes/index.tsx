@@ -1225,6 +1225,7 @@ const PROJECTS: Project[] = [
     from: "#4F46E5",
     to: "#00D4FF",
     cover: onetapCover.url,
+    href: "https://www.behance.net/gallery/243931823/One-Tap-Payment-First-UPI-Experience",
     kind: "concept",
     kindLabel: "Concept Project · Self-Initiated Case Study",
     context:
