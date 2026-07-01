@@ -1432,6 +1432,7 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
 }
 
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  void 0;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
