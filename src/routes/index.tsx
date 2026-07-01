@@ -1474,6 +1474,50 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
           </div>
         </div>
       </div>
+    </motion.a>
+  ) : (
+    <motion.button
+      onClick={onOpen}
+      {...sharedProps}
+    >
+      {project.cover && (
+        <img
+          src={project.cover}
+          alt={`${project.brand} cover`}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      {project.cover && (
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/40" />
+      )}
+      <div className="absolute inset-0 opacity-30 mix-blend-overlay">
+        <div className="absolute inset-0 grid-bg" />
+      </div>
+      <div className="relative flex h-full flex-col justify-between p-3.5 text-white">
+        <div className="flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-[0.2em]">
+          <span className="rounded-full bg-white/20 px-2 py-0.5 backdrop-blur">{project.brand}</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-foreground backdrop-blur">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${project.kind === "real" ? "bg-emerald-500" : "bg-[color:var(--primary)]"}`}
+            />
+            {project.kind === "real" ? "Real · Live" : "Concept"}
+          </span>
+        </div>
+
+        <div>
+          <h3 className="font-display text-[clamp(0.95rem,1.15vw,1.15rem)] leading-[1.05] tracking-[-0.015em]">
+            {titleLines.map((l, i) => (
+              <span key={i} className="block">{l}</span>
+            ))}
+          </h3>
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[9.5px] uppercase tracking-[0.18em] opacity-90">
+            <span className="truncate">{project.sub} · {project.year}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 backdrop-blur transition-transform group-hover:translate-x-1">
+              Open →
+            </span>
+          </div>
+        </div>
+      </div>
     </motion.button>
   );
 }
