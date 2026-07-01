@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import onetapCover from "@/assets/onetap-cover.png.asset.json";
 import skillnestCover from "@/assets/skillnest-cover.png.asset.json";
+import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   motion,
@@ -731,15 +732,12 @@ function ComicFrame({
 function FrameArt({ kind }: { kind: string }) {
   if (kind === "problem") {
     return (
-      <div className="relative h-full w-full bg-gradient-to-br from-[#FFE9E9] to-white p-4">
-        <div className="absolute inset-4 rounded-lg border border-dashed border-foreground/30" />
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-4xl text-secondary">?!?</div>
-        <div className="absolute bottom-3 left-3 flex gap-1.5">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="h-2 w-8 rounded-full bg-secondary/40" />
-          ))}
-        </div>
-      </div>
+      <img
+        src={problemFrameAsset.url}
+        alt="Designer analyzing user problems on a whiteboard with sticky notes"
+        className="h-full w-full object-cover"
+        loading="lazy"
+      />
     );
   }
   if (kind === "research") {
