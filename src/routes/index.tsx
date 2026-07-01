@@ -48,24 +48,37 @@ function CursorTrail() {
   const wordIdxRef = useRef(0);
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
+    const emit = (cx: number, cy: number) => {
       const now = performance.now();
       const { x, y, t } = lastRef.current;
-      const d = Math.hypot(e.clientX - x, e.clientY - y);
-      if (d < 42 && now - t < 90) return;
-      lastRef.current = { x: e.clientX, y: e.clientY, t: now };
+      const d = Math.hypot(cx - x, cy - y);
+      if (d < 30 && now - t < 80) return;
+      lastRef.current = { x: cx, y: cy, t: now };
       const id = ++idRef.current;
       const word = WORDS[wordIdxRef.current++ % WORDS.length];
       setPts((prev) => {
-        const next = [...prev, { x: e.clientX, y: e.clientY, id, word }];
+        const next = [...prev, { x: cx, y: cy, id, word }];
         return next.length > 14 ? next.slice(next.length - 14) : next;
       });
       window.setTimeout(() => {
         setPts((prev) => prev.filter((p) => p.id !== id));
       }, 900);
     };
-    window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
+    const onPointer = (e: PointerEvent) => emit(e.clientX, e.clientY);
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0] ?? e.changedTouches[0];
+      if (t) emit(t.clientX, t.clientY);
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchstart", onTouch);
+    };
   }, []);
 
   return (
