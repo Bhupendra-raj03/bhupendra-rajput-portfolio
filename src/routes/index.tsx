@@ -1136,6 +1136,7 @@ type Project = {
   kindLabel: string;
   context: string;
   overview?: ProjectOverview;
+  href?: string;
 };
 
 type ProjectOverview = {
@@ -1224,6 +1225,7 @@ const PROJECTS: Project[] = [
     from: "#4F46E5",
     to: "#00D4FF",
     cover: onetapCover.url,
+    href: "https://www.behance.net/gallery/243931823/One-Tap-Payment-First-UPI-Experience",
     kind: "concept",
     kindLabel: "Concept Project · Self-Initiated Case Study",
     context:
@@ -1419,16 +1421,10 @@ function SceneProjects({ onView }: { onView: () => void }) {
   );
 }
 
-function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => void }) {
+function PosterContent({ project }: { project: Project }) {
   const titleLines = project.poster.split("\n");
   return (
-    <motion.button
-      onClick={onOpen}
-      whileHover={{ y: -8 }}
-      transition={{ type: "spring", stiffness: 240, damping: 20 }}
-      className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border text-left shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]"
-      style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
-    >
+    <>
       {project.cover && (
         <img
           src={project.cover}
@@ -1467,6 +1463,32 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
           </div>
         </div>
       </div>
+    </>
+  );
+}
+
+function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const sharedProps = {
+    whileHover: { y: -8 },
+    transition: { type: "spring" as const, stiffness: 240, damping: 20 },
+    className: "group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border text-left shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]",
+    style: { background: `linear-gradient(160deg, ${project.from}, ${project.to})` },
+  };
+  if (project.href) {
+    return (
+      <motion.a
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        {...sharedProps}
+      >
+        <PosterContent project={project} />
+      </motion.a>
+    );
+  }
+  return (
+    <motion.button onClick={onOpen} {...sharedProps}>
+      <PosterContent project={project} />
     </motion.button>
   );
 }
