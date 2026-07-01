@@ -1884,51 +1884,128 @@ function SceneTimeline({ onView }: { onView: () => void }) {
           </h2>
         </Reveal>
 
-        <div className="relative mt-16">
-          <svg
-            className="pointer-events-none absolute inset-0 h-full w-full text-primary/25"
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <motion.path
-              d="M 8 10 C 60 20, 20 35, 92 45 S 30 65, 8 78 S 60 90, 92 96"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="0.6"
-              strokeDasharray="1.4 1.4"
-              initial={{ pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 2.4, ease: "easeInOut" }}
-            />
-          </svg>
+        <TimelineFlow />
+      </div>
+    </section>
+  );
+}
 
-          <div className="relative space-y-10">
-            {JOURNEY.map((j, i) => (
-              <Reveal key={j.org} delay={i * 0.08}>
-                <div
-                  className={`relative flex flex-col gap-4 md:flex-row md:items-center ${
-                    i % 2 === 0 ? "md:justify-start" : "md:justify-end"
-                  }`}
-                >
-                  <div className="max-w-md rounded-3xl border border-border bg-white p-6 shadow-[0_10px_40px_-25px_rgba(17,24,39,0.25)]">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
-                        {i + 1}
-                      </span>
-                      <span>{j.org}</span>
-                    </div>
-                    <div className="mt-3 font-display text-xl tracking-[-0.02em]">{j.role}</div>
-                    <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{j.note}</p>
+function TimelineFlow() {
+  // Zig-zag connected flow: alternating left/right cards joined by a smooth snake path.
+  // Layout uses a 12-col grid on md+; a single stacked column with a straight rail on mobile.
+  const ROW_H = 180; // px per step on desktop
+  const rows = JOURNEY.length;
+  const height = ROW_H * rows;
+
+  // Build a smooth cubic path connecting card centers on the desktop grid.
+  // Left card center ~ x=25%, right card center ~ x=75%.
+  const points = JOURNEY.map((_, i) => ({
+    x: i % 2 === 0 ? 25 : 75,
+    y: ((i + 0.5) / rows) * 100,
+  }));
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const cur = points[i];
+    const midY = (prev.y + cur.y) / 2;
+    d += ` C ${prev.x} ${midY}, ${cur.x} ${midY}, ${cur.x} ${cur.y}`;
+  }
+
+  return (
+    <div className="relative mt-14">
+      {/* Mobile: simple vertical rail */}
+      <div className="md:hidden">
+        <div className="relative space-y-6 pl-8">
+          <span className="absolute left-3 top-2 bottom-2 w-px bg-gradient-to-b from-primary/40 via-primary/20 to-transparent" />
+          {JOURNEY.map((j, i) => (
+            <div key={j.org} className="relative">
+              <span className="absolute -left-6 top-4 grid h-6 w-6 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground shadow-[0_0_0_4px_hsl(var(--background))]">
+                {i + 1}
+              </span>
+              <TimelineCard j={j} />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Desktop: zig-zag with connecting snake path */}
+      <div className="relative hidden md:block" style={{ height }}>
+        <svg
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden
+        >
+          <defs>
+            <linearGradient id="tl-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.15" />
+              <stop offset="50%" stopColor="hsl(var(--primary))" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.15" />
+            </linearGradient>
+          </defs>
+          {/* soft base line */}
+          <path d={d} fill="none" stroke="hsl(var(--primary))" strokeOpacity="0.12" strokeWidth="0.9" strokeLinecap="round" />
+          {/* animated overlay */}
+          <motion.path
+            d={d}
+            fill="none"
+            stroke="url(#tl-grad)"
+            strokeWidth="1.1"
+            strokeLinecap="round"
+            initial={{ pathLength: 0 }}
+            whileInView={{ pathLength: 1 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 2.4, ease: "easeInOut" }}
+          />
+        </svg>
+
+        {JOURNEY.map((j, i) => {
+          const left = i % 2 === 0;
+          return (
+            <div
+              key={j.org}
+              className="absolute w-1/2 px-6"
+              style={{
+                top: i * ROW_H,
+                left: left ? 0 : "50%",
+                height: ROW_H,
+              }}
+            >
+              <Reveal delay={i * 0.06}>
+                <div className="relative flex h-full items-center">
+                  {/* Connector dot on the inner edge, sitting on the path */}
+                  <span
+                    className={`absolute top-1/2 hidden h-3 w-3 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_0_5px_hsl(var(--background)),0_0_0_6px_hsl(var(--primary)/0.35)] md:block ${
+                      left ? "right-0 translate-x-1/2" : "left-0 -translate-x-1/2"
+                    }`}
+                  />
+                  <div className={`w-full ${left ? "pr-8" : "pl-8"}`}>
+                    <TimelineCard j={j} index={i} />
                   </div>
                 </div>
               </Reveal>
-            ))}
-          </div>
-        </div>
+            </div>
+          );
+        })}
       </div>
-    </section>
+    </div>
+  );
+}
+
+function TimelineCard({ j, index }: { j: (typeof JOURNEY)[number]; index?: number }) {
+  return (
+    <div className="group rounded-3xl border border-border bg-white p-6 shadow-[0_10px_40px_-25px_rgba(17,24,39,0.25)] transition-transform hover:-translate-y-0.5">
+      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+        {typeof index === "number" && (
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
+            {index + 1}
+          </span>
+        )}
+        <span>{j.org}</span>
+      </div>
+      <div className="mt-3 font-display text-xl tracking-[-0.02em]">{j.role}</div>
+      <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{j.note}</p>
+    </div>
   );
 }
 
