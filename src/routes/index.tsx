@@ -1926,155 +1926,399 @@ function SceneProblems({ onView }: { onView: () => void }) {
 }
 
 /* ============================================================
-   TIMELINE — snake path of career milestones
+   THE JOURNEY SO FAR — Adventure Map
    ============================================================ */
-const JOURNEY = [
-  { org: "Engineer Sahab Education", role: "UI/UX Designer Intern (AI)", note: "First AI-adjacent product work — dashboards and learning flows." },
-  { org: "SkillNest (concept)", role: "Self-initiated marketplace case study", note: "Explored discovery UX — rebuilt IA and cards around user intent, not category taxonomy." },
-  { org: "Averybit Solution Pvt Ltd", role: "UI/UX Designer (current)", note: "Product design across fintech and AI clients — from research to shipped screens." },
-  { org: "LUCA Plus (client · live)", role: "Homepage experience & marketing system", note: "Real client engagement — rewrote the story a founder reads in 15 seconds." },
-  { org: "PropFlop AI (real product)", role: "AI copilot product experience", note: "Made an AI product feel like a knowledgeable friend, not a black box." },
+
+function AdventureBadge({ icon, color }: { icon: ReactNode; color: string }) {
+  return (
+    <div
+      className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl shadow-lg"
+      style={{
+        background: `linear-gradient(135deg, ${color}, color-mix(in oklab, ${color} 60%, #111827))`,
+        boxShadow: `0 12px 32px -8px ${color}40`,
+      }}
+    >
+      {icon}
+    </div>
+  );
+}
+
+const MILESTONES = [
+  {
+    id: "fundamentals",
+    title: "Learning Design Fundamentals",
+    story: "Started by obsessing over spacing, hierarchy, and why some apps just feel right. Spent months deconstructing interfaces instead of just copying them.",
+    lesson: "Good design is invisible. If users notice the interface, you've already lost.",
+    skill: "Visual Discipline",
+    color: "#4F46E5",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      </svg>
+    ),
+  },
+  {
+    id: "ai-experiences",
+    title: "Designing AI Experiences",
+    story: "Joined Engineer Sahab Education as an intern and faced my first challenge: dashboards that present AI-generated data without overwhelming users.",
+    lesson: "AI needs a translator. The interface is that translator between machine power and human understanding.",
+    skill: "AI Interface Thinking",
+    color: "#00D4FF",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
+        <path d="M9 22h6" />
+      </svg>
+    ),
+  },
+  {
+    id: "skillnest",
+    title: "Product Thinking Through SkillNest",
+    story: "Built a workshop discovery platform from scratch. Realized users don't browse categories — they hunt for outcomes. Rebuilt the entire IA around intent.",
+    lesson: "Users don't care about your taxonomy. They care about solving their problem in the fastest way possible.",
+    skill: "Strategic IA",
+    color: "#FF6B6B",
+    icon: (
+      <svg width="https://www.google.com/search?q=github.com:22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </svg>
+    ),
+  },
+  {
+    id: "onetap",
+    title: "Fintech UX Through OneTap",
+    story: "Designed a payment flow where a single tap completes a transaction. Learned that in fintech, every millisecond of friction costs trust.",
+    lesson: "In money, clarity beats creativity. Users need to feel safe before they feel delighted.",
+    skill: "Fintech UX Intuition",
+    color: "#10B981",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2" />
+        <line x1="2" y1="10" x2="22" y2="10" />
+      </svg>
+    ),
+  },
+  {
+    id: "averybit",
+    title: "Real-World Product Design at Averybit",
+    story: "Stepped into a product design role and discovered the gap between portfolio-perfect and production-ready. Learned to design for constraints.",
+    lesson: "The best design is the one that ships. Perfection is the enemy of impact.",
+    skill: "Production Craft",
+    color: "#8B5CF6",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+        <line x1="12" y1="22.08" x2="12" y2="12" />
+      </svg>
+    ),
+  },
+  {
+    id: "luca",
+    title: "Live Fintech Experience Through LUCA Plus",
+    story: "Redesigned a homepage for a live fintech product. The founder needed their story told in 15 seconds. I made every word and every pixel earn its place.",
+    lesson: "For founders, the homepage is the pitch deck. For users, it's the first handshake.",
+    skill: "Marketing UX",
+    color: "#F59E0B",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </svg>
+    ),
+  },
+  {
+    id: "propflop",
+    title: "AI Product Experience Through PropFlop AI",
+    story: "Designed an AI copilot that feels like a knowledgeable friend, not a black box. Focused on making complex predictions feel conversational and trustworthy.",
+    lesson: "The best AI products don't feel like AI. They feel like a really smart colleague who happens to be available 24/7.",
+    skill: "AI Product Design",
+    color: "#EC4899",
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9z" />
+        <path d="M12 8v8" />
+        <path d="M8 12h8" />
+      </svg>
+    ),
+  },
 ];
 
 function SceneTimeline({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
+  const [openId, setOpenId] = useState<string | null>(null);
+
   return (
     <section
       id="timeline"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative overflow-hidden py-10 md:py-14"
     >
-      <div className="mx-auto max-w-[1200px] px-6 md:px-10">
-        <SceneLabel n="06" title="Scene Six — The Journey" />
+      {/* subtle adventure map background texture */}
+      <div className="absolute inset-0 opacity-[0.03]" aria-hidden>
+        <svg width="100%" height="100%">
+          <defs>
+            <pattern id="map-dots" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#111827" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#map-dots)" />
+        </svg>
+      </div>
+
+      <div className="relative mx-auto max-w-[1200px] px-6 md:px-10">
+        <SceneLabel n="06" title="The Journey So Far" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
-            Follow the snake.<br />
-            <span className="text-muted-foreground/60">It knows where I've been.</span>
+            Every milestone is a lesson.<br />
+            <span className="text-muted-foreground/60">Follow the path to see how I grew.</span>
           </h2>
         </Reveal>
 
-        <TimelineFlow />
+        <AdventureMap openId={openId} setOpenId={setOpenId} />
       </div>
     </section>
   );
 }
 
-function TimelineFlow() {
-  // Zig-zag connected flow: alternating left/right cards joined by a smooth snake path.
-  // Layout uses a 12-col grid on md+; a single stacked column with a straight rail on mobile.
-  const ROW_H = 180; // px per step on desktop
-  const rows = JOURNEY.length;
-  const height = ROW_H * rows;
-
-  // Build a smooth cubic path connecting card centers on the desktop grid.
-  // Left card center ~ x=25%, right card center ~ x=75%.
-  const points = JOURNEY.map((_, i) => ({
-    x: i % 2 === 0 ? 25 : 75,
-    y: ((i + 0.5) / rows) * 100,
-  }));
-  let d = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const cur = points[i];
-    const midY = (prev.y + cur.y) / 2;
-    d += ` C ${prev.x} ${midY}, ${cur.x} ${midY}, ${cur.x} ${cur.y}`;
-  }
+function AdventureMap({
+  openId,
+  setOpenId,
+}: {
+  openId: string | null;
+  setOpenId: (id: string | null) => void;
+}) {
+  // A flowing river path connects all milestones. On desktop it winds;
+  // on mobile it becomes a straight vertical trail.
+  const pathD = useMemo(() => {
+    // Desktop: gentle sine-wave path from top to bottom, centered
+    // We use a 100x100 viewBox and compute a smooth curve
+    const steps = MILESTONES.length;
+    const amplitude = 18; // horizontal sway
+    const pts = Array.from({ length: steps }, (_, i) => {
+      const y = ((i + 0.5) / steps) * 100;
+      const x = 50 + Math.sin((i * Math.PI) / 2) * amplitude;
+      return { x, y };
+    });
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) {
+      const prev = pts[i - 1];
+      const cur = pts[i];
+      const cp1x = prev.x;
+      const cp1y = (prev.y + cur.y) / 2;
+      const cp2x = cur.x;
+      const cp2y = cp1y;
+      d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${cur.x} ${cur.y}`;
+    }
+    return d;
+  }, []);
 
   return (
     <div className="relative mt-10">
-      {/* Mobile: simple vertical rail */}
-      <div className="md:hidden">
-        <div className="relative space-y-6 pl-8">
-          <span className="absolute left-3 top-2 bottom-2 w-px bg-gradient-to-b from-primary/40 via-primary/20 to-transparent" />
-          {JOURNEY.map((j, i) => (
-            <div key={j.org} className="relative">
-              <span className="absolute -left-6 top-4 grid h-6 w-6 place-items-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground shadow-[0_0_0_4px_hsl(var(--background))]">
-                {i + 1}
-              </span>
-              <TimelineCard j={j} />
-            </div>
-          ))}
-        </div>
+      {/* Mobile: vertical stack with a simple connecting line */}
+      <div className="md:hidden space-y-4">
+        {MILESTONES.map((m, i) => (
+          <div key={m.id} className="relative">
+            {i < MILESTONES.length - 1 && (
+              <div className="absolute left-7 top-14 h-[calc(100%+16px)] w-px bg-gradient-to-b from-primary/30 to-transparent" />
+            )}
+            <MilestoneCard
+              milestone={m}
+              index={i}
+              isOpen={openId === m.id}
+              onToggle={() => setOpenId(openId === m.id ? null : m.id)}
+            />
+          </div>
+        ))}
       </div>
 
-      {/* Desktop: zig-zag with connecting snake path */}
-      <div className="relative hidden md:block" style={{ height }}>
+      {/* Desktop: winding path with alternating card placement */}
+      <div className="relative hidden md:block">
         <svg
-          className="pointer-events-none absolute inset-0 h-full w-full"
+          className="pointer-events-none absolute left-1/2 top-0 h-full w-full -translate-x-1/2"
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden
+          style={{ height: `${MILESTONES.length * 260}px`, maxHeight: "100%" }}
         >
           <defs>
-            <linearGradient id="tl-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.15" />
-              <stop offset="50%" stopColor="hsl(var(--primary))" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.15" />
+            <linearGradient id="river-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
+              <stop offset="50%" stopColor="hsl(var(--accent))" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
             </linearGradient>
           </defs>
-          {/* soft base line */}
-          <path d={d} fill="none" stroke="hsl(var(--primary))" strokeOpacity="0.12" strokeWidth="0.9" strokeLinecap="round" />
-          {/* animated overlay */}
-          <motion.path
-            d={d}
+          {/* base trail */}
+          <path
+            d={pathD}
             fill="none"
-            stroke="url(#tl-grad)"
-            strokeWidth="1.1"
+            stroke="hsl(var(--primary))"
+            strokeOpacity="0.10"
+            strokeWidth="0.8"
+            strokeLinecap="round"
+          />
+          {/* animated glow trail */}
+          <motion.path
+            d={pathD}
+            fill="none"
+            stroke="url(#river-grad)"
+            strokeWidth="0.9"
             strokeLinecap="round"
             initial={{ pathLength: 0 }}
             whileInView={{ pathLength: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 2.4, ease: "easeInOut" }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 2.8, ease: "easeInOut" }}
           />
+          {/* milestone nodes on the path */}
+          {MILESTONES.map((m, i) => {
+            const y = ((i + 0.5) / MILESTONES.length) * 100;
+            const x = 50 + Math.sin((i * Math.PI) / 2) * 18;
+            return (
+              <motion.circle
+                key={m.id}
+                cx={x}
+                cy={y}
+                r="1.8"
+                fill={m.color}
+                initial={{ scale: 0, opacity: 0 }}
+                whileInView={{ scale: 1, opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 + i * 0.12, duration: 0.5 }}
+              />
+            );
+          })}
         </svg>
 
-        {JOURNEY.map((j, i) => {
-          const left = i % 2 === 0;
-          return (
-            <div
-              key={j.org}
-              className="absolute w-1/2 px-6"
-              style={{
-                top: i * ROW_H,
-                left: left ? 0 : "50%",
-                height: ROW_H,
-              }}
-            >
-              <Reveal delay={i * 0.06}>
-                <div className="relative flex h-full items-center">
-                  {/* Connector dot on the inner edge, sitting on the path */}
-                  <span
-                    className={`absolute top-1/2 hidden h-3 w-3 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_0_5px_hsl(var(--background)),0_0_0_6px_hsl(var(--primary)/0.35)] md:block ${
-                      left ? "right-0 translate-x-1/2" : "left-0 -translate-x-1/2"
-                    }`}
-                  />
-                  <div className={`w-full ${left ? "pr-8" : "pl-8"}`}>
-                    <TimelineCard j={j} index={i} />
+        <div className="relative space-y-6" style={{ paddingTop: "20px", paddingBottom: "20px" }}>
+          {MILESTONES.map((m, i) => {
+            const leftSide = i % 2 === 0;
+            return (
+              <Reveal key={m.id} delay={i * 0.08}>
+                <div
+                  className={`flex items-start gap-5 ${
+                    leftSide ? "flex-row" : "flex-row-reverse"
+                  }`}
+                >
+                  {/* Card half */}
+                  <div className="w-1/2">
+                    <div className={leftSide ? "pr-10" : "pl-10"}>
+                      <MilestoneCard
+                        milestone={m}
+                        index={i}
+                        isOpen={openId === m.id}
+                        onToggle={() => setOpenId(openId === m.id ? null : m.id)}
+                      />
+                    </div>
                   </div>
+                  {/* Center spacer where the path lives */}
+                  <div className="w-0 shrink-0" />
+                  {/* Empty half for balance */}
+                  <div className="w-1/2" />
                 </div>
               </Reveal>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
-function TimelineCard({ j, index }: { j: (typeof JOURNEY)[number]; index?: number }) {
+function MilestoneCard({
+  milestone,
+  index,
+  isOpen,
+  onToggle,
+}: {
+  milestone: (typeof MILESTONES)[number];
+  index: number;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
   return (
-    <div className="group rounded-3xl border border-border bg-white p-6 shadow-[0_10px_40px_-25px_rgba(17,24,39,0.25)] transition-transform hover:-translate-y-0.5">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-        {typeof index === "number" && (
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] text-primary-foreground">
-            {index + 1}
-          </span>
-        )}
-        <span>{j.org}</span>
+    <motion.div
+      layout
+      className="group relative cursor-pointer overflow-hidden rounded-2xl border border-border bg-white shadow-[0_8px_30px_-18px_rgba(17,24,39,0.22)] transition-shadow hover:shadow-[0_12px_40px_-18px_rgba(17,24,39,0.28)]"
+      onClick={onToggle}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {/* top accent bar */}
+      <div className="h-1 w-full" style={{ background: milestone.color }} />
+
+      <div className="p-5">
+        <div className="flex items-start gap-4">
+          <AdventureBadge icon={milestone.icon} color={milestone.color} />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span
+                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                style={{ background: milestone.color }}
+              >
+                {index + 1}
+              </span>
+              <span className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                Milestone
+              </span>
+            </div>
+            <h3 className="mt-1.5 font-display text-lg tracking-[-0.02em]">
+              {milestone.title}
+            </h3>
+          </div>
+        </div>
+
+        {/* Always-visible story */}
+        <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
+          {milestone.story}
+        </p>
+
+        {/* Expandable details */}
+        <AnimatePresence initial={false}>
+          {isOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="mt-4 space-y-3 border-t border-dashed border-border pt-4">
+                <div>
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    Lesson Learned
+                  </span>
+                  <p className="mt-1 text-[14px] leading-relaxed text-foreground/85 italic">
+                    "{milestone.lesson}"
+                  </p>
+                </div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1.5 text-[12px] font-semibold">
+                  <span className="h-2 w-2 rounded-full" style={{ background: milestone.color }} />
+                  Skill Unlocked: {milestone.skill}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* tap hint */}
+        <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/60">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            {isOpen ? (
+              <>
+                <polyline points="18 15 12 9 6 15" />
+              </>
+            ) : (
+              <>
+                <polyline points="6 9 12 15 18 9" />
+              </>
+            )}
+          </svg>
+          {isOpen ? "Tap to collapse" : "Tap to reveal lesson & skill"}
+        </div>
       </div>
-      <div className="mt-3 font-display text-xl tracking-[-0.02em]">{j.role}</div>
-      <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">{j.note}</p>
-    </div>
+    </motion.div>
   );
 }
 
