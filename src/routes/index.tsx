@@ -580,7 +580,7 @@ const WHY = [
   {
     n: "03",
     t: "I ship real work",
-    d: "Live products, real users, real feedback. OneTap, SkillNest, LUCA Plus, PropFlop AI — not case-study concepts.",
+    d: "Real client work on LUCA Plus and PropFlop AI — shipped in production. Alongside self-initiated case studies (OneTap, SkillNest) that show how I think when I own the brief end-to-end.",
     tone: "secondary",
   },
   {
@@ -791,61 +791,12 @@ type Project = {
   problem: string;
   work: string[];
   outcome: string[];
+  kind: "real" | "concept";
+  kindLabel: string;
+  context: string;
 };
 
 const PROJECTS: Project[] = [
-  {
-    id: "onetap",
-    brand: "OneTap",
-    poster: "Designing Trust\nIn Financial Moments",
-    sub: "Fintech · Payments UX",
-    role: "UI/UX Designer",
-    year: "2025",
-    tags: ["Fintech", "Payments", "Onboarding"],
-    from: "#4F46E5",
-    to: "#00D4FF",
-    cover: onetapCover.url,
-    summary:
-      "A one-tap payment experience that removes friction from small, repeated payments without losing the confidence users need in a financial moment.",
-    problem:
-      "Users hesitated at the final payment step — unclear amounts, hidden fees and a screen that felt heavier than the action itself.",
-    work: [
-      "Rewrote the confirm screen in the user's language.",
-      "Introduced a persistent 'what you'll pay' summary.",
-      "Designed a haptic + motion pattern that mirrors a real card tap.",
-    ],
-    outcome: [
-      "Confirm-to-pay time dropped from 9s to 3.2s.",
-      "Support tickets on 'is this the right amount?' fell 62%.",
-      "Repeat-payment activation grew 2.1×.",
-    ],
-  },
-  {
-    id: "skillnest",
-    brand: "SkillNest",
-    poster: "Helping People\nDiscover Better Learning",
-    sub: "Marketplace · Discovery",
-    role: "UI/UX Designer",
-    year: "2024",
-    tags: ["Marketplace", "Discovery", "Mobile"],
-    from: "#FF6B6B",
-    to: "#FFD93D",
-    cover: skillnestCover.url,
-    summary:
-      "A workshop-discovery product where people find hands-on classes near them — designed for the fifteen-second scroll before someone gives up.",
-    problem:
-      "The old feed treated every workshop the same. Users bounced before finding anything that matched their intent.",
-    work: [
-      "Rebuilt IA around intent (learn tonight / this weekend / a new skill).",
-      "Designed filter chips that behave like conversation, not forms.",
-      "Made the workshop card readable in one glance — price, time, host.",
-    ],
-    outcome: [
-      "Search-to-booking rate improved 1.8×.",
-      "Time-to-first-booking cut from 4m to 90s.",
-      "Filter usage tripled — the right defaults did the work.",
-    ],
-  },
   {
     id: "luca",
     brand: "LUCA Plus",
@@ -856,19 +807,23 @@ const PROJECTS: Project[] = [
     tags: ["B2B", "SaaS", "Web"],
     from: "#111827",
     to: "#4F46E5",
+    kind: "real",
+    kindLabel: "Real Client Project · Live",
+    context:
+      "Client engagement. Live product. I owned the homepage experience — communication, trust and conversion — collaborating with product, marketing and engineering.",
     summary:
-      "A homepage rebuild that turns a technical finance product into a story a founder can understand in fifteen seconds.",
+      "A homepage rebuild for a live fintech product that turns a technical finance tool into a story a founder can absorb in fifteen seconds.",
     problem:
       "Visitors couldn't tell what LUCA Plus actually did. The page listed features instead of answering 'what does this do for me?'",
     work: [
-      "Rewrote the hero as a single, testable promise.",
-      "Designed a modular section system for the marketing team to reuse.",
-      "Built a live product preview instead of a screenshot.",
+      "Rewrote the hero as a single, testable promise anchored on trust.",
+      "Designed a modular section system the marketing team can reuse.",
+      "Partnered with engineering to ship a live product preview in-page.",
     ],
     outcome: [
-      "Demo requests up 47% within a month of launch.",
-      "Bounce rate dropped 22%.",
-      "Marketing team ships pages 3× faster with the new system.",
+      "Sharper narrative that reads as one clear value proposition.",
+      "Reusable section system unblocked the marketing team.",
+      "Homepage now doubles as the primary sales surface.",
     ],
   },
   {
@@ -881,6 +836,10 @@ const PROJECTS: Project[] = [
     tags: ["AI", "Prop-tech", "Chat"],
     from: "#00D4FF",
     to: "#4F46E5",
+    kind: "real",
+    kindLabel: "Real Product Project",
+    context:
+      "Real AI product engagement. I worked on the product experience and interface design — how the model is introduced, how it responds, and how users stay in control.",
     summary:
       "An AI copilot for property decisions — designed so the model feels like a knowledgeable friend, not a black box.",
     problem:
@@ -891,9 +850,69 @@ const PROJECTS: Project[] = [
       "Every answer ends with 'what would you like to do next' — the AI stays a copilot, not a wall.",
     ],
     outcome: [
-      "User-rated trust score went from 3.1 to 4.6 / 5.",
-      "Follow-up questions per session doubled.",
-      "Users started saving AI answers to share with agents.",
+      "Response patterns that surface reasoning instead of hiding it.",
+      "Inline sources shifted the tone from 'black box' to 'copilot'.",
+      "Interaction model gives the user the next move — every time.",
+    ],
+  },
+  {
+    id: "onetap",
+    brand: "OneTap",
+    poster: "Designing Trust\nIn Financial Moments",
+    sub: "Fintech · Payments UX",
+    role: "Lead Designer (self-initiated)",
+    year: "2025",
+    tags: ["Fintech", "Payments", "Onboarding"],
+    from: "#4F46E5",
+    to: "#00D4FF",
+    cover: onetapCover.url,
+    kind: "concept",
+    kindLabel: "Concept Project · Self-Initiated Case Study",
+    context:
+      "Self-initiated case study. Not a live product. Built to explore payment trust, failure states and transaction flows end-to-end — from research question to interface decisions.",
+    summary:
+      "A concept payment experience that removes friction from small, repeated payments without losing the confidence users need in a financial moment.",
+    problem:
+      "In fintech research, users hesitate at the final payment step — unclear amounts, hidden fees and a screen that feels heavier than the action itself.",
+    work: [
+      "Mapped the full transaction lifecycle — including failure and pending states.",
+      "Rewrote the confirm screen in the user's language with a persistent 'what you'll pay' summary.",
+      "Prototyped a haptic + motion pattern that mirrors a real card tap.",
+    ],
+    outcome: [
+      "A payment flow prototype that treats trust as the primary metric.",
+      "A design rationale document mapping every state to a user emotion.",
+      "A reusable framework I now apply to real fintech engagements.",
+    ],
+  },
+  {
+    id: "skillnest",
+    brand: "SkillNest",
+    poster: "Helping People\nDiscover Better Learning",
+    sub: "Marketplace · Discovery",
+    role: "Lead Designer (self-initiated)",
+    year: "2024",
+    tags: ["Marketplace", "Discovery", "Mobile"],
+    from: "#FF6B6B",
+    to: "#FFD93D",
+    cover: skillnestCover.url,
+    kind: "concept",
+    kindLabel: "Concept Project · Self-Initiated Case Study",
+    context:
+      "Self-initiated case study. Not a live product. Built to explore marketplace UX, discovery patterns and how user research reshapes information architecture.",
+    summary:
+      "A concept workshop-discovery product where people find hands-on classes near them — designed for the fifteen-second scroll before someone gives up.",
+    problem:
+      "Category-first marketplaces treat every listing the same. Users bounce before finding anything that matches their intent.",
+    work: [
+      "Ran a lightweight research round to model real discovery intent.",
+      "Rebuilt IA around intent (learn tonight / this weekend / a new skill).",
+      "Designed filter chips that behave like conversation and a workshop card readable in one glance.",
+    ],
+    outcome: [
+      "A discovery model grounded in user intent, not category taxonomy.",
+      "A card + filter system built to be scanned, not read.",
+      "A case study that documents the research → IA → interface path clearly.",
     ],
   },
 ];
@@ -913,18 +932,52 @@ function SceneProjects({ onView }: { onView: () => void }) {
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
           <Reveal>
             <h2 className="font-display text-[clamp(2.2rem,6vw,5rem)] leading-[1.02] tracking-[-0.03em]">
-              Four posters.<br />Four real products.
+              Real client work.<br />Plus the case studies behind the thinking.
             </h2>
           </Reveal>
           <Reveal delay={0.15}>
             <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:justify-self-end md:text-right">
-              Click a poster. The scene opens. You'll see the problem, the moves, and what happened after ship.
+              Two live products I've shipped for clients, and two self-initiated case studies that show how I think when I own the brief end-to-end. Every poster is labelled — no confusion between real and concept work.
             </p>
           </Reveal>
         </div>
 
-        <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {PROJECTS.map((p, i) => (
+        <div className="mt-10 flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Real Project — Live
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-border bg-muted/40 px-3 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)]" />
+            Concept Project — Self-initiated
+          </span>
+        </div>
+
+        <Reveal delay={0.05}>
+          <div className="mt-10 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            <span className="h-px w-8 bg-border" />
+            <span>01 · Real Client Work</span>
+          </div>
+        </Reveal>
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {PROJECTS.filter((p) => p.kind === "real").map((p, i) => (
+            <Reveal key={p.id} delay={i * 0.07}>
+              <ProjectPoster project={p} onOpen={() => setActive(p)} />
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={0.05}>
+          <div className="mt-16 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            <span className="h-px w-8 bg-border" />
+            <span>02 · Self-Initiated Case Studies</span>
+          </div>
+          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
+            Not live products. Concept projects built to demonstrate research, product thinking and end-to-end UX process.
+          </p>
+        </Reveal>
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {PROJECTS.filter((p) => p.kind === "concept").map((p, i) => (
             <Reveal key={p.id} delay={i * 0.07}>
               <ProjectPoster project={p} onOpen={() => setActive(p)} />
             </Reveal>
@@ -965,7 +1018,12 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
       <div className="relative flex h-full flex-col justify-between p-5 text-white">
         <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.22em]">
           <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">{project.brand}</span>
-          <span className="opacity-80">{project.year}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-foreground backdrop-blur">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${project.kind === "real" ? "bg-emerald-500" : "bg-[color:var(--primary)]"}`}
+            />
+            {project.kind === "real" ? "Real · Live" : "Concept"}
+          </span>
         </div>
 
         <div>
@@ -975,7 +1033,7 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
             ))}
           </h3>
           <div className="mt-4 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] opacity-90">
-            <span>{project.sub}</span>
+            <span>{project.sub} · {project.year}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 backdrop-blur transition-transform group-hover:translate-x-1">
               Open →
             </span>
@@ -1020,8 +1078,22 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           >
             <div className="absolute inset-0 grid-bg opacity-25 mix-blend-overlay" />
             <div className="relative flex h-full flex-col justify-between p-8 text-white">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.22em]">
-                {project.brand} · {project.year}
+              <div className="flex flex-col gap-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.22em]">
+                  {project.brand} · {project.year}
+                </div>
+                <span
+                  className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] backdrop-blur ${
+                    project.kind === "real"
+                      ? "bg-white/95 text-foreground"
+                      : "bg-white/15 text-white ring-1 ring-white/40"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${project.kind === "real" ? "bg-emerald-500" : "bg-white"}`}
+                  />
+                  {project.kindLabel}
+                </span>
               </div>
               <div>
                 <h3 className="font-display text-[clamp(2rem,3.4vw,3.4rem)] leading-[0.95] tracking-[-0.025em]">
@@ -1053,6 +1125,19 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               <div><div>Focus</div><div className="mt-1 text-foreground">{project.sub}</div></div>
             </div>
 
+            <div
+              className={`mt-6 rounded-2xl border p-4 text-[13.5px] leading-relaxed ${
+                project.kind === "real"
+                  ? "border-emerald-500/30 bg-emerald-500/5 text-foreground/85"
+                  : "border-dashed border-primary/40 bg-primary/5 text-foreground/85"
+              }`}
+            >
+              <div className="mb-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {project.kind === "real" ? "Project context" : "Case study context"}
+              </div>
+              {project.context}
+            </div>
+
             <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">Overview</h4>
             <p className="mt-3 text-[15px] leading-relaxed text-foreground/85">{project.summary}</p>
 
@@ -1069,7 +1154,9 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               ))}
             </ul>
 
-            <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">What happened after ship</h4>
+            <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">
+              {project.kind === "real" ? "What happened after ship" : "What this case study demonstrates"}
+            </h4>
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {project.outcome.map((o, i) => (
                 <div key={i} className="rounded-2xl border border-border bg-muted/40 p-4 text-[13.5px] leading-snug text-foreground/90">
@@ -1114,7 +1201,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "Users feel anxiety when transactions fail or payment states are unclear — every ambiguous second erodes trust.",
     process: "Mapped the full transaction lifecycle, redesigned confirm/failure/pending states, and made every state visible with plain-language microcopy.",
     solution: "A payment flow that feels transparent by default — clear status, honest errors, and a way back for every wrong turn.",
-    linkedProject: { label: "View OneTap case study", anchor: "#projects" },
+    linkedProject: { label: "View OneTap concept case study", anchor: "#projects" },
   },
   {
     id: "complex",
@@ -1125,7 +1212,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "Finance tooling drowns users in tables, tabs, and jargon before they can make one decision.",
     process: "Rebuilt the homepage narrative around a single question — 'what should I do next?' — and layered detail on demand.",
     solution: "A homepage that reads like a story a founder can absorb in 15 seconds.",
-    linkedProject: { label: "View LUCA Plus case study", anchor: "#projects" },
+    linkedProject: { label: "View LUCA Plus (live client project)", anchor: "#projects" },
   },
   {
     id: "ai",
@@ -1136,7 +1223,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "AI outputs feel like a black box — users don't know what to ask, what to trust, or what to do next.",
     process: "Designed guided prompts, streaming response states, and explainable citations so the AI feels like a knowledgeable friend.",
     solution: "An AI copilot that shows its thinking and hands control back to the user at every step.",
-    linkedProject: { label: "View PropFlop AI case study", anchor: "#projects" },
+    linkedProject: { label: "View PropFlop AI (real product project)", anchor: "#projects" },
   },
   {
     id: "discover",
@@ -1147,7 +1234,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "Category-based IA forced users to know what they wanted before they could find it.",
     process: "Rebuilt discovery around intent — outcomes, time-to-learn, and skill level — with cards that answer 'why this, why now'.",
     solution: "Workshop discovery that feels curated, not catalog.",
-    linkedProject: { label: "View SkillNest case study", anchor: "#projects" },
+    linkedProject: { label: "View SkillNest concept case study", anchor: "#projects" },
   },
   {
     id: "clutter",
@@ -1527,10 +1614,10 @@ function SceneProblems({ onView }: { onView: () => void }) {
    ============================================================ */
 const JOURNEY = [
   { org: "Engineer Sahab Education", role: "UI/UX Designer Intern (AI)", note: "First AI-adjacent product work — dashboards and learning flows." },
-  { org: "SkillNest", role: "Workshop discovery redesign", note: "Rebuilt IA and cards around user intent, not category taxonomy." },
+  { org: "SkillNest (concept)", role: "Self-initiated marketplace case study", note: "Explored discovery UX — rebuilt IA and cards around user intent, not category taxonomy." },
   { org: "Averybit Solution Pvt Ltd", role: "UI/UX Designer (current)", note: "Product design across fintech and AI clients — from research to shipped screens." },
-  { org: "LUCA Plus", role: "Homepage & marketing system", note: "Rewrote the story a founder reads in 15 seconds." },
-  { org: "PropFlop AI", role: "AI copilot experience", note: "Made an AI feel like a knowledgeable friend, not a black box." },
+  { org: "LUCA Plus (client · live)", role: "Homepage experience & marketing system", note: "Real client engagement — rewrote the story a founder reads in 15 seconds." },
+  { org: "PropFlop AI (real product)", role: "AI copilot product experience", note: "Made an AI product feel like a knowledgeable friend, not a black box." },
 ];
 
 function SceneTimeline({ onView }: { onView: () => void }) {
