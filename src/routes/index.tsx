@@ -965,6 +965,16 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
       className="group relative block aspect-[2/3] w-full overflow-hidden rounded-3xl border border-border text-left shadow-[0_20px_60px_-30px_rgba(17,24,39,0.4)]"
       style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
     >
+      {project.cover && (
+        <img
+          src={project.cover}
+          alt={`${project.brand} cover`}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+      {project.cover && (
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/40" />
+      )}
       <div className="absolute inset-0 opacity-30 mix-blend-overlay">
         <div className="absolute inset-0 grid-bg" />
       </div>
