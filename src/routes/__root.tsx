@@ -89,6 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "An interactive portfolio experience by Bhupendra Rajput — UI/UX designer specializing in fintech, AI products, and design systems." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/039809ac-ee2a-4637-b921-cf7330365dc3/id-preview-0eaaba42--e92d72ba-b4da-45f7-87ca-210dccf6740a.lovable.app-1782920349785.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/039809ac-ee2a-4637-b921-cf7330365dc3/id-preview-0eaaba42--e92d72ba-b4da-45f7-87ca-210dccf6740a.lovable.app-1782920349785.png" },
+      { name: "google-site-verification", content: "mduYdqcpB2tgpAqJbUgP0UVcPI2QgnaMmn20c6Fn6zo" },
     ],
     links: [
       {

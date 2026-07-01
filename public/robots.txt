@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bhupendra-rajput-portfolio.lovable.app/sitemap.xml
