@@ -193,8 +193,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 
   // rAF snake loop — dt-compensated for consistent feel across refresh rates
   useEffect(() => {
-    const baseLen = 16;
-    const MAX_LEN = 15 * 3;
+      const baseLen = 4;
+    const MAX_LEN = 15 * 2;
     let lastTime = performance.now();
     const loop = (now: number) => {
       const rawDt = (now - lastTime) / 1000;
@@ -205,7 +205,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       const viewportScale = Math.min(window.innerWidth, window.innerHeight) / 1080;
       const scale = Math.max(0.65, Math.min(1.35, viewportScale));
 
-      const targetLen = Math.min(baseLen + growth * 4, MAX_LEN);
+      const targetLen = Math.min(baseLen + growth * 2, MAX_LEN);
       const segs = segRef.current;
       if (segs.length === 0) {
         for (let i = 0; i < targetLen; i++) segs.push({ ...targetRef.current });
