@@ -30,7 +30,6 @@ type Ctx = {
 
 function Portfolio() {
   const [visited, setVisited] = useState<Set<string>>(new Set());
-  const [entered, setEntered] = useState(false);
 
   const markVisited = (id: string) => {
     setVisited((prev) => {
@@ -43,10 +42,6 @@ function Portfolio() {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground grain-overlay">
-      <AnimatePresence>
-        {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
-      </AnimatePresence>
-
       <TopNav visitedCount={visited.size} />
       <main>
         <SceneHero onView={() => markVisited("hero")} />
