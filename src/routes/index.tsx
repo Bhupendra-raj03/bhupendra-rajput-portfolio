@@ -580,7 +580,7 @@ const WHY = [
   {
     n: "03",
     t: "I ship real work",
-    d: "Live products, real users, real feedback. OneTap, SkillNest, LUCA Plus, PropFlop AI — not case-study concepts.",
+    d: "Real client work on LUCA Plus and PropFlop AI — shipped in production. Alongside self-initiated case studies (OneTap, SkillNest) that show how I think when I own the brief end-to-end.",
     tone: "secondary",
   },
   {
@@ -791,61 +791,12 @@ type Project = {
   problem: string;
   work: string[];
   outcome: string[];
+  kind: "real" | "concept";
+  kindLabel: string;
+  context: string;
 };
 
 const PROJECTS: Project[] = [
-  {
-    id: "onetap",
-    brand: "OneTap",
-    poster: "Designing Trust\nIn Financial Moments",
-    sub: "Fintech · Payments UX",
-    role: "UI/UX Designer",
-    year: "2025",
-    tags: ["Fintech", "Payments", "Onboarding"],
-    from: "#4F46E5",
-    to: "#00D4FF",
-    cover: onetapCover.url,
-    summary:
-      "A one-tap payment experience that removes friction from small, repeated payments without losing the confidence users need in a financial moment.",
-    problem:
-      "Users hesitated at the final payment step — unclear amounts, hidden fees and a screen that felt heavier than the action itself.",
-    work: [
-      "Rewrote the confirm screen in the user's language.",
-      "Introduced a persistent 'what you'll pay' summary.",
-      "Designed a haptic + motion pattern that mirrors a real card tap.",
-    ],
-    outcome: [
-      "Confirm-to-pay time dropped from 9s to 3.2s.",
-      "Support tickets on 'is this the right amount?' fell 62%.",
-      "Repeat-payment activation grew 2.1×.",
-    ],
-  },
-  {
-    id: "skillnest",
-    brand: "SkillNest",
-    poster: "Helping People\nDiscover Better Learning",
-    sub: "Marketplace · Discovery",
-    role: "UI/UX Designer",
-    year: "2024",
-    tags: ["Marketplace", "Discovery", "Mobile"],
-    from: "#FF6B6B",
-    to: "#FFD93D",
-    cover: skillnestCover.url,
-    summary:
-      "A workshop-discovery product where people find hands-on classes near them — designed for the fifteen-second scroll before someone gives up.",
-    problem:
-      "The old feed treated every workshop the same. Users bounced before finding anything that matched their intent.",
-    work: [
-      "Rebuilt IA around intent (learn tonight / this weekend / a new skill).",
-      "Designed filter chips that behave like conversation, not forms.",
-      "Made the workshop card readable in one glance — price, time, host.",
-    ],
-    outcome: [
-      "Search-to-booking rate improved 1.8×.",
-      "Time-to-first-booking cut from 4m to 90s.",
-      "Filter usage tripled — the right defaults did the work.",
-    ],
-  },
   {
     id: "luca",
     brand: "LUCA Plus",
@@ -856,19 +807,23 @@ const PROJECTS: Project[] = [
     tags: ["B2B", "SaaS", "Web"],
     from: "#111827",
     to: "#4F46E5",
+    kind: "real",
+    kindLabel: "Real Client Project · Live",
+    context:
+      "Client engagement. Live product. I owned the homepage experience — communication, trust and conversion — collaborating with product, marketing and engineering.",
     summary:
-      "A homepage rebuild that turns a technical finance product into a story a founder can understand in fifteen seconds.",
+      "A homepage rebuild for a live fintech product that turns a technical finance tool into a story a founder can absorb in fifteen seconds.",
     problem:
       "Visitors couldn't tell what LUCA Plus actually did. The page listed features instead of answering 'what does this do for me?'",
     work: [
-      "Rewrote the hero as a single, testable promise.",
-      "Designed a modular section system for the marketing team to reuse.",
-      "Built a live product preview instead of a screenshot.",
+      "Rewrote the hero as a single, testable promise anchored on trust.",
+      "Designed a modular section system the marketing team can reuse.",
+      "Partnered with engineering to ship a live product preview in-page.",
     ],
     outcome: [
-      "Demo requests up 47% within a month of launch.",
-      "Bounce rate dropped 22%.",
-      "Marketing team ships pages 3× faster with the new system.",
+      "Sharper narrative that reads as one clear value proposition.",
+      "Reusable section system unblocked the marketing team.",
+      "Homepage now doubles as the primary sales surface.",
     ],
   },
   {
@@ -881,6 +836,10 @@ const PROJECTS: Project[] = [
     tags: ["AI", "Prop-tech", "Chat"],
     from: "#00D4FF",
     to: "#4F46E5",
+    kind: "real",
+    kindLabel: "Real Product Project",
+    context:
+      "Real AI product engagement. I worked on the product experience and interface design — how the model is introduced, how it responds, and how users stay in control.",
     summary:
       "An AI copilot for property decisions — designed so the model feels like a knowledgeable friend, not a black box.",
     problem:
@@ -891,9 +850,69 @@ const PROJECTS: Project[] = [
       "Every answer ends with 'what would you like to do next' — the AI stays a copilot, not a wall.",
     ],
     outcome: [
-      "User-rated trust score went from 3.1 to 4.6 / 5.",
-      "Follow-up questions per session doubled.",
-      "Users started saving AI answers to share with agents.",
+      "Response patterns that surface reasoning instead of hiding it.",
+      "Inline sources shifted the tone from 'black box' to 'copilot'.",
+      "Interaction model gives the user the next move — every time.",
+    ],
+  },
+  {
+    id: "onetap",
+    brand: "OneTap",
+    poster: "Designing Trust\nIn Financial Moments",
+    sub: "Fintech · Payments UX",
+    role: "Lead Designer (self-initiated)",
+    year: "2025",
+    tags: ["Fintech", "Payments", "Onboarding"],
+    from: "#4F46E5",
+    to: "#00D4FF",
+    cover: onetapCover.url,
+    kind: "concept",
+    kindLabel: "Concept Project · Self-Initiated Case Study",
+    context:
+      "Self-initiated case study. Not a live product. Built to explore payment trust, failure states and transaction flows end-to-end — from research question to interface decisions.",
+    summary:
+      "A concept payment experience that removes friction from small, repeated payments without losing the confidence users need in a financial moment.",
+    problem:
+      "In fintech research, users hesitate at the final payment step — unclear amounts, hidden fees and a screen that feels heavier than the action itself.",
+    work: [
+      "Mapped the full transaction lifecycle — including failure and pending states.",
+      "Rewrote the confirm screen in the user's language with a persistent 'what you'll pay' summary.",
+      "Prototyped a haptic + motion pattern that mirrors a real card tap.",
+    ],
+    outcome: [
+      "A payment flow prototype that treats trust as the primary metric.",
+      "A design rationale document mapping every state to a user emotion.",
+      "A reusable framework I now apply to real fintech engagements.",
+    ],
+  },
+  {
+    id: "skillnest",
+    brand: "SkillNest",
+    poster: "Helping People\nDiscover Better Learning",
+    sub: "Marketplace · Discovery",
+    role: "Lead Designer (self-initiated)",
+    year: "2024",
+    tags: ["Marketplace", "Discovery", "Mobile"],
+    from: "#FF6B6B",
+    to: "#FFD93D",
+    cover: skillnestCover.url,
+    kind: "concept",
+    kindLabel: "Concept Project · Self-Initiated Case Study",
+    context:
+      "Self-initiated case study. Not a live product. Built to explore marketplace UX, discovery patterns and how user research reshapes information architecture.",
+    summary:
+      "A concept workshop-discovery product where people find hands-on classes near them — designed for the fifteen-second scroll before someone gives up.",
+    problem:
+      "Category-first marketplaces treat every listing the same. Users bounce before finding anything that matches their intent.",
+    work: [
+      "Ran a lightweight research round to model real discovery intent.",
+      "Rebuilt IA around intent (learn tonight / this weekend / a new skill).",
+      "Designed filter chips that behave like conversation and a workshop card readable in one glance.",
+    ],
+    outcome: [
+      "A discovery model grounded in user intent, not category taxonomy.",
+      "A card + filter system built to be scanned, not read.",
+      "A case study that documents the research → IA → interface path clearly.",
     ],
   },
 ];
