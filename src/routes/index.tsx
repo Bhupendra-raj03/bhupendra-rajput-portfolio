@@ -1088,115 +1088,332 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 }
 
 /* ============================================================
-   DESIGN DESK — interactive workspace
+   PROBLEMS I LOVE SOLVING — interactive problem board
    ============================================================ */
-type DeskItem = {
+type ProblemCard = {
   id: string;
-  label: string;
-  emoji: string;
-  x: string;
-  y: string;
-  rot: number;
-  bg: string;
-  detail: { title: string; body: string; meta?: string };
+  problem: string;
+  category: string;
+  accent: string;      // hex
+  soft: string;        // soft bg tint hex/rgba
+  size: "sm" | "md" | "lg";
+  col: number;         // 1..12 column start (md)
+  span: number;        // md col span
+  rot: number;         // rotation deg
+  y: number;           // vertical offset px
+  approach: string;
+  process: string;
+  solution: string;
+  linkedProject?: { label: string; anchor: string };
 };
 
-const DESK: DeskItem[] = [
+const PROBLEMS: ProblemCard[] = [
   {
-    id: "laptop", label: "Laptop", emoji: "💻", x: "18%", y: "20%", rot: -3,
-    bg: "linear-gradient(135deg,#111827,#374151)",
-    detail: { title: "Currently designing", body: "OneTap v2 flows — refining the confirm step and rebuilding the empty-state library.", meta: "Figma · today" },
+    id: "trust",
+    problem: "Users don't trust payment experiences.",
+    category: "Fintech UX",
+    accent: "#4F46E5", soft: "#EEF0FF",
+    size: "lg", col: 1, span: 5, rot: -1.5, y: 0,
+    approach: "Users feel anxiety when transactions fail or payment states are unclear — every ambiguous second erodes trust.",
+    process: "Mapped the full transaction lifecycle, redesigned confirm/failure/pending states, and made every state visible with plain-language microcopy.",
+    solution: "A payment flow that feels transparent by default — clear status, honest errors, and a way back for every wrong turn.",
+    linkedProject: { label: "View OneTap case study", anchor: "#projects" },
   },
   {
-    id: "figma", label: "Figma File", emoji: "🎨", x: "44%", y: "12%", rot: 5,
-    bg: "linear-gradient(135deg,#EEF2FF,#FFFFFF)",
-    detail: { title: "Design system", body: "A component library built on tokens — 40+ components, motion specs, and a spec doc engineers actually read.", meta: "12 pages · 40 components" },
+    id: "complex",
+    problem: "Complex financial products feel overwhelming.",
+    category: "Fintech Product Design",
+    accent: "#10B981", soft: "#E7FBF3",
+    size: "md", col: 6, span: 4, rot: 1.2, y: 30,
+    approach: "Finance tooling drowns users in tables, tabs, and jargon before they can make one decision.",
+    process: "Rebuilt the homepage narrative around a single question — 'what should I do next?' — and layered detail on demand.",
+    solution: "A homepage that reads like a story a founder can absorb in 15 seconds.",
+    linkedProject: { label: "View LUCA Plus case study", anchor: "#projects" },
   },
   {
-    id: "notes", label: "Sticky Notes", emoji: "📝", x: "68%", y: "24%", rot: -6,
-    bg: "linear-gradient(135deg,#FFF9C4,#FFFDE7)",
-    detail: { title: "This week's questions", body: "Where does the user stop scanning? What's the one thing they should see first? What can we cut without losing meaning?", meta: "Thinking out loud" },
+    id: "ai",
+    problem: "AI products often confuse users.",
+    category: "AI UX",
+    accent: "#8B5CF6", soft: "#F1ECFE",
+    size: "md", col: 10, span: 3, rot: -2, y: 12,
+    approach: "AI outputs feel like a black box — users don't know what to ask, what to trust, or what to do next.",
+    process: "Designed guided prompts, streaming response states, and explainable citations so the AI feels like a knowledgeable friend.",
+    solution: "An AI copilot that shows its thinking and hands control back to the user at every step.",
+    linkedProject: { label: "View PropFlop AI case study", anchor: "#projects" },
   },
   {
-    id: "wireframes", label: "Wireframes", emoji: "📐", x: "20%", y: "58%", rot: 2,
-    bg: "linear-gradient(135deg,#E6FBFF,#FFFFFF)",
-    detail: { title: "Low-fi first", body: "Every flow starts on paper. Boxes and arrows force a decision about hierarchy before pixels can hide the problem.", meta: "Method" },
+    id: "discover",
+    problem: "People struggle to discover the right learning opportunities.",
+    category: "Marketplace UX",
+    accent: "#FF7A59", soft: "#FFEDE4",
+    size: "md", col: 1, span: 4, rot: 1.8, y: 40,
+    approach: "Category-based IA forced users to know what they wanted before they could find it.",
+    process: "Rebuilt discovery around intent — outcomes, time-to-learn, and skill level — with cards that answer 'why this, why now'.",
+    solution: "Workshop discovery that feels curated, not catalog.",
+    linkedProject: { label: "View SkillNest case study", anchor: "#projects" },
   },
   {
-    id: "coffee", label: "Coffee", emoji: "☕", x: "52%", y: "58%", rot: -4,
-    bg: "linear-gradient(135deg,#4E342E,#795548)",
-    detail: { title: "Fuel", body: "Third coffee. First good idea.", meta: "A designer's timezone" },
+    id: "clutter",
+    problem: "Users abandon products when information feels cluttered.",
+    category: "Information Architecture",
+    accent: "#00D4FF", soft: "#E1F8FF",
+    size: "md", col: 5, span: 4, rot: -1, y: 60,
+    approach: "Every screen tried to do everything — nothing had priority, so users chose nothing.",
+    process: "Ran content audits, cut 40% of surface area, and rebuilt hierarchy around one primary action per screen.",
+    solution: "Screens that feel calm — with the next step always the most obvious thing on the page.",
   },
   {
-    id: "resume", label: "Resume", emoji: "📄", x: "76%", y: "62%", rot: 4,
-    bg: "linear-gradient(135deg,#FFFFFF,#F3F4F6)",
-    detail: {
-      title: "Bhupendra Rajput — Resume",
-      body: "UI/UX Designer at Averybit Solution Pvt Ltd · Previously UI/UX Intern (AI) at Engineer Sahab Education. Skills: UX Research, IA, User Flows, Prototyping, Design Systems. Tools: Figma, FigJam, Adobe Suite, Notion.",
-      meta: "Available on request",
-    },
+    id: "value",
+    problem: "Businesses lose conversions because users don't understand the value.",
+    category: "Product Strategy",
+    accent: "#F59E0B", soft: "#FFF3D6",
+    size: "sm", col: 9, span: 4, rot: 2.2, y: 46,
+    approach: "Feature-led pages showed 'what' before answering 'why should I care'.",
+    process: "Rewrote positioning around a single before/after promise, and rebuilt hero flows to prove it in one scroll.",
+    solution: "Landing experiences where the value is understood before the pricing is read.",
   },
 ];
 
-function SceneDesk({ onView }: { onView: () => void }) {
+// Related-problem connections drawn behind the cards
+const CONNECTIONS: Array<[string, string]> = [
+  ["trust", "complex"],
+  ["complex", "clutter"],
+  ["ai", "clutter"],
+  ["discover", "value"],
+  ["clutter", "value"],
+];
+
+function SceneProblems({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
   const [openId, setOpenId] = useState<string | null>(null);
-  const open = DESK.find((d) => d.id === openId) || null;
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [lines, setLines] = useState<Array<{ id: string; x1: number; y1: number; x2: number; y2: number; a: string; b: string }>>([]);
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const open = PROBLEMS.find((p) => p.id === openId) || null;
+
+  // Compute connection line positions relative to the board
+  const recomputeLines = () => {
+    const board = boardRef.current;
+    if (!board) return;
+    const brect = board.getBoundingClientRect();
+    const next = CONNECTIONS.map(([a, b], i) => {
+      const ea = cardRefs.current[a];
+      const eb = cardRefs.current[b];
+      if (!ea || !eb) return null;
+      const ra = ea.getBoundingClientRect();
+      const rb = eb.getBoundingClientRect();
+      return {
+        id: `${a}-${b}-${i}`,
+        a, b,
+        x1: ra.left - brect.left + ra.width / 2,
+        y1: ra.top - brect.top + ra.height / 2,
+        x2: rb.left - brect.left + rb.width / 2,
+        y2: rb.top - brect.top + rb.height / 2,
+      };
+    }).filter(Boolean) as typeof lines;
+    setLines(next);
+  };
+
+  useEffect(() => {
+    recomputeLines();
+    const ro = new ResizeObserver(recomputeLines);
+    if (boardRef.current) ro.observe(boardRef.current);
+    window.addEventListener("scroll", recomputeLines, { passive: true });
+    window.addEventListener("resize", recomputeLines);
+    const t = setTimeout(recomputeLines, 400);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", recomputeLines);
+      window.removeEventListener("resize", recomputeLines);
+      clearTimeout(t);
+    };
+  }, []);
+
+  const onMove = (e: React.MouseEvent) => {
+    const b = boardRef.current;
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    setParallax({ x: nx * 14, y: ny * 14 });
+  };
+
+  const sizeMap: Record<ProblemCard["size"], string> = {
+    sm: "min-h-[180px]",
+    md: "min-h-[220px]",
+    lg: "min-h-[260px]",
+  };
 
   return (
     <section
-      id="desk"
+      id="problems"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative bg-muted/40 py-32 md:py-40"
+      className="relative py-32 md:py-40"
+      style={{ backgroundColor: "#F8F7F4" }}
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-14">
           <div className="md:col-span-4">
-            <SceneLabel n="05" title="Scene Five — The Desk" />
+            <SceneLabel n="05" title="Scene Five — Problems" />
             <Reveal>
-              <h2 className="font-display text-[clamp(2rem,4.5vw,3.6rem)] leading-[1.02] tracking-[-0.03em]">
-                Poke around<br />my workspace.
+              <h2 className="font-display text-[clamp(2rem,4.8vw,3.8rem)] leading-[1.02] tracking-[-0.035em]">
+                Problems<br />I love solving.
               </h2>
             </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-                Every object on the desk is real. Tap one to see what I'm working on, how I think, or what's fueling the day.
+                The best products aren't defined by features. They're defined by the problems they solve. Explore the challenges I've worked on across fintech, AI, marketplace, and digital products.
               </p>
             </Reveal>
-          </div>
-          <div className="md:col-span-8">
-            <Reveal>
-              <div className="relative aspect-[16/11] w-full overflow-hidden rounded-3xl border border-border bg-[#F7F2E4]">
-                <div
-                  aria-hidden
-                  className="absolute inset-0 opacity-70"
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(circle at 20% 30%, rgba(0,0,0,0.05), transparent 50%), radial-gradient(circle at 80% 70%, rgba(0,0,0,0.06), transparent 50%)",
-                  }}
-                />
-                {DESK.map((item) => (
-                  <motion.button
-                    key={item.id}
-                    onClick={() => setOpenId(item.id)}
-                    initial={{ opacity: 0, scale: 0.6, rotate: item.rot }}
-                    whileInView={{ opacity: 1, scale: 1, rotate: item.rot }}
-                    viewport={{ once: true }}
-                    whileHover={{ scale: 1.08, rotate: 0, y: -4 }}
-                    transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                    className="absolute flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-2xl border border-black/10 text-white shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35)] md:h-28 md:w-28"
-                    style={{ left: item.x, top: item.y, background: item.bg }}
+            <Reveal delay={0.25}>
+              <div className="mt-8 flex flex-wrap gap-2">
+                {["Fintech UX", "AI UX", "Marketplaces", "IA", "Strategy"].map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full border border-[rgba(17,24,39,0.08)] bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/70"
                   >
-                    <span className="text-3xl md:text-4xl">{item.emoji}</span>
-                    <span className="rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest backdrop-blur">
-                      {item.label}
-                    </span>
-                  </motion.button>
+                    {t}
+                  </span>
                 ))}
               </div>
             </Reveal>
           </div>
+
+          <div className="md:col-span-8">
+            <div
+              ref={boardRef}
+              onMouseMove={onMove}
+              onMouseLeave={() => setParallax({ x: 0, y: 0 })}
+              className="relative"
+            >
+              {/* Connection lines */}
+              <svg
+                aria-hidden
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                style={{ zIndex: 0 }}
+              >
+                <defs>
+                  <linearGradient id="probLine" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.5" />
+                    <stop offset="100%" stopColor="#00D4FF" stopOpacity="0.5" />
+                  </linearGradient>
+                </defs>
+                {lines.map((l) => {
+                  const active =
+                    hoverId && (hoverId === l.a || hoverId === l.b);
+                  return (
+                    <line
+                      key={l.id}
+                      x1={l.x1}
+                      y1={l.y1}
+                      x2={l.x2}
+                      y2={l.y2}
+                      stroke="url(#probLine)"
+                      strokeWidth={active ? 1.6 : 1}
+                      strokeDasharray="4 6"
+                      style={{
+                        opacity: active ? 0.9 : 0.28,
+                        transition: "opacity 220ms ease, stroke-width 220ms ease",
+                      }}
+                    />
+                  );
+                })}
+              </svg>
+
+              <div className="relative z-10 grid grid-cols-12 gap-4 md:gap-5">
+                {PROBLEMS.map((p, i) => (
+                  <motion.button
+                    key={p.id}
+                    ref={(el) => { cardRefs.current[p.id] = el; }}
+                    onClick={() => setOpenId(p.id)}
+                    onMouseEnter={() => setHoverId(p.id)}
+                    onMouseLeave={() => setHoverId(null)}
+                    initial={{ opacity: 0, y: 24, rotate: p.rot }}
+                    whileInView={{ opacity: 1, y: p.y, rotate: p.rot }}
+                    viewport={{ once: true, margin: "-80px" }}
+                    transition={{ type: "spring", stiffness: 220, damping: 22, delay: i * 0.06 }}
+                    whileHover={{ scale: 1.035, rotate: 0, y: p.y - 6 }}
+                    animate={{
+                      x: parallax.x * (i % 2 === 0 ? 1 : -1) * 0.4,
+                      y: p.y + parallax.y * (i % 3 === 0 ? 0.6 : 0.3),
+                    }}
+                    className={`group col-span-12 sm:col-span-6 md:col-start-${p.col} md:col-span-${p.span} relative flex flex-col justify-between overflow-hidden rounded-[24px] border bg-white p-6 text-left ${sizeMap[p.size]}`}
+                    style={{
+                      borderColor: "rgba(17,24,39,0.08)",
+                      boxShadow: "0 20px 40px -24px rgba(17,24,39,0.18), 0 4px 12px -6px rgba(17,24,39,0.06)",
+                    }}
+                  >
+                    {/* Soft accent glow */}
+                    <div
+                      aria-hidden
+                      className="absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+                      style={{ background: `radial-gradient(circle, ${p.soft}, transparent 70%)` }}
+                    />
+                    {/* Accent bar */}
+                    <div className="relative flex items-center gap-3">
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: p.accent, boxShadow: `0 0 12px ${p.accent}` }}
+                      />
+                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                        {p.category}
+                      </span>
+                    </div>
+
+                    <p
+                      className="relative mt-4 font-display text-[clamp(1.1rem,1.6vw,1.55rem)] leading-[1.15] tracking-[-0.02em] text-foreground transition-colors"
+                      style={{
+                        backgroundImage: `linear-gradient(90deg, ${p.accent}, ${p.accent})`,
+                        backgroundRepeat: "no-repeat",
+                        backgroundSize: hoverId === p.id ? "100% 30%" : "0% 30%",
+                        backgroundPosition: "0 88%",
+                        transition: "background-size 400ms cubic-bezier(0.2,0.8,0.2,1)",
+                      }}
+                    >
+                      "{p.problem}"
+                    </p>
+
+                    <div className="relative mt-5 flex items-center justify-between">
+                      <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
+                        {p.linkedProject ? "Linked project" : "Design principle"}
+                      </span>
+                      <span
+                        className="flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300"
+                        style={{
+                          borderColor: "rgba(17,24,39,0.1)",
+                          color: p.accent,
+                        }}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                          <path d="M3 7h8m0 0L7 3m4 4L7 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                    </div>
+
+                    {/* Preview accent line on hover */}
+                    <div
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
+                      style={{ background: `linear-gradient(90deg, ${p.accent}, transparent)` }}
+                    />
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
+
+        {/* Final message */}
+        <Reveal delay={0.1}>
+          <div className="mt-24 border-t border-[rgba(17,24,39,0.08)] pt-12 text-center md:mt-32">
+            <p className="mx-auto max-w-3xl font-display text-[clamp(1.4rem,2.4vw,2.1rem)] leading-[1.2] tracking-[-0.025em] text-foreground">
+              I don't start with screens. I start with problems.
+              <span className="text-muted-foreground"> The interface is simply the outcome of solving them.</span>
+            </p>
+          </div>
+        </Reveal>
       </div>
 
       <AnimatePresence>
@@ -1205,39 +1422,90 @@ function SceneDesk({ onView }: { onView: () => void }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[75] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[75] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
             onClick={() => setOpenId(null)}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              initial={{ scale: 0.92, opacity: 0, y: 24 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.94, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 240, damping: 22 }}
+              transition={{ type: "spring", stiffness: 240, damping: 24 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md overflow-hidden rounded-3xl border border-border bg-white shadow-[0_40px_80px_-20px_rgba(17,24,39,0.35)]"
+              className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border bg-white shadow-[0_50px_100px_-30px_rgba(17,24,39,0.4)]"
+              style={{ borderColor: "rgba(17,24,39,0.08)" }}
             >
-              <div className="flex items-center gap-4 p-6" style={{ background: open.bg }}>
-                <span className="text-4xl">{open.emoji}</span>
-                <div className="text-white">
-                  <div className="text-[10.5px] font-semibold uppercase tracking-[0.22em] opacity-80">
-                    {open.label}
-                  </div>
-                  <div className="font-display text-xl">{open.detail.title}</div>
+              <div
+                className="relative p-8 md:p-10"
+                style={{
+                  background: `linear-gradient(135deg, ${open.soft}, #ffffff 70%)`,
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: open.accent, boxShadow: `0 0 12px ${open.accent}` }}
+                  />
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                    {open.category}
+                  </span>
                 </div>
+                <h3 className="mt-5 font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.1] tracking-[-0.03em]">
+                  "{open.problem}"
+                </h3>
               </div>
-              <div className="p-6">
-                <p className="text-[14.5px] leading-relaxed text-foreground/85">{open.detail.body}</p>
-                {open.detail.meta && (
-                  <div className="mt-4 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
-                    {open.detail.meta}
+
+              <div className="space-y-8 p-8 md:p-10">
+                {[
+                  { label: "How I approached it", body: open.approach },
+                  { label: "Design process", body: open.process },
+                  { label: "Final solution", body: open.solution },
+                ].map((step, idx) => (
+                  <div key={step.label} className="flex gap-5">
+                    <div className="flex flex-col items-center">
+                      <span
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold"
+                        style={{ backgroundColor: open.soft, color: open.accent }}
+                      >
+                        0{idx + 1}
+                      </span>
+                      {idx < 2 && <span className="mt-2 h-full w-px bg-[rgba(17,24,39,0.1)]" />}
+                    </div>
+                    <div className="flex-1 pb-2">
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                        {step.label}
+                      </div>
+                      <p className="mt-2 text-[15px] leading-relaxed text-foreground/85">
+                        {step.body}
+                      </p>
+                    </div>
                   </div>
-                )}
-                <button
-                  onClick={() => setOpenId(null)}
-                  className="mt-6 w-full rounded-full bg-foreground py-3 text-sm font-semibold text-background"
-                >
-                  Close
-                </button>
+                ))}
+
+                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                  {open.linkedProject ? (
+                    <a
+                      href={open.linkedProject.anchor}
+                      onClick={() => setOpenId(null)}
+                      className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
+                      style={{ backgroundColor: open.accent }}
+                    >
+                      {open.linkedProject.label}
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <path d="M3 7h8m0 0L7 3m4 4L7 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </a>
+                  ) : (
+                    <span className="text-[12px] uppercase tracking-[0.22em] text-muted-foreground">
+                      A principle applied across projects
+                    </span>
+                  )}
+                  <button
+                    onClick={() => setOpenId(null)}
+                    className="rounded-full border border-[rgba(17,24,39,0.1)] px-5 py-3 text-sm font-semibold text-foreground/70 hover:bg-muted/60"
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
             </motion.div>
           </motion.div>
