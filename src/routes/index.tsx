@@ -1191,7 +1191,16 @@ function SceneProblems({ onView }: { onView: () => void }) {
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const [lines, setLines] = useState<Array<{ id: string; x1: number; y1: number; x2: number; y2: number; a: string; b: string }>>([]);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const [isMd, setIsMd] = useState(false);
   const open = PROBLEMS.find((p) => p.id === openId) || null;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsMd(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // Compute connection line positions relative to the board
   const recomputeLines = () => {
@@ -1343,7 +1352,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
                     style={{
                       borderColor: "rgba(17,24,39,0.08)",
                       boxShadow: "0 20px 40px -24px rgba(17,24,39,0.18), 0 4px 12px -6px rgba(17,24,39,0.06)",
-                      gridColumn: `${p.col} / span ${p.span}`,
+                      gridColumn: isMd ? `${p.col} / span ${p.span}` : undefined,
                     }}
                   >
                     {/* Soft accent glow */}
