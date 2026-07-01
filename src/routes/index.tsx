@@ -4,6 +4,7 @@ import skillnestCover from "@/assets/skillnest-cover.png.asset.json";
 import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
 import designFrameAsset from "@/assets/design-frame.png.asset.json";
 import resultFrameAsset from "@/assets/result-frame.png.asset.json";
+import researchFrameAsset from "@/assets/research-frame.png.asset.json";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   motion,
@@ -744,16 +745,12 @@ function FrameArt({ kind }: { kind: string }) {
   }
   if (kind === "research") {
     return (
-      <div className="relative h-full w-full bg-gradient-to-br from-[#EEF2FF] to-white p-4">
-        <div className="grid grid-cols-4 gap-2">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-8 rounded-md border border-border bg-white" />
-          ))}
-        </div>
-        <div className="absolute bottom-3 right-3 rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold uppercase text-primary-foreground">
-          Insight
-        </div>
-      </div>
+      <img
+        src={researchFrameAsset.url}
+        alt="Research framework board with plan, methods, participants, and success criteria"
+        className="h-full w-full object-cover"
+        loading="lazy"
+      />
     );
   }
   if (kind === "design") {
