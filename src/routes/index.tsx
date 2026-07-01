@@ -388,7 +388,14 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
    ============================================================ */
 const SNAKE_COLS = 16;
 const SNAKE_ROWS = 10;
-const SNAKE_CELL = 12; // px
+const SNAKE_CELL = 16; // px — a touch chubbier for that pixel-mascot feel
+
+// Indigo palette (Option 1) — Nokia Snake grew up into a product designer
+const SNAKE_HEAD = "#4F46E5";
+const SNAKE_BODY = "#6366F1";
+const SNAKE_BODY_SOFT = "#A5B4FC";
+// Tiny symbols that ride on each body segment (UX / AI / UX / AI…)
+const SEGMENT_GLYPHS = ["UX", "AI"] as const;
 
 const PELLET_WORDS = ["Research", "AI", "Fintech", "Systems", "Strategy", "Prototype"];
 
