@@ -560,16 +560,23 @@ function NokiaSnake({ growth }: { growth: number }) {
           style={{
             width: W,
             height: H,
-            // Checkered grass field — matches the cute cartoon snake reference
-            backgroundColor: "#B7D96A",
-            backgroundImage:
-              "linear-gradient(45deg, #A8CE5C 25%, transparent 25%), linear-gradient(-45deg, #A8CE5C 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #A8CE5C 75%), linear-gradient(-45deg, transparent 75%, #A8CE5C 75%)",
-            backgroundSize: `${SNAKE_CELL * 2}px ${SNAKE_CELL * 2}px`,
-            backgroundPosition: `0 0, 0 ${SNAKE_CELL}px, ${SNAKE_CELL}px -${SNAKE_CELL}px, -${SNAKE_CELL}px 0`,
+            // Nokia LCD-inspired soft green wash, kept premium & light
+            background:
+              "linear-gradient(180deg, #EEF6EC 0%, #E4EFDE 100%)",
             boxShadow:
               "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(17,24,39,0.06)",
           }}
         >
+          {/* Pixel grid */}
+          <div
+            className="absolute inset-0 opacity-[0.35]"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(17,24,39,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,24,39,0.05) 1px, transparent 1px)",
+              backgroundSize: `${SNAKE_CELL}px ${SNAKE_CELL}px`,
+            }}
+          />
+
           {/* Pellet */}
           <motion.div
             key={`${pellet.x}-${pellet.y}-${pelletWord}`}
@@ -578,76 +585,69 @@ function NokiaSnake({ growth }: { growth: number }) {
             transition={{ type: "spring", stiffness: 500, damping: 20 }}
             className="absolute"
             style={{
-              left: pellet.x * SNAKE_CELL + 3,
-              top: pellet.y * SNAKE_CELL + 3,
-              width: SNAKE_CELL - 6,
-              height: SNAKE_CELL - 6,
-              background: "#FF5A5F",
-              borderRadius: 999,
-              boxShadow:
-                "0 0 0 2px rgba(255,255,255,0.7), 0 2px 4px rgba(0,0,0,0.15)",
+              left: pellet.x * SNAKE_CELL + 2,
+              top: pellet.y * SNAKE_CELL + 2,
+              width: SNAKE_CELL - 4,
+              height: SNAKE_CELL - 4,
+              background: "var(--primary)",
+              borderRadius: 2,
+              boxShadow: "0 0 0 2px rgba(79,70,229,0.15)",
             }}
           />
 
-          {/* Snake — continuous rounded tube like Google Snake */}
-          {(() => {
-            const cx = (c: Cell) => c.x * SNAKE_CELL + SNAKE_CELL / 2;
-            const cy = (c: Cell) => c.y * SNAKE_CELL + SNAKE_CELL / 2;
-            const points = body.map((c) => `${cx(c)},${cy(c)}`).join(" ");
-            const head0 = body[0];
-            const next = body[1] ?? body[0];
-            const dx = Math.sign(cx(head0) - cx(next));
-            const dy = Math.sign(cy(head0) - cy(next));
-            const hx = cx(head0);
-            const hy = cy(head0);
-            const headR = 11;
-            // eye offsets — perpendicular to travel direction
-            const perp = { x: -dy, y: dx };
-            const forward = { x: dx, y: dy };
-            const eyeF = 3;      // forward offset from center
-            const eyeS = 4.5;    // sideways separation
-            const eyeR = 3.2;
-            const pupilR = 1.3;
-            const eyeAx = hx + forward.x * eyeF + perp.x * eyeS;
-            const eyeAy = hy + forward.y * eyeF + perp.y * eyeS;
-            const eyeBx = hx + forward.x * eyeF - perp.x * eyeS;
-            const eyeBy = hy + forward.y * eyeF - perp.y * eyeS;
-            // pupils look slightly forward
-            const pAx = eyeAx + forward.x * 1;
-            const pAy = eyeAy + forward.y * 1;
-            const pBx = eyeBx + forward.x * 1;
-            const pBy = eyeBy + forward.y * 1;
+          {/* Snake body — pixel blocks */}
+          {body.map((c, i) => {
+            const isHead = i === 0;
+            const shade = isHead
+              ? "#111827"
+              : `rgba(17,24,39,${Math.max(0.35, 0.9 - i * 0.045)})`;
             return (
-              <svg
-                className="pointer-events-none absolute inset-0"
-                width={W}
-                height={H}
-                shapeRendering="geometricPrecision"
+              <motion.div
+                key={`s-${i}`}
+                initial={false}
+                animate={{
+                  left: c.x * SNAKE_CELL + 1,
+                  top: c.y * SNAKE_CELL + 1,
+                  scale: isHead && munch ? 1.15 : 1,
+                }}
+                transition={{ type: "tween", duration: 0.11, ease: "linear" }}
+                className="absolute"
+                style={{
+                  width: SNAKE_CELL - 2,
+                  height: SNAKE_CELL - 2,
+                  background: shade,
+                  borderRadius: 2,
+                }}
               >
-                {/* body tube */}
-                <polyline
-                  points={points}
-                  fill="none"
-                  stroke="#3f7ae8"
-                  strokeWidth={11}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {/* head */}
-                <circle
-                  cx={hx}
-                  cy={hy}
-                  r={headR * (munch ? 1.12 : 1)}
-                  fill="#3f7ae8"
-                />
-                {/* eyes */}
-                <circle cx={eyeAx} cy={eyeAy} r={eyeR} fill="#ffffff" />
-                <circle cx={eyeBx} cy={eyeBy} r={eyeR} fill="#ffffff" />
-                <circle cx={pAx} cy={pAy} r={pupilR} fill="#111827" />
-                <circle cx={pBx} cy={pBy} r={pupilR} fill="#111827" />
-              </svg>
+                {isHead && (
+                  <>
+                    <span
+                      className="absolute"
+                      style={{
+                        top: 2,
+                        left: 2,
+                        width: 2,
+                        height: 2,
+                        background: "#EEF6EC",
+                        borderRadius: 1,
+                      }}
+                    />
+                    <span
+                      className="absolute"
+                      style={{
+                        top: 2,
+                        right: 2,
+                        width: 2,
+                        height: 2,
+                        background: "#EEF6EC",
+                        borderRadius: 1,
+                      }}
+                    />
+                  </>
+                )}
+              </motion.div>
             );
-          })()}
+          })}
 
           {/* Pellet label — tiny caption under the LCD */}
         </div>
