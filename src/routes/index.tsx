@@ -1799,6 +1799,18 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               {project.context}
             </div>
 
+            {project.website && (
+              <a
+                href={project.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-primary/25 transition-transform hover:-translate-y-0.5"
+              >
+                Visit Website
+                <span aria-hidden>→</span>
+              </a>
+            )}
+
             <h4 className="mt-8 font-display text-2xl tracking-[-0.02em]">Overview</h4>
             <p className="mt-3 text-[15px] leading-relaxed text-foreground/85">{project.summary}</p>
 
