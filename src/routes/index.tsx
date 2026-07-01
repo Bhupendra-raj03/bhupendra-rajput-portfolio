@@ -45,7 +45,7 @@ function Portfolio() {
 
   return (
     <div className="relative min-h-screen bg-background text-foreground grain-overlay">
-      <WordSnake length={snakeLength} />
+      <NokiaSnake growth={visited.size} />
       <AnimatePresence>
         {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
       </AnimatePresence>
