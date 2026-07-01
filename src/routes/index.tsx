@@ -388,7 +388,14 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
    ============================================================ */
 const SNAKE_COLS = 16;
 const SNAKE_ROWS = 10;
-const SNAKE_CELL = 12; // px
+const SNAKE_CELL = 16; // px — a touch chubbier for that pixel-mascot feel
+
+// Indigo palette (Option 1) — Nokia Snake grew up into a product designer
+const SNAKE_HEAD = "#4F46E5";
+const SNAKE_BODY = "#6366F1";
+const SNAKE_BODY_SOFT = "#A5B4FC";
+// Tiny symbols that ride on each body segment (UX / AI / UX / AI…)
+const SEGMENT_GLYPHS = ["UX", "AI"] as const;
 
 const PELLET_WORDS = ["Research", "AI", "Fintech", "Systems", "Strategy", "Prototype"];
 
@@ -532,8 +539,12 @@ function NokiaSnake({ growth }: { growth: number }) {
         )}
       </AnimatePresence>
 
-      {/* Cabinet — Nokia-esque LCD */}
-      <div className="group relative rounded-[14px] border border-border bg-white/90 p-2 shadow-[0_20px_50px_-25px_rgba(17,24,39,0.35)] backdrop-blur-md">
+      {/* Cabinet — Nokia-esque, all-grown-up */}
+      <motion.div
+        animate={{ y: [0, -3, 0] }}
+        transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+        className="group relative rounded-[14px] border border-border bg-white/90 p-2 shadow-[0_20px_50px_-25px_rgba(79,70,229,0.35)] backdrop-blur-md"
+      >
         <div className="mb-1.5 flex items-center justify-between px-1">
           <div className="flex items-center gap-1">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
@@ -560,19 +571,20 @@ function NokiaSnake({ growth }: { growth: number }) {
           style={{
             width: W,
             height: H,
-            // Nokia LCD-inspired soft green wash, kept premium & light
+            // Soft paper "screen" with a whisper of indigo — premium, not LCD-green
             background:
-              "linear-gradient(180deg, #EEF6EC 0%, #E4EFDE 100%)",
+              "linear-gradient(180deg, #FBFBFF 0%, #EEF0FF 100%)",
             boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(17,24,39,0.06)",
+              "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(79,70,229,0.10), 0 8px 24px -12px rgba(79,70,229,0.25)",
+            borderRadius: 10,
           }}
         >
           {/* Pixel grid */}
           <div
-            className="absolute inset-0 opacity-[0.35]"
+            className="absolute inset-0 opacity-[0.28] pointer-events-none"
             style={{
               backgroundImage:
-                "linear-gradient(rgba(17,24,39,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17,24,39,0.05) 1px, transparent 1px)",
+                "linear-gradient(rgba(79,70,229,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(79,70,229,0.08) 1px, transparent 1px)",
               backgroundSize: `${SNAKE_CELL}px ${SNAKE_CELL}px`,
             }}
           />
@@ -581,26 +593,33 @@ function NokiaSnake({ growth }: { growth: number }) {
           <motion.div
             key={`${pellet.x}-${pellet.y}-${pelletWord}`}
             initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", stiffness: 500, damping: 20 }}
+            animate={{ scale: [1, 1.12, 1] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
             className="absolute"
             style={{
-              left: pellet.x * SNAKE_CELL + 2,
-              top: pellet.y * SNAKE_CELL + 2,
-              width: SNAKE_CELL - 4,
-              height: SNAKE_CELL - 4,
-              background: "var(--primary)",
-              borderRadius: 2,
-              boxShadow: "0 0 0 2px rgba(79,70,229,0.15)",
+              left: pellet.x * SNAKE_CELL + 3,
+              top: pellet.y * SNAKE_CELL + 3,
+              width: SNAKE_CELL - 6,
+              height: SNAKE_CELL - 6,
+              background: "#FF7A59",
+              borderRadius: 3,
+              boxShadow:
+                "0 0 0 3px rgba(255,122,89,0.18), inset 0 1px 0 rgba(255,255,255,0.55)",
             }}
           />
 
-          {/* Snake body — pixel blocks */}
+          {/* Snake body — chubby pixel blocks with UX / AI glyphs */}
           {body.map((c, i) => {
             const isHead = i === 0;
-            const shade = isHead
-              ? "#111827"
-              : `rgba(17,24,39,${Math.max(0.35, 0.9 - i * 0.045)})`;
+            const isTail = i === body.length - 1;
+            const glyph = SEGMENT_GLYPHS[(i - 1) % SEGMENT_GLYPHS.length];
+            const dx = isHead ? c.x - (body[1]?.x ?? c.x) : 0;
+            const dy = isHead ? c.y - (body[1]?.y ?? c.y) : 0;
+            const bg = isHead
+              ? `linear-gradient(180deg, ${SNAKE_HEAD} 0%, #4338CA 100%)`
+              : isTail
+                ? SNAKE_BODY_SOFT
+                : SNAKE_BODY;
             return (
               <motion.div
                 key={`s-${i}`}
@@ -608,43 +627,74 @@ function NokiaSnake({ growth }: { growth: number }) {
                 animate={{
                   left: c.x * SNAKE_CELL + 1,
                   top: c.y * SNAKE_CELL + 1,
-                  scale: isHead && munch ? 1.15 : 1,
+                  scale: isHead && munch ? 1.2 : 1,
                 }}
-                transition={{ type: "tween", duration: 0.11, ease: "linear" }}
-                className="absolute"
+                transition={{ type: "tween", duration: 0.13, ease: "easeOut" }}
+                className="absolute flex items-center justify-center"
                 style={{
                   width: SNAKE_CELL - 2,
                   height: SNAKE_CELL - 2,
-                  background: shade,
-                  borderRadius: 2,
+                  background: bg,
+                  borderRadius: isHead ? 5 : isTail ? 6 : 3,
+                  boxShadow: isHead
+                    ? "0 2px 4px rgba(79,70,229,0.35), inset 0 1px 0 rgba(255,255,255,0.35)"
+                    : "inset 0 1px 0 rgba(255,255,255,0.25)",
+                  zIndex: isHead ? 3 : 2,
                 }}
               >
-                {isHead && (
+                {isHead ? (
                   <>
                     <span
                       className="absolute"
                       style={{
-                        top: 2,
-                        left: 2,
-                        width: 2,
-                        height: 2,
-                        background: "#EEF6EC",
+                        top: dy > 0 ? SNAKE_CELL - 7 : 3,
+                        left: dx > 0 ? SNAKE_CELL - 7 : 3,
+                        width: 3,
+                        height: 3,
+                        background: "#FFFFFF",
                         borderRadius: 1,
                       }}
                     />
                     <span
                       className="absolute"
                       style={{
-                        top: 2,
-                        right: 2,
-                        width: 2,
-                        height: 2,
-                        background: "#EEF6EC",
+                        top: dy > 0 ? SNAKE_CELL - 7 : 3,
+                        right: dx < 0 ? SNAKE_CELL - 7 : 3,
+                        width: 3,
+                        height: 3,
+                        background: "#FFFFFF",
                         borderRadius: 1,
                       }}
                     />
+                    <span
+                      className="absolute"
+                      style={{
+                        bottom: 2,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        width: 4,
+                        height: 2,
+                        borderBottomLeftRadius: 2,
+                        borderBottomRightRadius: 2,
+                        background: "rgba(255,255,255,0.85)",
+                      }}
+                    />
                   </>
-                )}
+                ) : !isTail ? (
+                  <span
+                    style={{
+                      fontSize: 6,
+                      fontWeight: 800,
+                      letterSpacing: "0.02em",
+                      color: "rgba(255,255,255,0.95)",
+                      fontFamily:
+                        "ui-monospace, SFMono-Regular, Menlo, monospace",
+                      lineHeight: 1,
+                    }}
+                  >
+                    {glyph}
+                  </span>
+                ) : null}
               </motion.div>
             );
           })}
@@ -660,7 +710,7 @@ function NokiaSnake({ growth }: { growth: number }) {
             len {String(length).padStart(2, "0")}
           </span>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
