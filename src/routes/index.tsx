@@ -341,18 +341,18 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                   }}
                 >
                   {/* pixel smiley face */}
-                  <span className="absolute rounded-full bg-white" style={{ width: 4, height: 4, top: 7 + facingY * 2, left: 6 + facingX * 2 }} />
-                  <span className="absolute rounded-full bg-white" style={{ width: 4, height: 4, top: 7 + facingY * 2, right: 6 - facingX * 2 }} />
+                  <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5 + facingY * 2, left: 5 + facingX * 2 }} />
+                  <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5 + facingY * 2, right: 5 - facingX * 2 }} />
                   <span
                     className="absolute"
                     style={{
                       left: "50%",
-                      bottom: 5,
+                      bottom: 4,
                       transform: "translateX(-50%)",
-                      width: 9,
-                      height: 5,
-                      borderBottomLeftRadius: 9,
-                      borderBottomRightRadius: 9,
+                      width: 7,
+                      height: 4,
+                      borderBottomLeftRadius: 4,
+                      borderBottomRightRadius: 4,
                       border: "1.5px solid rgba(255,255,255,0.95)",
                       borderTop: "none",
                     }}
