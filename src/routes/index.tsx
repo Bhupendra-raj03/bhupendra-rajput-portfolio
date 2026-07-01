@@ -8,6 +8,7 @@ import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
 import designFrameAsset from "@/assets/design-frame.png.asset.json";
 import resultFrameAsset from "@/assets/result-frame.png.asset.json";
 import researchFrameAsset from "@/assets/research-frame.png.asset.json";
+import { Copy, Check } from "lucide-react";
 import cvAsset from "@/assets/Bhupendra_Rajput_CV.pdf.asset.json";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -2647,6 +2648,28 @@ function MilestoneCard({
   );
 }
 
+function CopyEmailButton() {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText("bhupendrar255@gmail.com");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored
+    }
+  };
+  return (
+    <button
+      onClick={handleCopy}
+      aria-label="Copy email address"
+      className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:bg-muted"
+    >
+      {copied ? <Check size={18} className="text-emerald-500" /> : <Copy size={18} />}
+    </button>
+  );
+}
+
 /* ============================================================
    CORE — secret unlock section
    ============================================================ */
@@ -2684,16 +2707,19 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
 
         <Reveal delay={0.3}>
           <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="https://mail.google.com/mail/?view=cm&fs=1&to=bhupendrar255@gmail.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
-              bhupendrar255@gmail.com
-              <span className="transition-transform group-hover:translate-x-0.5">→</span>
-            </a>
+            <div className="flex items-center gap-3">
+              <a
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=bhupendrar255@gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
+              >
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
+                bhupendrar255@gmail.com
+                <span className="transition-transform group-hover:translate-x-0.5">→</span>
+              </a>
+              <CopyEmailButton />
+            </div>
             <a
               href="#hero"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-4 text-sm font-semibold text-foreground hover:bg-muted"
