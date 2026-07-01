@@ -1431,6 +1431,211 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
   );
 }
 
+/* ============================================================
+   PROJECT OVERVIEW BENTO — premium dark bento grid
+   ============================================================ */
+function ProjectOverviewBento({ project }: { project: Project }) {
+  const o = project.overview!;
+  return (
+    <div className="-mx-5 -mt-5 rounded-tr-3xl bg-[#0A0A0C] p-5 pt-14 text-white md:-mx-7 md:-mt-7 md:p-8 md:pt-16">
+      {/* Title */}
+      <div className="flex flex-col gap-3">
+        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/60">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          Project Overview
+        </div>
+        <h3 className="font-display text-[clamp(1.9rem,3.6vw,3.1rem)] leading-[0.98] tracking-[-0.03em]">
+          {project.brand}
+        </h3>
+        <p className="max-w-xl text-[14px] leading-relaxed text-white/60">
+          {o.subtitle}
+        </p>
+      </div>
+
+      {/* Row 1: Role · Duration · Platform */}
+      <div className="mt-8 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <BentoCard label="Role" value={project.role.replace(" (self-initiated)", "")} hint="Owned end-to-end" />
+        <BentoCard label="Duration" value={o.duration} hint={`${o.timeline.length} phases`} />
+        <BentoCard
+          label="Platform"
+          value={o.platform.primary}
+          hint={o.platform.secondary.join(" · ")}
+        />
+      </div>
+
+      {/* Row 2: Industry · Team · Timeline */}
+      <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <BentoCard label="Industry" chips={o.industry} />
+        <BentoCard label="Team" value={o.team.label} hint={o.team.detail} />
+        <BentoCard label="Timeline">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {o.timeline.map((step, i) => (
+              <span key={step} className="inline-flex items-center gap-1.5">
+                <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 text-[11px] font-medium text-white/85">
+                  {step}
+                </span>
+                {i < o.timeline.length - 1 && (
+                  <span className="text-white/25">→</span>
+                )}
+              </span>
+            ))}
+          </div>
+        </BentoCard>
+      </div>
+
+      {/* Description */}
+      <div className="mt-2.5 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-white/[0.01] p-5 transition-colors hover:border-white/20 md:p-6">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+          Project Description
+        </div>
+        <p className="mt-3 text-[15px] leading-relaxed text-white/85">
+          {o.description}
+        </p>
+      </div>
+
+      {/* Responsibilities */}
+      <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+          Responsibilities
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {o.responsibilities.map((r) => (
+            <span
+              key={r}
+              className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-white/85 transition-colors hover:border-white/25 hover:bg-white/[0.08]"
+            >
+              {r}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Tools */}
+      <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
+        <div className="flex items-center justify-between">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+            Tools Used
+          </div>
+          <div className="text-[10px] uppercase tracking-[0.2em] text-white/30">
+            {o.tools.length} tools
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {o.tools.map((t) => (
+            <div
+              key={t}
+              className="group rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-transparent p-3 text-center transition-all hover:-translate-y-0.5 hover:border-white/25"
+            >
+              <div className="mx-auto grid h-8 w-8 place-items-center rounded-lg bg-white/[0.06] text-[13px] font-bold text-white/85 group-hover:bg-white/10">
+                {t[0]}
+              </div>
+              <div className="mt-2 text-[12px] font-medium text-white/80">{t}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Goals */}
+      <div className="mt-2.5 rounded-2xl border border-white/10 bg-white/[0.02] p-5 md:p-6">
+        <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+          Project Goals
+        </div>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {o.goals.map((g, i) => (
+            <div
+              key={g}
+              className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:border-white/20"
+            >
+              <div className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/[0.06] text-[10px] font-semibold text-white/60">
+                {String(i + 1).padStart(2, "0")}
+              </div>
+              <div className="text-[13.5px] leading-snug text-white/85">{g}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Key Metrics */}
+      <div className="mt-2.5 rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.05] via-white/[0.02] to-transparent p-5 md:p-6">
+        <div className="flex items-baseline justify-between">
+          <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+            Key Metrics
+          </div>
+          <div className="text-[10px] uppercase tracking-[0.2em] text-white/30">
+            At a glance
+          </div>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {o.metrics.map((m) => (
+            <div
+              key={m.label}
+              className="group rounded-xl border border-white/10 bg-[#0F0F12] p-4 transition-all hover:-translate-y-0.5 hover:border-white/25 hover:bg-[#141418]"
+            >
+              <div className="font-display text-[clamp(1.6rem,3vw,2.2rem)] leading-none tracking-[-0.03em] text-white">
+                {m.value}
+              </div>
+              <div className="mt-2 text-[11px] uppercase tracking-[0.16em] text-white/50">
+                {m.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Case study context (kept, restyled) */}
+      <div className="mt-2.5 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-5 text-[13px] leading-relaxed text-white/70">
+        <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/40">
+          {project.kind === "real" ? "Project context" : "Case study context"}
+        </div>
+        {project.context}
+      </div>
+    </div>
+  );
+}
+
+function BentoCard({
+  label,
+  value,
+  hint,
+  chips,
+  children,
+}: {
+  label: string;
+  value?: string;
+  hint?: string;
+  chips?: string[];
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="group rounded-2xl border border-white/10 bg-white/[0.02] p-5 transition-all hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.04]">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/45">
+        {label}
+      </div>
+      {value && (
+        <div className="mt-3 font-display text-[1.35rem] leading-tight tracking-[-0.02em] text-white">
+          {value}
+        </div>
+      )}
+      {hint && (
+        <div className="mt-1 text-[12px] text-white/50">{hint}</div>
+      )}
+      {chips && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {chips.map((c) => (
+            <span
+              key={c}
+              className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11.5px] font-medium text-white/85"
+            >
+              {c}
+            </span>
+          ))}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}
+
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
