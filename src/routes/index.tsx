@@ -137,43 +137,74 @@ function PortfolioInner({
    ============================================================ */
 type BlockDef = { id: string; label: string; x: number; y: number };
 
-const BUILD_BLOCKS: BlockDef[] = [
-  { id: "research",  label: "Research",  x: 14, y: 22 },
-  { id: "users",     label: "Users",     x: 82, y: 18 },
-  { id: "strategy",  label: "Strategy",  x: 24, y: 74 },
-  { id: "ai",        label: "AI",        x: 74, y: 78 },
-  { id: "systems",   label: "Systems",   x: 8,  y: 52 },
-  { id: "fintech",   label: "Fintech",   x: 90, y: 48 },
-  { id: "prototype", label: "Prototype", x: 40, y: 12 },
-  { id: "testing",   label: "Testing",   x: 60, y: 88 },
-];
-
 function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
-  const [absorbed, setAbsorbed] = useState<Set<string>>(new Set());
+  const centerRef = useRef<HTMLDivElement | null>(null);
   const [trail, setTrail] = useState<Array<{ x: number; y: number }>>([]);
+  const [foods, setFoods] = useState<Array<{ id: number; x: number; y: number; label: string }>>([]);
+  const [score, setScore] = useState(0);
+  const [growth, setGrowth] = useState(0);
   const targetRef = useRef({ x: -9999, y: -9999 });
   const segRef = useRef<Array<{ x: number; y: number }>>([]);
   const rafRef = useRef<number | null>(null);
-  const collectedCount = absorbed.size;
-  const total = BUILD_BLOCKS.length;
-  const complete = collectedCount >= total;
-  const [pulseId, setPulseId] = useState<string | null>(null);
+  const foodIdRef = useRef(1);
 
-  // rAF loop — smooth spring-follow snake segments
+  const FOOD_WORDS = [
+    "UX", "AI", "UI", "Figma", "Product", "Research", "Systems",
+    "Fintech", "Prototype", "Users", "Strategy", "Testing",
+  ];
+
+  // spawn food avoiding center card
+  const spawnFood = () => {
+    const rect = wrapRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const cRect = centerRef.current?.getBoundingClientRect();
+    for (let tries = 0; tries < 30; tries++) {
+      const x = 60 + Math.random() * (rect.width - 120);
+      const y = 60 + Math.random() * (rect.height - 120);
+      if (cRect) {
+        const pad = 40;
+        const inCenter =
+          x > cRect.left - rect.left - pad &&
+          x < cRect.right - rect.left + pad &&
+          y > cRect.top - rect.top - pad &&
+          y < cRect.bottom - rect.top + pad;
+        if (inCenter) continue;
+      }
+      const label = FOOD_WORDS[Math.floor(Math.random() * FOOD_WORDS.length)];
+      setFoods((prev) => [...prev, { id: foodIdRef.current++, x, y, label }]);
+      return;
+    }
+  };
+
+  // seed initial foods
   useEffect(() => {
-    const baseLen = 14;
-    const grow = 5;
-    const spacing = 0.32; // 0..1 easing per segment
+    const t = setTimeout(() => {
+      for (let i = 0; i < 5; i++) spawnFood();
+    }, 200);
+    const interval = setInterval(() => {
+      setFoods((prev) => (prev.length < 8 ? prev : prev));
+      spawnFood();
+    }, 2200);
+    return () => {
+      clearTimeout(t);
+      clearInterval(interval);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // rAF snake loop
+  useEffect(() => {
+    const baseLen = 16;
+    const spacing = 0.32;
     const loop = () => {
-      const targetLen = baseLen + absorbed.size * grow;
+      const targetLen = baseLen + growth * 4;
       const segs = segRef.current;
       if (segs.length === 0) {
         for (let i = 0; i < targetLen; i++) segs.push({ ...targetRef.current });
       }
       while (segs.length < targetLen) segs.push({ ...segs[segs.length - 1] });
       if (segs.length > targetLen) segs.length = targetLen;
-      // head follows cursor
       segs[0].x += (targetRef.current.x - segs[0].x) * 0.35;
       segs[0].y += (targetRef.current.y - segs[0].y) * 0.35;
       for (let i = 1; i < segs.length; i++) {
@@ -181,34 +212,33 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         segs[i].y += (segs[i - 1].y - segs[i].y) * spacing;
       }
       setTrail(segs.map((s) => ({ x: s.x, y: s.y })));
-      // collision
-      const rect = wrapRef.current?.getBoundingClientRect();
-      if (rect) {
-        const head = segs[0];
-        for (const b of BUILD_BLOCKS) {
-          if (absorbed.has(b.id)) continue;
-          const bx = (b.x / 100) * rect.width;
-          const by = (b.y / 100) * rect.height;
-          const d = Math.hypot(head.x - bx, head.y - by);
-          if (d < 46) {
-            setAbsorbed((prev) => {
-              if (prev.has(b.id)) return prev;
-              const n = new Set(prev);
-              n.add(b.id);
-              return n;
-            });
-            setPulseId(b.id);
-            setTimeout(() => setPulseId(null), 500);
+
+      // food collision
+      const head = segs[0];
+      setFoods((prev) => {
+        let eaten = 0;
+        const next = prev.filter((f) => {
+          const d = Math.hypot(head.x - f.x, head.y - f.y);
+          if (d < 26) {
+            eaten++;
+            return false;
           }
+          return true;
+        });
+        if (eaten > 0) {
+          setScore((s) => s + eaten * 10);
+          setGrowth((g) => g + eaten);
         }
-      }
+        return next;
+      });
+
       rafRef.current = requestAnimationFrame(loop);
     };
     rafRef.current = requestAnimationFrame(loop);
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [absorbed]);
+  }, [growth]);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -238,45 +268,33 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         <div className="flex items-center gap-3">
           <span className="h-2 w-2 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            Build the Designer
+            Snake · Warm-up
           </span>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            {String(collectedCount).padStart(2, "0")} / {String(total).padStart(2, "0")} Traits
+            Score
           </span>
-          <div className="h-1.5 w-32 overflow-hidden rounded-full bg-[rgba(17,24,39,0.08)]">
-            <motion.div
-              className="h-full rounded-full"
-              style={{ background: "linear-gradient(90deg,#4F46E5,#00D4FF)" }}
-              animate={{ width: `${(collectedCount / total) * 100}%` }}
-              transition={{ type: "spring", stiffness: 180, damping: 22 }}
-            />
-          </div>
-          <button
-            onClick={onEnter}
-            className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          <span
+            className="font-mono text-[13px] font-semibold tabular-nums text-foreground"
+            style={{ minWidth: 54, textAlign: "right" }}
           >
-            Skip →
-          </button>
+            {String(score).padStart(5, "0")}
+          </span>
         </div>
       </div>
 
-      {/* Snake playfield */}
-      <div
-        ref={wrapRef}
-        className="absolute inset-0 cursor-none"
-      >
-        {/* Nokia-inspired pixel snake — chubby, rounded, friendly */}
+      {/* Snake playfield — full screen, non-blocking */}
+      <div ref={wrapRef} className="absolute inset-0 cursor-none">
+        {/* Snake body */}
         {(() => {
-          const STEP = 6; // sample every Nth trail point → one pixel segment
-          const SEG = 22; // segment size in px (chubby)
+          const STEP = 6;
+          const SEG = 22;
           const blocks: Array<{ x: number; y: number; i: number }> = [];
           for (let i = 0; i < trail.length; i += STEP) {
             blocks.push({ x: trail[i].x, y: trail[i].y, i });
           }
           const head = blocks[0];
-          // direction for eyes
           const next = blocks[1] ?? head;
           const dx = head ? head.x - next.x : 1;
           const dy = head ? head.y - next.y : 0;
@@ -284,7 +302,6 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
           const facingY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) || 0 : 0;
           return (
             <div className="pointer-events-none absolute inset-0">
-              {/* body — render tail → head so head paints on top */}
               {blocks.slice(1).reverse().map((b) => {
                 const glyph = b.i % 2 === 0 ? "UX" : "AI";
                 const isSoft = b.i > blocks.length * 0.75 * STEP;
@@ -306,20 +323,16 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontFamily:
-                        "ui-monospace, 'SF Mono', Menlo, monospace",
+                      fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
                       fontSize: 8.5,
                       fontWeight: 700,
-                      letterSpacing: "0.02em",
                       color: "rgba(255,255,255,0.82)",
-                      textShadow: "0 1px 0 rgba(49,46,129,0.4)",
                     }}
                   >
                     {glyph}
                   </div>
                 );
               })}
-              {/* head — chubby, rounded, with tiny eyes + smile */}
               {head && (
                 <div
                   className="absolute"
@@ -335,200 +348,84 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                       "inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2.5px 0 rgba(49,46,129,0.45), 0 6px 14px rgba(79,70,229,0.35)",
                   }}
                 >
-                  {/* eyes */}
-                  <span
-                    className="absolute rounded-[2px] bg-white"
-                    style={{
-                      width: 4,
-                      height: 4,
-                      top: 6 + facingY * 2,
-                      left: 6 + facingX * 2,
-                    }}
-                  />
-                  <span
-                    className="absolute rounded-[2px] bg-white"
-                    style={{
-                      width: 4,
-                      height: 4,
-                      top: 6 + facingY * 2,
-                      right: 6 - facingX * 2,
-                    }}
-                  />
-                  {/* smile */}
-                  <span
-                    className="absolute"
-                    style={{
-                      left: "50%",
-                      bottom: 4,
-                      transform: "translateX(-50%)",
-                      width: 6,
-                      height: 2,
-                      borderRadius: 2,
-                      background: "rgba(255,255,255,0.85)",
-                    }}
-                  />
-                  {/* soft cheek blush */}
-                  <span
-                    className="absolute rounded-full"
-                    style={{
-                      left: 2,
-                      bottom: 5,
-                      width: 3,
-                      height: 2,
-                      background: "rgba(255,138,101,0.55)",
-                    }}
-                  />
-                  <span
-                    className="absolute rounded-full"
-                    style={{
-                      right: 2,
-                      bottom: 5,
-                      width: 3,
-                      height: 2,
-                      background: "rgba(255,138,101,0.55)",
-                    }}
-                  />
+                  <span className="absolute rounded-[2px] bg-white" style={{ width: 4, height: 4, top: 6 + facingY * 2, left: 6 + facingX * 2 }} />
+                  <span className="absolute rounded-[2px] bg-white" style={{ width: 4, height: 4, top: 6 + facingY * 2, right: 6 - facingX * 2 }} />
+                  <span className="absolute" style={{ left: "50%", bottom: 4, transform: "translateX(-50%)", width: 6, height: 2, borderRadius: 2, background: "rgba(255,255,255,0.85)" }} />
                 </div>
               )}
             </div>
           );
         })()}
 
-        {/* Blocks */}
-        {BUILD_BLOCKS.map((b, i) => {
-          const isAbsorbed = absorbed.has(b.id);
-          const isPulsing = pulseId === b.id;
-          return (
+        {/* Food pellets — word tokens */}
+        <AnimatePresence>
+          {foods.map((f) => (
             <motion.div
-              key={b.id}
-              className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
-              style={{ left: `${b.x}%`, top: `${b.y}%` }}
-              initial={{ opacity: 0, scale: 0.6, y: 12 }}
-              animate={
-                complete
-                  ? { opacity: 0, scale: 0.2, x: 0, y: 0, left: "50%", top: "50%" }
-                  : isAbsorbed
-                  ? { opacity: 0, scale: 0.3 }
-                  : { opacity: 1, scale: 1, y: [0, -6, 0] }
-              }
-              transition={
-                complete
-                  ? { duration: 0.9, ease: [0.22, 1, 0.36, 1] }
-                  : isAbsorbed
-                  ? { duration: 0.35 }
-                  : {
-                      opacity: { delay: 0.1 + i * 0.06, duration: 0.5 },
-                      scale: { delay: 0.1 + i * 0.06, duration: 0.5 },
-                      y: { duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut" },
-                    }
-              }
+              key={f.id}
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 select-none"
+              style={{ left: f.x, top: f.y }}
+              initial={{ opacity: 0, scale: 0.4 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 1.6 }}
+              transition={{ duration: 0.3 }}
             >
               <div
-                className={`relative rounded-2xl border px-4 py-2.5 backdrop-blur-xl transition-shadow ${
-                  isPulsing
-                    ? "border-[color:var(--primary)]"
-                    : "border-white/60"
-                }`}
+                className="rounded-full border border-white/70 px-2.5 py-1 backdrop-blur-md"
                 style={{
-                  background: "rgba(255,255,255,0.55)",
-                  boxShadow: isPulsing
-                    ? "0 20px 60px -20px rgba(79,70,229,0.5), 0 0 0 4px rgba(79,70,229,0.15)"
-                    : "0 12px 40px -18px rgba(17,24,39,0.25)",
+                  background: "rgba(255,255,255,0.7)",
+                  boxShadow: "0 8px 24px -12px rgba(79,70,229,0.35)",
                 }}
               >
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
-                  />
-                  <span className="font-display text-[13px] tracking-[-0.01em] text-foreground">
-                    {b.label}
+                <div className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: "linear-gradient(135deg,#FF6B6B,#FFD93D)" }} />
+                  <span className="font-mono text-[10px] font-semibold tracking-wide text-foreground">
+                    {f.label}
                   </span>
                 </div>
               </div>
-              {isPulsing && (
-                <motion.div
-                  className="pointer-events-none absolute inset-0 rounded-2xl"
-                  initial={{ scale: 1, opacity: 0.7 }}
-                  animate={{ scale: 1.8, opacity: 0 }}
-                  transition={{ duration: 0.6 }}
-                  style={{ border: "2px solid rgba(79,70,229,0.6)" }}
-                />
-              )}
             </motion.div>
-          );
-        })}
-
-        {/* Instruction */}
-        <AnimatePresence>
-          {!complete && collectedCount === 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ delay: 0.8 }}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center"
-            >
-              <div className="font-display text-[clamp(1.4rem,3vw,2.4rem)] leading-[1.05] tracking-[-0.03em] text-foreground">
-                Move your cursor.<br />Collect the traits.
-              </div>
-              <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-                Assemble the mindset of a product designer
-              </div>
-            </motion.div>
-          )}
+          ))}
         </AnimatePresence>
 
-        {/* Reveal */}
-        <AnimatePresence>
-          {complete && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7, duration: 0.6 }}
-              className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
+        {/* Center card — always visible, above snake */}
+        <div
+          ref={centerRef}
+          className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center"
+        >
+          <div
+            className="pointer-events-auto rounded-3xl border border-white/70 px-8 py-9 md:px-12 md:py-11 backdrop-blur-xl"
+            style={{
+              background: "rgba(255,255,255,0.78)",
+              boxShadow:
+                "0 40px 100px -30px rgba(17,24,39,0.28), 0 0 0 1px rgba(255,255,255,0.6) inset",
+            }}
+          >
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
+              Portfolio · 2026
+            </div>
+            <div className="mt-4 font-display text-[clamp(1.8rem,4.4vw,4rem)] leading-[0.95] tracking-[-0.035em] text-foreground">
+              BHUPENDRA RAJPUT
+            </div>
+            <div className="mt-3 font-display text-[clamp(0.95rem,1.4vw,1.25rem)] text-muted-foreground">
+              UI/UX Designer
+            </div>
+            <div className="mt-2 text-[10.5px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
+              Fintech · AI · Product Design
+            </div>
+            <button
+              onClick={onEnter}
+              className="mt-7 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.24em] text-white shadow-[0_20px_60px_-15px_rgba(79,70,229,0.6)] transition-transform hover:scale-[1.03] active:scale-[0.97]"
+              style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
             >
-              <motion.div
-                initial={{ opacity: 0, letterSpacing: "0.4em" }}
-                animate={{ opacity: 1, letterSpacing: "-0.035em" }}
-                transition={{ delay: 0.8, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                className="font-display text-[clamp(2rem,5.4vw,5.5rem)] leading-[0.95] tracking-[-0.035em] text-foreground"
-              >
-                BHUPENDRA RAJPUT
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.2, duration: 0.6 }}
-                className="mt-3 font-display text-[clamp(1rem,1.6vw,1.4rem)] text-muted-foreground"
-              >
-                UI/UX Designer
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.35, duration: 0.6 }}
-                className="mt-2 text-[11px] font-semibold uppercase tracking-[0.32em] text-muted-foreground"
-              >
-                Fintech × AI × Product Design
-              </motion.div>
-              <motion.button
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1.7, duration: 0.6 }}
-                onClick={onEnter}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="mt-8 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.24em] text-white shadow-[0_20px_60px_-15px_rgba(79,70,229,0.6)]"
-                style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
-                Enter the Portfolio
-                <span>→</span>
-              </motion.button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
+              Enter the Portfolio
+              <span>→</span>
+            </button>
+            <div className="mt-5 text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80">
+              Move your cursor · Feed the snake · Enjoy
+            </div>
+          </div>
+        </div>
       </div>
     </motion.div>
   );
