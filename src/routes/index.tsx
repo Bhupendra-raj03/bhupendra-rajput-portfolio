@@ -68,59 +68,315 @@ function Portfolio() {
 /* ============================================================
    ENTRY OVERLAY
    ============================================================ */
+type BlockDef = { id: string; label: string; x: number; y: number };
+
+const BUILD_BLOCKS: BlockDef[] = [
+  { id: "research",  label: "Research",  x: 14, y: 22 },
+  { id: "users",     label: "Users",     x: 82, y: 18 },
+  { id: "strategy",  label: "Strategy",  x: 24, y: 74 },
+  { id: "ai",        label: "AI",        x: 74, y: 78 },
+  { id: "systems",   label: "Systems",   x: 8,  y: 52 },
+  { id: "fintech",   label: "Fintech",   x: 90, y: 48 },
+  { id: "prototype", label: "Prototype", x: 40, y: 12 },
+  { id: "testing",   label: "Testing",   x: 60, y: 88 },
+];
+
 function EntryOverlay({ onEnter }: { onEnter: () => void }) {
-  const lines = [
-    "HELLO RECRUITER.",
-    "YOU ARE ABOUT TO ENTER",
-    "THE DESIGN SYSTEM OF",
-    "BHUPENDRA RAJPUT.",
-  ];
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [absorbed, setAbsorbed] = useState<Set<string>>(new Set());
+  const [trail, setTrail] = useState<Array<{ x: number; y: number }>>([]);
+  const targetRef = useRef({ x: -9999, y: -9999 });
+  const segRef = useRef<Array<{ x: number; y: number }>>([]);
+  const rafRef = useRef<number | null>(null);
+  const collectedCount = absorbed.size;
+  const total = BUILD_BLOCKS.length;
+  const complete = collectedCount >= total;
+  const [pulseId, setPulseId] = useState<string | null>(null);
+
+  // rAF loop — smooth spring-follow snake segments
+  useEffect(() => {
+    const baseLen = 14;
+    const grow = 5;
+    const spacing = 0.32; // 0..1 easing per segment
+    const loop = () => {
+      const targetLen = baseLen + absorbed.size * grow;
+      const segs = segRef.current;
+      if (segs.length === 0) {
+        for (let i = 0; i < targetLen; i++) segs.push({ ...targetRef.current });
+      }
+      while (segs.length < targetLen) segs.push({ ...segs[segs.length - 1] });
+      if (segs.length > targetLen) segs.length = targetLen;
+      // head follows cursor
+      segs[0].x += (targetRef.current.x - segs[0].x) * 0.35;
+      segs[0].y += (targetRef.current.y - segs[0].y) * 0.35;
+      for (let i = 1; i < segs.length; i++) {
+        segs[i].x += (segs[i - 1].x - segs[i].x) * spacing;
+        segs[i].y += (segs[i - 1].y - segs[i].y) * spacing;
+      }
+      setTrail(segs.map((s) => ({ x: s.x, y: s.y })));
+      // collision
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (rect) {
+        const head = segs[0];
+        for (const b of BUILD_BLOCKS) {
+          if (absorbed.has(b.id)) continue;
+          const bx = (b.x / 100) * rect.width;
+          const by = (b.y / 100) * rect.height;
+          const d = Math.hypot(head.x - bx, head.y - by);
+          if (d < 46) {
+            setAbsorbed((prev) => {
+              if (prev.has(b.id)) return prev;
+              const n = new Set(prev);
+              n.add(b.id);
+              return n;
+            });
+            setPulseId(b.id);
+            setTimeout(() => setPulseId(null), 500);
+          }
+        }
+      }
+      rafRef.current = requestAnimationFrame(loop);
+    };
+    rafRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [absorbed]);
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => window.removeEventListener("mousemove", onMove);
+  }, []);
+
   return (
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.6 } }}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-background"
+      className="fixed inset-0 z-[80] overflow-hidden bg-[#FDFCF8]"
     >
-      <div className="absolute inset-0 grid-bg opacity-40" aria-hidden />
-      <div className="relative mx-auto max-w-[900px] px-6 text-center">
-        {lines.map((l, i) => (
-          <motion.div
-            key={l}
-            initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ delay: 0.25 + i * 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className={`font-display leading-[0.95] tracking-[-0.03em] ${
-              i === 3
-                ? "mt-2 text-[clamp(1.6rem,4.4vw,3.4rem)] text-primary"
-                : "text-[clamp(0.9rem,1.4vw,1.15rem)] text-muted-foreground"
-            }`}
+      {/* soft gradient wash */}
+      <div className="absolute inset-0" style={{
+        background:
+          "radial-gradient(1200px 700px at 20% 15%, rgba(79,70,229,0.10), transparent 60%), radial-gradient(1000px 600px at 85% 85%, rgba(0,212,255,0.10), transparent 60%)",
+      }} aria-hidden />
+      <div className="absolute inset-0 grid-bg opacity-25" aria-hidden />
+
+      {/* HUD */}
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10">
+        <div className="flex items-center gap-3">
+          <span className="h-2 w-2 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
+            Build the Designer
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
+            {String(collectedCount).padStart(2, "0")} / {String(total).padStart(2, "0")} Traits
+          </span>
+          <div className="h-1.5 w-32 overflow-hidden rounded-full bg-[rgba(17,24,39,0.08)]">
+            <motion.div
+              className="h-full rounded-full"
+              style={{ background: "linear-gradient(90deg,#4F46E5,#00D4FF)" }}
+              animate={{ width: `${(collectedCount / total) * 100}%` }}
+              transition={{ type: "spring", stiffness: 180, damping: 22 }}
+            />
+          </div>
+          <button
+            onClick={onEnter}
+            className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
           >
-            {l}
-          </motion.div>
-        ))}
+            Skip →
+          </button>
+        </div>
+      </div>
 
-        <motion.button
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 2, duration: 0.6 }}
-          onClick={onEnter}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          className="mt-12 inline-flex items-center gap-3 rounded-full bg-foreground px-7 py-4 text-sm font-semibold uppercase tracking-[0.18em] text-background shadow-[0_20px_60px_-15px_rgba(17,24,39,0.4)]"
-        >
-          <span className="h-2 w-2 rounded-full bg-[color:var(--accent)] animate-pulse-glow" />
-          Enter the mind
-          <span>→</span>
-        </motion.button>
+      {/* Snake playfield */}
+      <div
+        ref={wrapRef}
+        className="absolute inset-0 cursor-none"
+      >
+        {/* Snake trail */}
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+          <defs>
+            <linearGradient id="snakeGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#4F46E5" />
+              <stop offset="100%" stopColor="#00D4FF" />
+            </linearGradient>
+            <filter id="snakeGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          {trail.length > 1 && (
+            <polyline
+              points={trail.map((p) => `${p.x},${p.y}`).join(" ")}
+              fill="none"
+              stroke="url(#snakeGrad)"
+              strokeWidth={10}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity={0.35}
+              filter="url(#snakeGlow)"
+            />
+          )}
+          {trail.length > 1 && (
+            <polyline
+              points={trail.map((p) => `${p.x},${p.y}`).join(" ")}
+              fill="none"
+              stroke="url(#snakeGrad)"
+              strokeWidth={4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+          {trail[0] && (
+            <circle cx={trail[0].x} cy={trail[0].y} r={9} fill="url(#snakeGrad)" filter="url(#snakeGlow)" />
+          )}
+        </svg>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2.4, duration: 0.6 }}
-          className="mt-6 text-[11px] uppercase tracking-[0.28em] text-muted-foreground"
-        >
-          Move your cursor · watch the snake grow
-        </motion.p>
+        {/* Blocks */}
+        {BUILD_BLOCKS.map((b, i) => {
+          const isAbsorbed = absorbed.has(b.id);
+          const isPulsing = pulseId === b.id;
+          return (
+            <motion.div
+              key={b.id}
+              className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
+              style={{ left: `${b.x}%`, top: `${b.y}%` }}
+              initial={{ opacity: 0, scale: 0.6, y: 12 }}
+              animate={
+                complete
+                  ? { opacity: 0, scale: 0.2, x: 0, y: 0, left: "50%", top: "50%" }
+                  : isAbsorbed
+                  ? { opacity: 0, scale: 0.3 }
+                  : { opacity: 1, scale: 1, y: [0, -6, 0] }
+              }
+              transition={
+                complete
+                  ? { duration: 0.9, ease: [0.22, 1, 0.36, 1] }
+                  : isAbsorbed
+                  ? { duration: 0.35 }
+                  : {
+                      opacity: { delay: 0.1 + i * 0.06, duration: 0.5 },
+                      scale: { delay: 0.1 + i * 0.06, duration: 0.5 },
+                      y: { duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut" },
+                    }
+              }
+            >
+              <div
+                className={`relative rounded-2xl border px-4 py-2.5 backdrop-blur-xl transition-shadow ${
+                  isPulsing
+                    ? "border-[color:var(--primary)]"
+                    : "border-white/60"
+                }`}
+                style={{
+                  background: "rgba(255,255,255,0.55)",
+                  boxShadow: isPulsing
+                    ? "0 20px 60px -20px rgba(79,70,229,0.5), 0 0 0 4px rgba(79,70,229,0.15)"
+                    : "0 12px 40px -18px rgba(17,24,39,0.25)",
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
+                  />
+                  <span className="font-display text-[13px] tracking-[-0.01em] text-foreground">
+                    {b.label}
+                  </span>
+                </div>
+              </div>
+              {isPulsing && (
+                <motion.div
+                  className="pointer-events-none absolute inset-0 rounded-2xl"
+                  initial={{ scale: 1, opacity: 0.7 }}
+                  animate={{ scale: 1.8, opacity: 0 }}
+                  transition={{ duration: 0.6 }}
+                  style={{ border: "2px solid rgba(79,70,229,0.6)" }}
+                />
+              )}
+            </motion.div>
+          );
+        })}
+
+        {/* Instruction */}
+        <AnimatePresence>
+          {!complete && collectedCount === 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ delay: 0.8 }}
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center"
+            >
+              <div className="font-display text-[clamp(1.4rem,3vw,2.4rem)] leading-[1.05] tracking-[-0.03em] text-foreground">
+                Move your cursor.<br />Collect the traits.
+              </div>
+              <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
+                Assemble the mindset of a product designer
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Reveal */}
+        <AnimatePresence>
+          {complete && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.7, duration: 0.6 }}
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
+            >
+              <motion.div
+                initial={{ opacity: 0, letterSpacing: "0.4em" }}
+                animate={{ opacity: 1, letterSpacing: "-0.035em" }}
+                transition={{ delay: 0.8, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-[clamp(2rem,5.4vw,5.5rem)] leading-[0.95] tracking-[-0.035em] text-foreground"
+              >
+                BHUPENDRA RAJPUT
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.2, duration: 0.6 }}
+                className="mt-3 font-display text-[clamp(1rem,1.6vw,1.4rem)] text-muted-foreground"
+              >
+                UI/UX Designer
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.35, duration: 0.6 }}
+                className="mt-2 text-[11px] font-semibold uppercase tracking-[0.32em] text-muted-foreground"
+              >
+                Fintech × AI × Product Design
+              </motion.div>
+              <motion.button
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.7, duration: 0.6 }}
+                onClick={onEnter}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="mt-8 inline-flex items-center gap-3 rounded-full px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.24em] text-white shadow-[0_20px_60px_-15px_rgba(79,70,229,0.6)]"
+                style={{ background: "linear-gradient(135deg,#4F46E5,#00D4FF)" }}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse-glow" />
+                Enter the Portfolio
+                <span>→</span>
+              </motion.button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </motion.div>
   );
