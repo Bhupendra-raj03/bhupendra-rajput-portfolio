@@ -8,6 +8,7 @@ import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
 import designFrameAsset from "@/assets/design-frame.png.asset.json";
 import resultFrameAsset from "@/assets/result-frame.png.asset.json";
 import researchFrameAsset from "@/assets/research-frame.png.asset.json";
+import { Copy, Check } from "lucide-react";
 import cvAsset from "@/assets/Bhupendra_Rajput_CV.pdf.asset.json";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
