@@ -146,6 +146,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const segRef = useRef<Array<{ x: number; y: number }>>([]);
   const rafRef = useRef<number | null>(null);
   const foodIdRef = useRef(1);
+  const hasInputRef = useRef(false);
+  const autoAngleRef = useRef(0);
 
   const FOOD_WORDS = [
     "UX", "AI", "UI", "Figma", "Product", "Research", "Systems",
@@ -253,13 +255,63 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   }, [growth]);
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
+    const setFromClient = (clientX: number, clientY: number) => {
       const rect = wrapRef.current?.getBoundingClientRect();
       if (!rect) return;
-      targetRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      targetRef.current = { x: clientX - rect.left, y: clientY - rect.top };
+      hasInputRef.current = true;
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
+    const onMouse = (e: MouseEvent) => setFromClient(e.clientX, e.clientY);
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0] ?? e.changedTouches[0];
+      if (t) setFromClient(t.clientX, t.clientY);
+    };
+    const onPointer = (e: PointerEvent) => setFromClient(e.clientX, e.clientY);
+    window.addEventListener("mousemove", onMouse);
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", onMouse);
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+    };
+  }, []);
+
+  // Auto-orbit: when no cursor/touch input (mobile idle, or before first touch),
+  // drive the snake in a smooth ellipse around the centre so it's always alive.
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (rect && !hasInputRef.current) {
+        autoAngleRef.current += dt * 0.6;
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const rx = Math.min(rect.width, 700) * 0.34;
+        const ry = Math.min(rect.height, 520) * 0.32;
+        targetRef.current = {
+          x: cx + Math.cos(autoAngleRef.current) * rx,
+          y: cy + Math.sin(autoAngleRef.current * 1.15) * ry,
+        };
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    // On mobile: treat as no cursor available, keep auto-orbit even after taps by resetting flag
+    const isCoarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+    let resetInt: ReturnType<typeof setInterval> | null = null;
+    if (isCoarse) {
+      resetInt = setInterval(() => { hasInputRef.current = false; }, 1600);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      if (resetInt) clearInterval(resetInt);
+    };
   }, []);
 
   return (
@@ -1366,18 +1418,6 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
     className: "group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border text-left shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]",
     style: { background: `linear-gradient(160deg, ${project.from}, ${project.to})` },
   };
-  if (project.href) {
-    return (
-      <motion.a
-        href={project.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        {...sharedProps}
-      >
-        <PosterContent project={project} />
-      </motion.a>
-    );
-  }
   return (
     <motion.button onClick={onOpen} {...sharedProps}>
       <PosterContent project={project} />
@@ -1666,7 +1706,33 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
               Close ✕
             </button>
             {project.overview ? (
-              <ProjectOverviewBento project={project} />
+              <>
+                <ProjectOverviewBento project={project} />
+                {(project.website || project.href) && (
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {project.website && (
+                      <a
+                        href={project.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-primary/25 transition-transform hover:-translate-y-0.5"
+                      >
+                        Visit Website <span aria-hidden>→</span>
+                      </a>
+                    )}
+                    {project.href && (
+                      <a
+                        href={project.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-5 py-2.5 text-[13px] font-semibold text-primary transition-transform hover:-translate-y-0.5"
+                      >
+                        View Full Case Study on Behance <span aria-hidden>→</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </>
             ) : (
             <>
             <div className="mt-4 grid grid-cols-3 gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -1696,6 +1762,17 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                 className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-primary/25 transition-transform hover:-translate-y-0.5"
               >
                 Visit Website
+                <span aria-hidden>→</span>
+              </a>
+            )}
+            {project.href && (
+              <a
+                href={project.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 ml-2 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-5 py-2.5 text-[13px] font-semibold text-primary transition-transform hover:-translate-y-0.5"
+              >
+                View Full Case Study on Behance
                 <span aria-hidden>→</span>
               </a>
             )}
