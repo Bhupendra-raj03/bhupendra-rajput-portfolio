@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import onetapCover from "@/assets/onetap-cover.png.asset.json";
+import skillnestCover from "@/assets/skillnest-cover.png.asset.json";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   motion,
@@ -847,6 +848,7 @@ const PROJECTS: Project[] = [
     tags: ["Marketplace", "Discovery", "Mobile"],
     from: "#FF6B6B",
     to: "#FFD93D",
+    cover: skillnestCover.url,
     summary:
       "A workshop-discovery product where people find hands-on classes near them — designed for the fifteen-second scroll before someone gives up.",
     problem:
