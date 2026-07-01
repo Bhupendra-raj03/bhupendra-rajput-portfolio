@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import onetapCover from "@/assets/onetap-cover.png.asset.json";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   motion,
