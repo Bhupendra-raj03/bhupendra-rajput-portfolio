@@ -1150,6 +1150,7 @@ const PROJECTS: Project[] = [
     to: "#4F46E5",
     kind: "real",
     kindLabel: "Real Client Project · Live",
+    cover: lucaCover.url,
     context:
       "Client engagement. Live product. I owned the homepage experience — communication, trust and conversion — collaborating with product, marketing and engineering.",
     summary:
@@ -1179,6 +1180,7 @@ const PROJECTS: Project[] = [
     to: "#4F46E5",
     kind: "real",
     kindLabel: "Real Product Project",
+    cover: propflopCover.url,
     context:
       "Real AI product engagement. I worked on the product experience and interface design — how the model is introduced, how it responds, and how users stay in control.",
     summary:
