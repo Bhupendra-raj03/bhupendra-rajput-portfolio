@@ -194,9 +194,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   // rAF snake loop — capped at 15 visible blocks
   useEffect(() => {
     const baseLen = 16;
-    const spacing = 0.32;
-    // STEP=6 in render → visible blocks = trail.length / 6. Cap at 15 blocks.
-    const MAX_LEN = 15 * 6;
+    const spacing = 0.52;
+    // STEP=3 in render → visible blocks = trail.length / 3. Cap at 15 blocks.
+    const MAX_LEN = 15 * 3;
     const loop = () => {
       const targetLen = Math.min(baseLen + growth * 4, MAX_LEN);
       const segs = segRef.current;
@@ -254,14 +254,14 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
     <motion.div
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.6 } }}
-      className="fixed inset-0 z-[80] overflow-hidden bg-[#FDFCF8]"
+      className="fixed inset-0 z-[80] overflow-hidden"
+      style={{
+        backgroundColor: "#F0EDE6",
+        backgroundImage:
+          "linear-gradient(to right, rgba(79,70,229,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(79,70,229,0.07) 1px, transparent 1px)",
+        backgroundSize: "20px 20px",
+      }}
     >
-      {/* soft gradient wash */}
-      <div className="absolute inset-0" style={{
-        background:
-          "radial-gradient(1200px 700px at 20% 15%, rgba(79,70,229,0.10), transparent 60%), radial-gradient(1000px 600px at 85% 85%, rgba(0,212,255,0.10), transparent 60%)",
-      }} aria-hidden />
-      <div className="absolute inset-0 grid-bg opacity-25" aria-hidden />
 
       {/* HUD */}
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10">
@@ -288,8 +288,8 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       <div ref={wrapRef} className="absolute inset-0 cursor-none">
         {/* Snake body */}
         {(() => {
-          const STEP = 6;
-          const SEG = 22;
+          const STEP = 3;
+          const SEG = 18;
           const blocks: Array<{ x: number; y: number; i: number }> = [];
           for (let i = 0; i < trail.length; i += STEP) {
             blocks.push({ x: trail[i].x, y: trail[i].y, i });
@@ -303,9 +303,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
           return (
             <div className="pointer-events-none absolute inset-0">
               {blocks.slice(1).reverse().map((b, idx, arr) => {
-                // pixel-style circular segments, fading toward tail
+                // pixel block segments, fading toward tail
                 const t = arr.length > 0 ? idx / arr.length : 0;
-                const size = SEG - Math.round((1 - t) * 6);
+                const size = SEG - Math.round((1 - t) * 4);
                 const isSoft = b.i > blocks.length * 0.6 * STEP;
                 return (
                   <div
@@ -316,12 +316,12 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                       top: b.y - size / 2,
                       width: size,
                       height: size,
-                      borderRadius: "50%",
+                      borderRadius: 2,
                       background: isSoft
-                        ? "linear-gradient(180deg,#A5B4FC 0%,#818CF8 100%)"
-                        : "linear-gradient(180deg,#6366F1 0%,#4F46E5 100%)",
+                        ? "#818CF8"
+                        : "#4F46E5",
                       boxShadow:
-                        "inset 0 1.5px 0 rgba(255,255,255,0.4), inset 0 -2px 0 rgba(49,46,129,0.4), 0 3px 8px rgba(79,70,229,0.22)",
+                        "inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1.5px 0 rgba(49,46,129,0.35), 0 2px 6px rgba(79,70,229,0.18)",
                     }}
                   />
                 );
@@ -330,30 +330,29 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                 <div
                   className="absolute"
                   style={{
-                    left: head.x - (SEG + 4) / 2,
-                    top: head.y - (SEG + 4) / 2,
-                    width: SEG + 4,
-                    height: SEG + 4,
-                    borderRadius: "50%",
-                    background:
-                      "linear-gradient(180deg,#6366F1 0%,#4F46E5 55%,#4338CA 100%)",
+                    left: head.x - (SEG + 2) / 2,
+                    top: head.y - (SEG + 2) / 2,
+                    width: SEG + 2,
+                    height: SEG + 2,
+                    borderRadius: 3,
+                    background: "#4F46E5",
                     boxShadow:
-                      "inset 0 2px 0 rgba(255,255,255,0.4), inset 0 -2.5px 0 rgba(49,46,129,0.45), 0 6px 14px rgba(79,70,229,0.35)",
+                      "inset 0 1.5px 0 rgba(255,255,255,0.35), inset 0 -2px 0 rgba(49,46,129,0.4), 0 4px 12px rgba(79,70,229,0.30)",
                   }}
                 >
                   {/* pixel smiley face */}
-                  <span className="absolute rounded-full bg-white" style={{ width: 4, height: 4, top: 7 + facingY * 2, left: 6 + facingX * 2 }} />
-                  <span className="absolute rounded-full bg-white" style={{ width: 4, height: 4, top: 7 + facingY * 2, right: 6 - facingX * 2 }} />
+                  <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5 + facingY * 2, left: 5 + facingX * 2 }} />
+                  <span className="absolute rounded-full bg-white" style={{ width: 3, height: 3, top: 5 + facingY * 2, right: 5 - facingX * 2 }} />
                   <span
                     className="absolute"
                     style={{
                       left: "50%",
-                      bottom: 5,
+                      bottom: 4,
                       transform: "translateX(-50%)",
-                      width: 9,
-                      height: 5,
-                      borderBottomLeftRadius: 9,
-                      borderBottomRightRadius: 9,
+                      width: 7,
+                      height: 4,
+                      borderBottomLeftRadius: 4,
+                      borderBottomRightRadius: 4,
                       border: "1.5px solid rgba(255,255,255,0.95)",
                       borderTop: "none",
                     }}
