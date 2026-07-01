@@ -1199,6 +1199,7 @@ const PROJECTS: Project[] = [
     kind: "real",
     kindLabel: "Real Product Project",
     cover: propflopCover.url,
+    website: "https://www.propflo.ai/",
     context:
       "Real AI product engagement. I worked on the product experience and interface design — how the model is introduced, how it responds, and how users stay in control.",
     summary:
