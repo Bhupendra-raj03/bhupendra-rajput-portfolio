@@ -959,7 +959,7 @@ function SceneProjects({ onView }: { onView: () => void }) {
             <span>01 · Real Client Work</span>
           </div>
         </Reveal>
-        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PROJECTS.filter((p) => p.kind === "real").map((p, i) => (
             <Reveal key={p.id} delay={i * 0.07}>
               <ProjectPoster project={p} onOpen={() => setActive(p)} />
@@ -976,7 +976,7 @@ function SceneProjects({ onView }: { onView: () => void }) {
             Not live products. Concept projects built to demonstrate research, product thinking and end-to-end UX process.
           </p>
         </Reveal>
-        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PROJECTS.filter((p) => p.kind === "concept").map((p, i) => (
             <Reveal key={p.id} delay={i * 0.07}>
               <ProjectPoster project={p} onOpen={() => setActive(p)} />
@@ -999,7 +999,7 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
       onClick={onOpen}
       whileHover={{ y: -8 }}
       transition={{ type: "spring", stiffness: 240, damping: 20 }}
-      className="group relative block aspect-[2/3] w-full overflow-hidden rounded-3xl border border-border text-left shadow-[0_20px_60px_-30px_rgba(17,24,39,0.4)]"
+      className="group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border text-left shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]"
       style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
     >
       {project.cover && (
@@ -1015,10 +1015,10 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
       <div className="absolute inset-0 opacity-30 mix-blend-overlay">
         <div className="absolute inset-0 grid-bg" />
       </div>
-      <div className="relative flex h-full flex-col justify-between p-5 text-white">
-        <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.22em]">
-          <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">{project.brand}</span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-foreground backdrop-blur">
+      <div className="relative flex h-full flex-col justify-between p-3.5 text-white">
+        <div className="flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-[0.2em]">
+          <span className="rounded-full bg-white/20 px-2 py-0.5 backdrop-blur">{project.brand}</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-foreground backdrop-blur">
             <span
               className={`h-1.5 w-1.5 rounded-full ${project.kind === "real" ? "bg-emerald-500" : "bg-[color:var(--primary)]"}`}
             />
@@ -1027,14 +1027,14 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
         </div>
 
         <div>
-          <h3 className="font-display text-[clamp(1.15rem,1.6vw,1.5rem)] leading-[0.95] tracking-[-0.02em]">
+          <h3 className="font-display text-[clamp(0.95rem,1.15vw,1.15rem)] leading-[1.05] tracking-[-0.015em]">
             {titleLines.map((l, i) => (
               <span key={i} className="block">{l}</span>
             ))}
           </h3>
-          <div className="mt-4 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] opacity-90">
-            <span>{project.sub} · {project.year}</span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 backdrop-blur transition-transform group-hover:translate-x-1">
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[9.5px] uppercase tracking-[0.18em] opacity-90">
+            <span className="truncate">{project.sub} · {project.year}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 backdrop-blur transition-transform group-hover:translate-x-1">
               Open →
             </span>
           </div>
