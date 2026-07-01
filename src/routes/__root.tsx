@@ -81,12 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "An interactive portfolio experience by Bhupendra Rajput — UI/UX designer specializing in fintech, AI products, and design systems." },
       { name: "author", content: "Bhupendra Rajput" },
       { name: "theme-color", content: "#FAFAF7" },
-      { property: "og:title", content: "Bhupendra Rajput — UI/UX Designer" },
-      { property: "og:description", content: "Designing experiences that feel effortless. Fintech UX · AI Product Design · Design Systems." },
+      { property: "og:title", content: "Bhupendra Rajput — UI/UX Designer | Fintech & AI Product Design" },
+      { property: "og:description", content: "An interactive portfolio experience by Bhupendra Rajput — UI/UX designer specializing in fintech, AI products, and design systems." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Bhupendra Rajput — UI/UX Designer" },
-      { name: "twitter:description", content: "An interactive portfolio: fintech UX, AI product design, and design systems." },
+      { name: "twitter:title", content: "Bhupendra Rajput — UI/UX Designer | Fintech & AI Product Design" },
+      { name: "twitter:description", content: "An interactive portfolio experience by Bhupendra Rajput — UI/UX designer specializing in fintech, AI products, and design systems." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/039809ac-ee2a-4637-b921-cf7330365dc3/id-preview-0eaaba42--e92d72ba-b4da-45f7-87ca-210dccf6740a.lovable.app-1782920349785.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/039809ac-ee2a-4637-b921-cf7330365dc3/id-preview-0eaaba42--e92d72ba-b4da-45f7-87ca-210dccf6740a.lovable.app-1782920349785.png" },
     ],
     links: [
       {
