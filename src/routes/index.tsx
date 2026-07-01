@@ -481,7 +481,10 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
             Enter the Portfolio
             <span>→</span>
           </button>
-          <div className="mt-5 text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80">
+          <div className="mt-5 text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80 md:hidden">
+            Tap & drag anywhere · Feed the snake
+          </div>
+          <div className="mt-5 hidden text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80 md:block">
             Move your cursor · Feed the snake · Enjoy
           </div>
         </div>
