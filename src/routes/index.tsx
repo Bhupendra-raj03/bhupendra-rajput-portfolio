@@ -1299,6 +1299,18 @@ function SceneProjects({ onView }: { onView: () => void }) {
             </Reveal>
           ))}
         </div>
+
+        <div className="mt-10 flex justify-center">
+          <a
+            href="https://www.behance.net/bhupendrarajput03"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-[color:var(--primary)] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-[color:var(--primary)]/20 transition-transform hover:scale-105 hover:shadow-xl hover:shadow-[color:var(--primary)]/30"
+          >
+            See More on Behance
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 7h10"/><path d="M7 12h10"/><path d="M7 17h5"/></svg>
+          </a>
+        </div>
       </div>
 
       <AnimatePresence>
