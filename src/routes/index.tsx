@@ -55,7 +55,7 @@ function Portfolio() {
         <SceneWhyHire onView={() => markVisited("why")} />
         <SceneStoryboard onView={() => markVisited("storyboard")} />
         <SceneProjects onView={() => markVisited("projects")} />
-        <SceneDesk onView={() => markVisited("desk")} />
+        <SceneProblems onView={() => markVisited("problems")} />
         <SceneTimeline onView={() => markVisited("timeline")} />
         <SceneCore unlocked={visited.has("projects")} />
       </main>
@@ -202,7 +202,7 @@ const NAV_ITEMS = [
   { id: "why", label: "Why Me" },
   { id: "storyboard", label: "How I Think" },
   { id: "projects", label: "Work" },
-  { id: "desk", label: "Desk" },
+  { id: "problems", label: "Problems" },
   { id: "timeline", label: "Journey" },
   { id: "contact", label: "Contact" },
 ];
