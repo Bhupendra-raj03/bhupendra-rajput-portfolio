@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import onetapCover from "@/assets/onetap-cover.png.asset.json";
 import skillnestCover from "@/assets/skillnest-cover.png.asset.json";
 import lucaCover from "@/assets/luca-cover-v2.png.asset.json";
+import lucaHomepage from "@/assets/luca-plus-homepage.png.asset.json";
 import propflopCover from "@/assets/propflop-cover-v2.png.asset.json";
 import bhupendraPortrait from "@/assets/bhupendra-portrait.png.asset.json";
 import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
@@ -1172,6 +1173,30 @@ type Project = {
   overview?: ProjectOverview;
   href?: string;
   website?: string;
+  caseStudy?: CaseStudy;
+};
+
+type CaseStudySection = {
+  eyebrow: string;
+  title: string;
+  body?: string;
+  bullets?: string[];
+  questions?: string[];
+};
+
+type CaseStudy = {
+  tagline: string;
+  meta: { label: string; value: string }[];
+  heroImage: string;
+  problem: { intro: string; questions: string[]; closing: string };
+  challenge: string;
+  solution: {
+    intro: string;
+    pillars: { title: string; body: string; bullets?: string[] }[];
+  };
+  impact: { intro: string; wins: string[] };
+  learning: string;
+  closing: string;
 };
 
 type ProjectOverview = {
@@ -1219,6 +1244,73 @@ const PROJECTS: Project[] = [
       "Reusable section system unblocked the marketing team.",
       "Homepage now doubles as the primary sales surface.",
     ],
+    caseStudy: {
+      tagline: "Simplifying a Complex Fintech Product Through Homepage Design",
+      meta: [
+        { label: "Role", value: "UI/UX Designer" },
+        { label: "Project Type", value: "Live Client Project" },
+        { label: "Scope", value: "Homepage Design" },
+        { label: "Industry", value: "Fintech" },
+      ],
+      heroImage: lucaHomepage.url,
+      problem: {
+        intro:
+          "LUCA Plus offers financial solutions that help businesses manage cash flow and supplier payments. While the product provided significant value, communicating that value effectively through the homepage was a challenge. For new visitors, understanding the platform's purpose required effort — financial products involve complex terminology, and users need to quickly answer three critical questions:",
+        questions: [
+          "What does this product do?",
+          "Why should I trust it?",
+          "How can it help my business?",
+        ],
+        closing:
+          "The homepage needed to create clarity, establish credibility, and guide users toward meaningful actions without overwhelming them with information.",
+      },
+      challenge:
+        "Design a homepage experience that simplifies a complex fintech offering while building trust and encouraging engagement.",
+      solution: {
+        intro:
+          "I approached the redesign by focusing on clarity, hierarchy, and trust.",
+        pillars: [
+          {
+            title: "Clearer Value Proposition",
+            body: "The hero section was redesigned to communicate the platform's value immediately. Instead of asking users to interpret complex financial concepts, the messaging was structured around the core benefit — helping users understand the offering within the first few seconds of arriving on the page.",
+          },
+          {
+            title: "Improved Information Hierarchy",
+            body: "Content was reorganized to create a more natural reading flow. Information was broken into digestible sections, allowing users to progressively learn about the platform instead of processing everything at once — reducing cognitive load and making key information easier to discover.",
+          },
+          {
+            title: "Trust-Focused Experience",
+            body: "Trust plays a critical role in fintech. To strengthen credibility, the design emphasized:",
+            bullets: [
+              "Clear communication",
+              "Professional visual design",
+              "Structured content presentation",
+              "Strategic placement of trust-building elements",
+              "Strong call-to-action hierarchy",
+            ],
+          },
+          {
+            title: "Responsive Experience",
+            body: "The homepage was designed to perform consistently across desktop and mobile devices. Layouts, spacing, and content prioritization were optimized to maintain readability and usability regardless of screen size.",
+          },
+        ],
+      },
+      impact: {
+        intro:
+          "The redesigned homepage created a clearer path for users to understand the product and its benefits.",
+        wins: [
+          "Simplified a complex financial offering",
+          "Improved content discoverability",
+          "Created a stronger first impression",
+          "Reinforced trust through better communication",
+          "Supported business goals through clearer user journeys",
+        ],
+      },
+      learning:
+        "This project reinforced the importance of clarity in fintech experiences. Unlike many digital products, financial platforms must balance business messaging, user trust, and product education simultaneously. Working on a live project helped me understand how thoughtful content hierarchy, visual design, and strategic communication can transform a complex service into an experience that feels approachable and easy to understand.",
+      closing:
+        "The LUCA Plus homepage redesign demonstrated how UX can bridge the gap between complex financial products and user understanding — by focusing on clarity, trust, and conversion-focused communication.",
+    },
   },
   {
     id: "propflop",
@@ -1725,6 +1817,235 @@ function BentoCard({
 }
 
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  return _ProjectModalImpl({ project, onClose });
+}
+
+function CaseStudyView({ project }: { project: Project }) {
+  const cs = project.caseStudy!;
+  return (
+    <div className="mt-2">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-primary">
+            Case Study · {project.year}
+          </div>
+          <h2 className="mt-2 font-display text-[clamp(1.7rem,3.4vw,2.6rem)] leading-[0.98] tracking-[-0.03em] text-foreground">
+            {project.brand}
+          </h2>
+          <p className="mt-2 max-w-[52ch] text-[15px] leading-snug text-muted-foreground">
+            {cs.tagline}
+          </p>
+        </div>
+      </div>
+
+      {/* Meta strip */}
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {cs.meta.map((m) => (
+          <div
+            key={m.label}
+            className="rounded-2xl border border-border bg-muted/40 p-3.5"
+          >
+            <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              {m.label}
+            </div>
+            <div className="mt-1.5 text-[13.5px] font-medium text-foreground">
+              {m.value}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Hero screenshot */}
+      <figure className="mt-7 overflow-hidden rounded-3xl border border-border bg-muted/40">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-b from-[#EAF3EF] to-[#F4F1E8]">
+          <img
+            src={cs.heroImage}
+            alt="LUCA Plus homepage — full-page screenshot of the redesigned experience"
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-x-0 top-0 mx-auto h-auto w-full max-w-[520px] rounded-b-2xl shadow-[0_30px_80px_-30px_rgba(17,24,39,0.35)]"
+          />
+        </div>
+        <figcaption className="border-t border-border bg-white/60 px-5 py-3 text-[11.5px] uppercase tracking-[0.2em] text-muted-foreground">
+          Live homepage — lucaplus.com
+        </figcaption>
+      </figure>
+
+      {/* CTAs */}
+      {(project.website || project.href) && (
+        <div className="mt-6 flex flex-wrap gap-3">
+          {project.website && (
+            <a
+              href={project.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-primary/25 transition-transform hover:-translate-y-0.5"
+            >
+              Visit Live Site <span aria-hidden>→</span>
+            </a>
+          )}
+          {project.href && (
+            <a
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-5 py-2.5 text-[13px] font-semibold text-primary transition-transform hover:-translate-y-0.5"
+            >
+              View on Behance <span aria-hidden>→</span>
+            </a>
+          )}
+        </div>
+      )}
+
+      {/* The Problem */}
+      <CaseSection index="01" kicker="Context" title="The Problem">
+        <p className="text-[15px] leading-relaxed text-foreground/85">
+          {cs.problem.intro}
+        </p>
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {cs.problem.questions.map((q, i) => (
+            <div
+              key={q}
+              className="rounded-2xl border border-border bg-white p-4"
+            >
+              <div className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-primary">
+                Q0{i + 1}
+              </div>
+              <div className="mt-2 text-[14px] font-medium leading-snug text-foreground">
+                {q}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-[14.5px] leading-relaxed text-muted-foreground">
+          {cs.problem.closing}
+        </p>
+      </CaseSection>
+
+      {/* Challenge */}
+      <CaseSection index="02" kicker="The Brief" title="Challenge">
+        <div className="rounded-2xl border-l-4 border-primary bg-primary/5 p-5">
+          <p className="font-display text-[clamp(1.05rem,1.8vw,1.4rem)] leading-snug tracking-[-0.02em] text-foreground">
+            “{cs.challenge}”
+          </p>
+        </div>
+      </CaseSection>
+
+      {/* Solution */}
+      <CaseSection index="03" kicker="Approach" title="The Solution">
+        <p className="text-[15px] leading-relaxed text-foreground/85">
+          {cs.solution.intro}
+        </p>
+        <div className="mt-5 space-y-3">
+          {cs.solution.pillars.map((p, i) => (
+            <div
+              key={p.title}
+              className="rounded-2xl border border-border bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_10px_30px_-15px_rgba(79,70,229,0.4)]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-[12px] font-semibold text-white">
+                  {i + 1}
+                </span>
+                <h4 className="font-display text-[1.15rem] tracking-[-0.02em] text-foreground">
+                  {p.title}
+                </h4>
+              </div>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-foreground/80">
+                {p.body}
+              </p>
+              {p.bullets && (
+                <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {p.bullets.map((b) => (
+                    <li
+                      key={b}
+                      className="flex items-start gap-2 rounded-xl bg-muted/50 px-3 py-2 text-[13.5px] text-foreground/85"
+                    >
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      </CaseSection>
+
+      {/* Impact */}
+      <CaseSection index="04" kicker="Outcome" title="Impact">
+        <p className="text-[15px] leading-relaxed text-foreground/85">
+          {cs.impact.intro}
+        </p>
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {cs.impact.wins.map((w) => (
+            <div
+              key={w}
+              className="flex items-start gap-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-[14px] text-foreground/90"
+            >
+              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500 text-[11px] font-bold text-white">
+                ✓
+              </span>
+              <span>{w}</span>
+            </div>
+          ))}
+        </div>
+      </CaseSection>
+
+      {/* Learning */}
+      <CaseSection index="05" kicker="Reflection" title="Key Learning">
+        <p className="text-[15px] leading-relaxed text-foreground/85">
+          {cs.learning}
+        </p>
+      </CaseSection>
+
+      {/* Closing */}
+      <div className="mt-10 rounded-3xl border border-border bg-gradient-to-br from-primary/5 via-white to-accent/5 p-6 sm:p-8">
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-primary">
+          Closing Statement
+        </div>
+        <p className="mt-3 font-display text-[clamp(1.05rem,1.7vw,1.35rem)] leading-snug tracking-[-0.02em] text-foreground">
+          {cs.closing}
+        </p>
+      </div>
+
+      <div className="mt-8" />
+    </div>
+  );
+}
+
+function CaseSection({
+  index,
+  kicker,
+  title,
+  children,
+}: {
+  index: string;
+  kicker: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="mt-10 border-t border-border pt-8">
+      <div className="flex items-baseline gap-3">
+        <span className="font-display text-[1.5rem] leading-none tracking-[-0.03em] text-primary/40">
+          {index}
+        </span>
+        <div>
+          <div className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
+            {kicker}
+          </div>
+          <h3 className="mt-1 font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-tight tracking-[-0.03em] text-foreground">
+            {title}
+          </h3>
+        </div>
+      </div>
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function _ProjectModalImpl({ project, onClose }: { project: Project; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -1827,6 +2148,8 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                   </div>
                 )}
               </>
+            ) : project.caseStudy ? (
+              <CaseStudyView project={project} />
             ) : (
             <>
             <div className="mt-4 grid grid-cols-3 gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
