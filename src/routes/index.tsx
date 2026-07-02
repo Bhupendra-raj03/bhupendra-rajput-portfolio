@@ -1817,7 +1817,6 @@ function BentoCard({
 }
 
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
-  // see CaseStudyView below
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
