@@ -2917,18 +2917,18 @@ function AdventureMap({
         >
           <defs>
             <linearGradient id="river-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
-              <stop offset="50%" stopColor="hsl(var(--accent))" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.45" />
+              <stop offset="50%" stopColor="var(--accent)" stopOpacity="0.75" />
+              <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.45" />
             </linearGradient>
           </defs>
           {/* base trail */}
           <path
             d={pathD}
             fill="none"
-            stroke="hsl(var(--primary))"
-            strokeOpacity="0.10"
-            strokeWidth="0.8"
+            stroke="var(--primary)"
+            strokeOpacity="0.15"
+            strokeWidth="0.9"
             strokeLinecap="round"
           />
           {/* animated glow trail */}
