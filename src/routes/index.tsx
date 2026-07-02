@@ -1316,34 +1316,103 @@ const PROJECTS: Project[] = [
   },
   {
     id: "propflop",
-    brand: "PropFlo AI",
-    poster: "Making AI\nFeel Human",
-    sub: "AI Product · Real Estate",
-    role: "UI/UX Designer (AI)",
+    brand: "PropFlo",
+    poster: "Simplifying a\nComplex CRM",
+    sub: "Real Estate CRM · SaaS",
+    role: "UI/UX Designer",
     year: "2026",
-    tags: ["AI", "Prop-tech", "Chat"],
+    tags: ["SaaS", "CRM", "Web"],
     from: "#00D4FF",
     to: "#4F46E5",
     kind: "real",
-    kindLabel: "Real Product Project",
+    kindLabel: "Live Product Website",
     cover: propflopCover.url,
     website: "https://www.propflo.ai/",
     context:
-      "Real AI product engagement. I worked on the product experience and interface design — how the model is introduced, how it responds, and how users stay in control.",
+      "Live product website engagement. I designed the homepage experience for a real estate CRM platform — simplifying complex product capabilities into a clear, credible story for first-time visitors.",
     summary:
-      "An AI copilot for property decisions — designed so the model feels like a knowledgeable friend, not a black box.",
+      "A strategic homepage redesign that turns a feature-heavy CRM platform into an approachable product experience.",
     problem:
-      "Users didn't trust the AI's answers. The interface hid the reasoning and buried the sources.",
+      "CRM platforms contain numerous features and workflows. For new visitors, understanding the product's value can become overwhelming when too much information is presented at once.",
     work: [
-      "Designed a 'thinking' pattern that shows what the model is doing.",
-      "Sources appear inline as tappable chips — not a footnote.",
-      "Every answer ends with 'what would you like to do next' — the AI stays a copilot, not a wall.",
+      "Structured the hero to communicate product category, audience, and value proposition immediately.",
+      "Organized capabilities into digestible sections with progressive disclosure.",
+      "Built trust through social proof, statistics, and client testimonials.",
+      "Positioned clear conversion paths throughout the page.",
+      "Used visual representations of dashboards and workflows to reduce cognitive load.",
     ],
     outcome: [
-      "Response patterns that surface reasoning instead of hiding it.",
-      "Inline sources shifted the tone from 'black box' to 'copilot'.",
-      "Interaction model gives the user the next move — every time.",
+      "Clearer product communication that answers key visitor questions in seconds.",
+      "Better feature discoverability through improved content hierarchy.",
+      "Stronger trust signals that reduce uncertainty during evaluation.",
+      "More conversion-focused user journeys with action points at every stage.",
     ],
+    caseStudy: {
+      tagline: "Simplifying a Complex CRM Product Through Strategic Homepage Design",
+      meta: [
+        { label: "Role", value: "UI/UX Designer" },
+        { label: "Project Type", value: "Live Product Website" },
+        { label: "Scope", value: "Homepage Experience Design" },
+        { label: "Industry", value: "Real Estate CRM / SaaS" },
+      ],
+      heroImage: propfloWebsite.url,
+      problem: {
+        intro:
+          "PropFlo is a real estate CRM platform designed for developers, sales teams, and channel partners. The platform offers multiple capabilities, including lead management, marketing automation, sales management, AI features, inventory management, and customer communication. The challenge was presenting these capabilities in a way that felt simple, credible, and easy to understand for first-time visitors.",
+        questions: [
+          "What is PropFlo?",
+          "Who is it for?",
+          "Why is it different from other CRM solutions?",
+          "How can it help real estate businesses grow?",
+        ],
+        closing:
+          "Without clear communication, users may struggle to connect product features with business outcomes. The homepage needed to answer several key questions quickly without overwhelming visitors with too much information at once.",
+      },
+      challenge:
+        "Design a homepage experience that communicates a complex CRM platform clearly while building trust and encouraging users to explore the product.",
+      solution: {
+        intro:
+          "My approach focused on clarity, hierarchy, and conversion.",
+        pillars: [
+          {
+            title: "Creating a Strong First Impression",
+            body: "The hero section was structured to immediately communicate the product category, target audience, and core value proposition. This helps visitors understand the platform within seconds of landing on the page.",
+          },
+          {
+            title: "Breaking Down Product Complexity",
+            body: "Instead of presenting all features equally, the homepage organizes information into digestible sections. Key product capabilities are grouped and introduced progressively, allowing users to learn about the platform without feeling overwhelmed. This improves content discoverability and reduces cognitive load.",
+          },
+          {
+            title: "Building Trust Through Social Proof",
+            body: "Trust is essential when evaluating business software. The homepage strategically highlights client logos, product statistics, customer testimonials, and platform achievements. These elements help reinforce credibility and reduce uncertainty during the evaluation process.",
+          },
+          {
+            title: "Creating Clear Conversion Paths",
+            body: "Multiple call-to-action opportunities were positioned throughout the homepage. This allows users to take action whenever they feel ready instead of forcing them to scroll back to the top. The goal was to support lead generation while maintaining a seamless user experience.",
+          },
+          {
+            title: "Improving Visual Communication",
+            body: "Complex CRM systems can feel intimidating. Visual representations of dashboards, workflows, and product capabilities were used to help users quickly understand the platform's functionality. This reduces reliance on long-form explanations and improves comprehension.",
+          },
+        ],
+      },
+      impact: {
+        intro:
+          "The redesigned homepage helped transform a feature-heavy CRM platform into a more approachable product experience.",
+        wins: [
+          "Clearer product communication",
+          "Better feature discoverability",
+          "Stronger trust signals",
+          "Improved content hierarchy",
+          "More conversion-focused user journeys",
+          "Easier understanding of platform value",
+        ],
+      },
+      learning:
+        "This project reinforced the importance of balancing product complexity with communication clarity. When designing SaaS and CRM experiences, users are not simply evaluating features—they are evaluating whether the product can solve their business challenges. By focusing on hierarchy, trust, and progressive disclosure, complex products can feel significantly easier to understand and evaluate.",
+      closing:
+        "PropFlo demonstrated how strategic UX and content hierarchy can simplify a complex CRM platform, helping users quickly understand the product's value while building confidence and trust in the solution.",
+    },
   },
   {
     id: "onetap",
