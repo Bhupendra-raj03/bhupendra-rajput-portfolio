@@ -2073,48 +2073,8 @@ function _ProjectModalImpl({ project, onClose }: { project: Project; onClose: ()
         onClick={(e) => e.stopPropagation()}
         className="absolute inset-x-4 top-4 bottom-4 mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-border bg-background"
       >
-        <div className="grid h-full grid-cols-1 md:grid-cols-5">
-          <div
-            className="relative hidden md:col-span-2 md:block"
-            style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
-          >
-            <div className="absolute inset-0 grid-bg opacity-25 mix-blend-overlay" />
-            <div className="relative flex h-full flex-col justify-between p-8 text-white">
-              <div className="flex flex-col gap-3">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.22em]">
-                  {project.brand} · {project.year}
-                </div>
-                <span
-                  className={`inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.2em] backdrop-blur ${
-                    project.kind === "real"
-                      ? "bg-white/95 text-foreground"
-                      : "bg-white/15 text-white ring-1 ring-white/40"
-                  }`}
-                >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${project.kind === "real" ? "bg-emerald-500" : "bg-white"}`}
-                  />
-                  {project.kindLabel}
-                </span>
-              </div>
-              <div>
-                <h3 className="font-display text-[clamp(1.4rem,2.2vw,2rem)] leading-[0.95] tracking-[-0.025em]">
-                  {project.poster.split("\n").map((l, i) => (
-                    <span key={i} className="block">{l}</span>
-                  ))}
-                </h3>
-                <div className="mt-6 flex flex-wrap gap-1.5">
-                  {project.tags.map((t) => (
-                    <span key={t} className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium backdrop-blur">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative col-span-1 overflow-y-auto p-5 md:col-span-3 md:p-7">
+        <div className="h-full">
+          <div className="relative h-full overflow-y-auto p-5 md:p-7">
             <button
               onClick={onClose}
               className="absolute right-4 top-4 rounded-full border border-border bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-muted"
