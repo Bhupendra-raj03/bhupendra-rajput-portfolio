@@ -2147,19 +2147,23 @@ function _ProjectModalImpl({ project, onClose }: { project: Project; onClose: ()
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[75] bg-black/50 backdrop-blur-sm"
+      transition={{ duration: 0.18, ease: "easeOut" }}
+      className="fixed inset-0 z-[75] bg-black/60"
       onClick={onClose}
     >
       <motion.div
-        initial={{ scale: 0.94, opacity: 0, y: 20 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.96, opacity: 0, y: 10 }}
-        transition={{ type: "spring", stiffness: 220, damping: 26 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="absolute inset-x-4 top-4 bottom-4 mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-border bg-background"
+        className="absolute inset-x-4 top-4 bottom-4 mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-border bg-background will-change-transform"
       >
         <div className="h-full">
-          <div className="relative h-full overflow-y-auto p-5 md:p-7">
+          <div
+            className="relative h-full overflow-y-auto overscroll-contain p-5 md:p-7"
+            style={{ WebkitOverflowScrolling: "touch" as const }}
+          >
             <button
               onClick={onClose}
               className="absolute right-4 top-4 rounded-full border border-border bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-muted"
