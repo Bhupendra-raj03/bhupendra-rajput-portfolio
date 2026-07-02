@@ -432,7 +432,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
               {segments.slice(1).reverse().map((b, idx, arr) => {
                 const t = arr.length > 0 ? idx / arr.length : 0;
                 const fontSize = 9 + Math.round(t * 7);
-                const word = bodyWords[b.i % bodyWords.length];
+                // distance from head: 1 = closest to head, arr.length = tail
+                const distFromHead = arr.length - idx;
+                const word = bodyWords[(distFromHead - 1) % bodyWords.length];
                 return (
                   <span
                     key={`seg-${b.i}`}
@@ -549,8 +551,13 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
             Enter the Portfolio
             <span>→</span>
           </button>
-          <div className="mt-5 text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80 md:hidden">
-            Tap & drag anywhere · Feed the snake
+          <div className="pointer-events-none mt-5 flex justify-center md:hidden">
+            <div
+              className="inline-flex items-center gap-2 rounded-full border border-indigo-200/70 bg-white/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-indigo-600 shadow-[0_10px_30px_-15px_rgba(79,70,229,0.55)] backdrop-blur animate-pulse-glow"
+            >
+              <span className="text-base leading-none">👆</span>
+              Drag anywhere to play · Feed the snake
+            </div>
           </div>
           <div className="mt-5 hidden text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80 md:block">
             Move your cursor · Feed the snake · Enjoy
