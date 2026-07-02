@@ -1175,6 +1175,29 @@ type Project = {
   website?: string;
 };
 
+type CaseStudySection = {
+  eyebrow: string;
+  title: string;
+  body?: string;
+  bullets?: string[];
+  questions?: string[];
+};
+
+type CaseStudy = {
+  tagline: string;
+  meta: { label: string; value: string }[];
+  heroImage: string;
+  problem: { intro: string; questions: string[]; closing: string };
+  challenge: string;
+  solution: {
+    intro: string;
+    pillars: { title: string; body: string; bullets?: string[] }[];
+  };
+  impact: { intro: string; wins: string[] };
+  learning: string;
+  closing: string;
+};
+
 type ProjectOverview = {
   subtitle: string;
   description: string;
