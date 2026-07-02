@@ -2286,51 +2286,51 @@ const PROBLEMS: ProblemCard[] = [
     problem: "Users don't trust payment experiences.",
     category: "Fintech UX",
     accent: "#4F46E5", soft: "#EEF0FF",
-    size: "lg", col: 1, span: 5, rot: -1.5, y: 0,
+    size: "md", col: 1, span: 4, rot: 0, y: 0,
     approach: "Users feel anxiety when transactions fail or payment states are unclear — every ambiguous second erodes trust.",
     process: "Mapped the full transaction lifecycle, redesigned confirm/failure/pending states, and made every state visible with plain-language microcopy.",
     solution: "A payment flow that feels transparent by default — clear status, honest errors, and a way back for every wrong turn.",
-    linkedProject: { label: "View OneTap concept case study", anchor: "#projects" },
+    linkedProject: { label: "Linked Project", anchor: "#projects" },
   },
   {
     id: "complex",
     problem: "Complex financial products feel overwhelming.",
     category: "Fintech Product Design",
     accent: "#10B981", soft: "#E7FBF3",
-    size: "md", col: 6, span: 4, rot: 1.2, y: 30,
+    size: "md", col: 5, span: 4, rot: 0, y: 0,
     approach: "Finance tooling drowns users in tables, tabs, and jargon before they can make one decision.",
     process: "Rebuilt the homepage narrative around a single question — 'what should I do next?' — and layered detail on demand.",
     solution: "A homepage that reads like a story a founder can absorb in 15 seconds.",
-    linkedProject: { label: "View LUCA Plus (live client project)", anchor: "#projects" },
+    linkedProject: { label: "Linked Project", anchor: "#projects" },
   },
   {
     id: "ai",
     problem: "AI products often confuse users.",
     category: "AI UX",
     accent: "#8B5CF6", soft: "#F1ECFE",
-    size: "md", col: 10, span: 3, rot: -2, y: 12,
+    size: "md", col: 9, span: 4, rot: 0, y: 0,
     approach: "AI outputs feel like a black box — users don't know what to ask, what to trust, or what to do next.",
     process: "Designed guided prompts, streaming response states, and explainable citations so the AI feels like a knowledgeable friend.",
     solution: "An AI copilot that shows its thinking and hands control back to the user at every step.",
-    linkedProject: { label: "View PropFlo (live product website)", anchor: "#projects" },
+    linkedProject: { label: "Linked Project", anchor: "#projects" },
   },
   {
     id: "discover",
     problem: "People struggle to discover the right learning opportunities.",
     category: "Marketplace UX",
     accent: "#FF7A59", soft: "#FFEDE4",
-    size: "md", col: 1, span: 4, rot: 1.8, y: 40,
+    size: "md", col: 1, span: 4, rot: 0, y: 0,
     approach: "Category-based IA forced users to know what they wanted before they could find it.",
     process: "Rebuilt discovery around intent — outcomes, time-to-learn, and skill level — with cards that answer 'why this, why now'.",
     solution: "Workshop discovery that feels curated, not catalog.",
-    linkedProject: { label: "View SkillNest concept case study", anchor: "#projects" },
+    linkedProject: { label: "Linked Project", anchor: "#projects" },
   },
   {
     id: "clutter",
     problem: "Users abandon products when information feels cluttered.",
     category: "Information Architecture",
     accent: "#00D4FF", soft: "#E1F8FF",
-    size: "md", col: 5, span: 4, rot: -1, y: 60,
+    size: "md", col: 5, span: 4, rot: 0, y: 0,
     approach: "Every screen tried to do everything — nothing had priority, so users chose nothing.",
     process: "Ran content audits, cut 40% of surface area, and rebuilt hierarchy around one primary action per screen.",
     solution: "Screens that feel calm — with the next step always the most obvious thing on the page.",
@@ -2340,7 +2340,7 @@ const PROBLEMS: ProblemCard[] = [
     problem: "Businesses lose conversions because users don't understand the value.",
     category: "Product Strategy",
     accent: "#F59E0B", soft: "#FFF3D6",
-    size: "sm", col: 9, span: 4, rot: 2.2, y: 46,
+    size: "md", col: 9, span: 4, rot: 0, y: 0,
     approach: "Feature-led pages showed 'what' before answering 'why should I care'.",
     process: "Rewrote positioning around a single before/after promise, and rebuilt hero flows to prove it in one scroll.",
     solution: "Landing experiences where the value is understood before the pricing is read.",
@@ -2504,7 +2504,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
                 })}
               </svg>
 
-              <div className="relative z-10 grid grid-cols-12 gap-4 md:gap-5">
+              <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {PROBLEMS.map((p, i) => (
                   <motion.button
                     key={p.id}
@@ -2512,60 +2512,49 @@ function SceneProblems({ onView }: { onView: () => void }) {
                     onClick={() => setOpenId(p.id)}
                     onMouseEnter={() => setHoverId(p.id)}
                     onMouseLeave={() => setHoverId(null)}
-                    initial={{ opacity: 0, y: 24, rotate: p.rot }}
-                    whileInView={{ opacity: 1, y: p.y, rotate: p.rot }}
-                    viewport={{ once: true, margin: "-80px" }}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-60px" }}
                     transition={{ type: "spring", stiffness: 220, damping: 22, delay: i * 0.06 }}
-                    whileHover={{ scale: 1.035, rotate: 0, y: p.y - 6 }}
-                    animate={{
-                      x: parallax.x * (i % 2 === 0 ? 1 : -1) * 0.4,
-                      y: p.y + parallax.y * (i % 3 === 0 ? 0.6 : 0.3),
-                    }}
-                    className={`group col-span-12 sm:col-span-6 relative flex flex-col justify-between overflow-hidden rounded-[24px] border bg-white p-6 text-left ${sizeMap[p.size]}`}
+                    whileHover={{ y: -4 }}
+                    className="group relative flex flex-col justify-between overflow-hidden rounded-[20px] border bg-white p-6 text-left min-h-[220px]"
                     style={{
                       borderColor: "rgba(17,24,39,0.08)",
-                      boxShadow: "0 20px 40px -24px rgba(17,24,39,0.18), 0 4px 12px -6px rgba(17,24,39,0.06)",
-                      gridColumn: isMd ? `${p.col} / span ${p.span}` : undefined,
+                      boxShadow: "0 12px 32px -16px rgba(17,24,39,0.12), 0 4px 8px -4px rgba(17,24,39,0.05)",
                     }}
                   >
-                    {/* Soft accent glow */}
+                    {/* Left accent border */}
                     <div
                       aria-hidden
-                      className="absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-70 transition-opacity duration-300 group-hover:opacity-100"
-                      style={{ background: `radial-gradient(circle, ${p.soft}, transparent 70%)` }}
+                      className="absolute left-0 top-6 bottom-6 w-[3px] rounded-r-full opacity-60"
+                      style={{ backgroundColor: p.accent }}
                     />
-                    {/* Accent bar */}
-                    <div className="relative flex items-center gap-3">
+
+                    {/* Top row: dot + category */}
+                    <div className="relative flex items-center gap-2.5 pl-1">
                       <span
                         className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: p.accent, boxShadow: `0 0 12px ${p.accent}` }}
+                        style={{ backgroundColor: p.accent }}
                       />
-                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                         {p.category}
                       </span>
                     </div>
 
-                    <p
-                      className="relative mt-4 font-display text-[clamp(0.95rem,1.15vw,1.1rem)] leading-[1.15] tracking-[-0.02em] text-foreground transition-colors"
-                      style={{
-                        backgroundImage: `linear-gradient(90deg, ${p.accent}, ${p.accent})`,
-                        backgroundRepeat: "no-repeat",
-                        backgroundSize: hoverId === p.id ? "100% 30%" : "0% 30%",
-                        backgroundPosition: "0 88%",
-                        transition: "background-size 400ms cubic-bezier(0.2,0.8,0.2,1)",
-                      }}
-                    >
+                    {/* Quote */}
+                    <p className="relative mt-5 pl-1 text-left font-display text-[clamp(0.92rem,1.05vw,1.05rem)] leading-[1.3] tracking-[-0.01em] text-foreground">
                       "{p.problem}"
                     </p>
 
-                    <div className="relative mt-5 flex items-center justify-between">
-                      <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground/80">
-                        {p.linkedProject ? "Linked project" : "Design principle"}
+                    {/* Bottom row: label + arrow */}
+                    <div className="relative mt-5 flex items-center justify-between pl-1">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
+                        {p.linkedProject ? "Linked Project" : "Design Principle"}
                       </span>
                       <span
-                        className="flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300"
+                        className="flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-200"
                         style={{
-                          borderColor: "rgba(17,24,39,0.1)",
+                          borderColor: "rgba(17,24,39,0.08)",
                           color: p.accent,
                         }}
                       >
@@ -2574,13 +2563,6 @@ function SceneProblems({ onView }: { onView: () => void }) {
                         </svg>
                       </span>
                     </div>
-
-                    {/* Preview accent line on hover */}
-                    <div
-                      aria-hidden
-                      className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
-                      style={{ background: `linear-gradient(90deg, ${p.accent}, transparent)` }}
-                    />
                   </motion.button>
                 ))}
               </div>
