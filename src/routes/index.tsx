@@ -2802,10 +2802,10 @@ const MILESTONES = [
   },
   {
     id: "propflop",
-    title: "AI Product Experience Through PropFlo AI",
-    story: "Designed an AI copilot that feels like a knowledgeable friend, not a black box. Focused on making complex predictions feel conversational and trustworthy.",
-    lesson: "The best AI products don't feel like AI. They feel like a really smart colleague who happens to be available 24/7.",
-    skill: "AI Product Design",
+    title: "Real-World Product Design at PropFlo",
+    story: "Redesigned the homepage for a live real estate CRM platform. The challenge was turning a feature-heavy product into a story visitors could understand in seconds.",
+    lesson: "Complex products don't need complex explanations. Hierarchy, trust, and progressive disclosure turn overwhelming into approachable.",
+    skill: "SaaS Homepage Design",
     color: "#EC4899",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
