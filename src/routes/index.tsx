@@ -1975,20 +1975,6 @@ function CaseStudyView({ project }: { project: Project }) {
 
       {/* Impact */}
       <CaseSection index="04" kicker="Outcome" title="Impact">
-        <figure className="mb-6 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-[#EAF3EF] via-[#F4F1E8] to-[#F0EDE6]">
-          <div className="relative aspect-[16/9] w-full overflow-hidden p-6 sm:p-10">
-            <img
-              src={cs.heroImage}
-              alt="LUCA Plus homepage — responsive layout across devices"
-              loading="lazy"
-              decoding="async"
-              className="mx-auto h-full w-auto max-w-full rounded-xl object-contain shadow-[0_30px_60px_-25px_rgba(17,24,39,0.45)]"
-            />
-          </div>
-          <figcaption className="border-t border-border bg-white/70 px-5 py-3 text-[11.5px] uppercase tracking-[0.2em] text-muted-foreground">
-            Shipped homepage — clear hierarchy, trust cues, and a single value proposition
-          </figcaption>
-        </figure>
         <p className="text-[15px] leading-relaxed text-foreground/85">
           {cs.impact.intro}
         </p>
