@@ -1675,6 +1675,21 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
     className: "group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border text-left shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]",
     style: { background: `linear-gradient(160deg, ${project.from}, ${project.to})` },
   };
+  // Concept case studies live on Behance — open the external link directly
+  // instead of rendering an in-app modal for those two projects.
+  if (project.kind === "concept" && project.href) {
+    return (
+      <motion.a
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.brand} case study on Behance (opens in new tab)`}
+        {...sharedProps}
+      >
+        <PosterContent project={project} />
+      </motion.a>
+    );
+  }
   return (
     <motion.button onClick={onOpen} {...sharedProps}>
       <PosterContent project={project} />
