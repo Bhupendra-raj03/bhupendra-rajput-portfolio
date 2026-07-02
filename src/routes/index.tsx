@@ -1244,6 +1244,73 @@ const PROJECTS: Project[] = [
       "Reusable section system unblocked the marketing team.",
       "Homepage now doubles as the primary sales surface.",
     ],
+    caseStudy: {
+      tagline: "Simplifying a Complex Fintech Product Through Homepage Design",
+      meta: [
+        { label: "Role", value: "UI/UX Designer" },
+        { label: "Project Type", value: "Live Client Project" },
+        { label: "Scope", value: "Homepage Design" },
+        { label: "Industry", value: "Fintech" },
+      ],
+      heroImage: lucaHomepage.url,
+      problem: {
+        intro:
+          "LUCA Plus offers financial solutions that help businesses manage cash flow and supplier payments. While the product provided significant value, communicating that value effectively through the homepage was a challenge. For new visitors, understanding the platform's purpose required effort — financial products involve complex terminology, and users need to quickly answer three critical questions:",
+        questions: [
+          "What does this product do?",
+          "Why should I trust it?",
+          "How can it help my business?",
+        ],
+        closing:
+          "The homepage needed to create clarity, establish credibility, and guide users toward meaningful actions without overwhelming them with information.",
+      },
+      challenge:
+        "Design a homepage experience that simplifies a complex fintech offering while building trust and encouraging engagement.",
+      solution: {
+        intro:
+          "I approached the redesign by focusing on clarity, hierarchy, and trust.",
+        pillars: [
+          {
+            title: "Clearer Value Proposition",
+            body: "The hero section was redesigned to communicate the platform's value immediately. Instead of asking users to interpret complex financial concepts, the messaging was structured around the core benefit — helping users understand the offering within the first few seconds of arriving on the page.",
+          },
+          {
+            title: "Improved Information Hierarchy",
+            body: "Content was reorganized to create a more natural reading flow. Information was broken into digestible sections, allowing users to progressively learn about the platform instead of processing everything at once — reducing cognitive load and making key information easier to discover.",
+          },
+          {
+            title: "Trust-Focused Experience",
+            body: "Trust plays a critical role in fintech. To strengthen credibility, the design emphasized:",
+            bullets: [
+              "Clear communication",
+              "Professional visual design",
+              "Structured content presentation",
+              "Strategic placement of trust-building elements",
+              "Strong call-to-action hierarchy",
+            ],
+          },
+          {
+            title: "Responsive Experience",
+            body: "The homepage was designed to perform consistently across desktop and mobile devices. Layouts, spacing, and content prioritization were optimized to maintain readability and usability regardless of screen size.",
+          },
+        ],
+      },
+      impact: {
+        intro:
+          "The redesigned homepage created a clearer path for users to understand the product and its benefits.",
+        wins: [
+          "Simplified a complex financial offering",
+          "Improved content discoverability",
+          "Created a stronger first impression",
+          "Reinforced trust through better communication",
+          "Supported business goals through clearer user journeys",
+        ],
+      },
+      learning:
+        "This project reinforced the importance of clarity in fintech experiences. Unlike many digital products, financial platforms must balance business messaging, user trust, and product education simultaneously. Working on a live project helped me understand how thoughtful content hierarchy, visual design, and strategic communication can transform a complex service into an experience that feels approachable and easy to understand.",
+      closing:
+        "The LUCA Plus homepage redesign demonstrated how UX can bridge the gap between complex financial products and user understanding — by focusing on clarity, trust, and conversion-focused communication.",
+    },
   },
   {
     id: "propflop",
