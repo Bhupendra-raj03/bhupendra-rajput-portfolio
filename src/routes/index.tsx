@@ -432,7 +432,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
               {segments.slice(1).reverse().map((b, idx, arr) => {
                 const t = arr.length > 0 ? idx / arr.length : 0;
                 const fontSize = 9 + Math.round(t * 7);
-                const word = bodyWords[b.i % bodyWords.length];
+                // distance from head: 1 = closest to head, arr.length = tail
+                const distFromHead = arr.length - idx;
+                const word = bodyWords[(distFromHead - 1) % bodyWords.length];
                 return (
                   <span
                     key={`seg-${b.i}`}
