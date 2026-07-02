@@ -1173,8 +1173,8 @@ type Project = {
   overview?: ProjectOverview;
   href?: string;
   website?: string;
+  caseStudy?: CaseStudy;
 };
-// (CaseStudy types declared below)
 
 type CaseStudySection = {
   eyebrow: string;
