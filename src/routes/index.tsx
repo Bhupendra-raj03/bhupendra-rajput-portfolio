@@ -3,6 +3,7 @@ import onetapCover from "@/assets/onetap-cover.png.asset.json";
 import skillnestCover from "@/assets/skillnest-cover.png.asset.json";
 import lucaCover from "@/assets/luca-cover-v2.png.asset.json";
 import lucaHomepage from "@/assets/luca-plus-homepage.png.asset.json";
+import lucaPoster from "@/assets/luca-poster.png.asset.json";
 import propflopCover from "@/assets/propflop-cover-v2.png.asset.json";
 import bhupendraPortrait from "@/assets/bhupendra-portrait.png.asset.json";
 import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
@@ -1227,7 +1228,7 @@ const PROJECTS: Project[] = [
     kind: "real",
     kindLabel: "Real Client Project · Live",
     website: "https://www.lucaplus.com/",
-    cover: lucaCover.url,
+    cover: lucaPoster.url,
     context:
       "Client engagement. Live product. I owned the homepage experience — communication, trust and conversion — collaborating with product, marketing and engineering.",
     summary:
