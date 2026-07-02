@@ -1919,6 +1919,8 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                   </div>
                 )}
               </>
+            ) : project.caseStudy ? (
+              <CaseStudyView project={project} />
             ) : (
             <>
             <div className="mt-4 grid grid-cols-3 gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
