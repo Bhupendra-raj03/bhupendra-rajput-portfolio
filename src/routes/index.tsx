@@ -958,7 +958,7 @@ const WHY = [
   {
     n: "03",
     t: "I ship real work",
-    d: "Real client work on LUCA Plus and PropFlo AI — shipped in production. Alongside self-initiated case studies (OneTap, SkillNest) that show how I think when I own the brief end-to-end.",
+    d: "Real client work on LUCA Plus and PropFlo — shipped in production. Alongside self-initiated case studies (OneTap, SkillNest) that show how I think when I own the brief end-to-end.",
     tone: "secondary",
   },
   {
