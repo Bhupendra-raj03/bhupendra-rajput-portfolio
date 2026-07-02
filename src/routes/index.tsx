@@ -5,6 +5,7 @@ import lucaCover from "@/assets/luca-cover-v2.png.asset.json";
 import lucaHomepage from "@/assets/luca-plus-homepage.png.asset.json";
 import lucaPoster from "@/assets/luca-poster.png.asset.json";
 import propflopCover from "@/assets/propflop-cover-v2.png.asset.json";
+import propfloWebsite from "@/assets/propflo-website.png.asset.json";
 import bhupendraPortrait from "@/assets/bhupendra-portrait.png.asset.json";
 import problemFrameAsset from "@/assets/problem-frame.png.asset.json";
 import designFrameAsset from "@/assets/design-frame.png.asset.json";
