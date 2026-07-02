@@ -225,7 +225,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 
   // rAF snake loop — dt-compensated for consistent feel across refresh rates
   useEffect(() => {
-      const baseLen = 4;
+      const baseLen = 10;
     const MAX_LEN = 15 * 2;
     let lastTime = performance.now();
     const loop = (now: number) => {
@@ -1675,6 +1675,21 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
     className: "group relative block aspect-[4/5] w-full overflow-hidden rounded-2xl border border-border text-left shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]",
     style: { background: `linear-gradient(160deg, ${project.from}, ${project.to})` },
   };
+  // Concept case studies live on Behance — open the external link directly
+  // instead of rendering an in-app modal for those two projects.
+  if (project.kind === "concept" && project.href) {
+    return (
+      <motion.a
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.brand} case study on Behance (opens in new tab)`}
+        {...sharedProps}
+      >
+        <PosterContent project={project} />
+      </motion.a>
+    );
+  }
   return (
     <motion.button onClick={onOpen} {...sharedProps}>
       <PosterContent project={project} />
@@ -2132,19 +2147,23 @@ function _ProjectModalImpl({ project, onClose }: { project: Project; onClose: ()
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[75] bg-black/50 backdrop-blur-sm"
+      transition={{ duration: 0.18, ease: "easeOut" }}
+      className="fixed inset-0 z-[75] bg-black/60"
       onClick={onClose}
     >
       <motion.div
-        initial={{ scale: 0.94, opacity: 0, y: 20 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.96, opacity: 0, y: 10 }}
-        transition={{ type: "spring", stiffness: 220, damping: 26 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="absolute inset-x-4 top-4 bottom-4 mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-border bg-background"
+        className="absolute inset-x-4 top-4 bottom-4 mx-auto max-w-[1200px] overflow-hidden rounded-3xl border border-border bg-background will-change-transform"
       >
         <div className="h-full">
-          <div className="relative h-full overflow-y-auto p-5 md:p-7">
+          <div
+            className="relative h-full overflow-y-auto overscroll-contain p-5 md:p-7"
+            style={{ WebkitOverflowScrolling: "touch" as const }}
+          >
             <button
               onClick={onClose}
               className="absolute right-4 top-4 rounded-full border border-border bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-muted"
@@ -2898,18 +2917,18 @@ function AdventureMap({
         >
           <defs>
             <linearGradient id="river-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
-              <stop offset="50%" stopColor="hsl(var(--accent))" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0.35" />
+              <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.45" />
+              <stop offset="50%" stopColor="var(--accent)" stopOpacity="0.75" />
+              <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.45" />
             </linearGradient>
           </defs>
           {/* base trail */}
           <path
             d={pathD}
             fill="none"
-            stroke="hsl(var(--primary))"
-            strokeOpacity="0.10"
-            strokeWidth="0.8"
+            stroke="var(--primary)"
+            strokeOpacity="0.15"
+            strokeWidth="0.9"
             strokeLinecap="round"
           />
           {/* animated glow trail */}
