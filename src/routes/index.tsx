@@ -1174,6 +1174,7 @@ type Project = {
   href?: string;
   website?: string;
 };
+// (CaseStudy types declared below)
 
 type CaseStudySection = {
   eyebrow: string;
