@@ -2312,7 +2312,7 @@ const PROBLEMS: ProblemCard[] = [
     approach: "AI outputs feel like a black box — users don't know what to ask, what to trust, or what to do next.",
     process: "Designed guided prompts, streaming response states, and explainable citations so the AI feels like a knowledgeable friend.",
     solution: "An AI copilot that shows its thinking and hands control back to the user at every step.",
-    linkedProject: { label: "View PropFlo AI (real product project)", anchor: "#projects" },
+    linkedProject: { label: "View PropFlo (live product website)", anchor: "#projects" },
   },
   {
     id: "discover",
