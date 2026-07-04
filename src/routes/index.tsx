@@ -1088,12 +1088,12 @@ function SceneStoryboard({ onView }: { onView: () => void }) {
             <SceneLabel n="03" title="Inside My Process" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
-                A four-frame<br />comic strip<br />for every product.
+                The process behind<br />every product.
               </h2>
             </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-                Not a waterfall. A loop I run at every zoom level — feature, flow or full product.
+                Problem → Research → Design → Validate. A loop I run at every zoom level — feature, flow, or full product.
               </p>
             </Reveal>
           </div>
