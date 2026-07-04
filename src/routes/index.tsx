@@ -1743,6 +1743,122 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
   );
 }
 
+/* Larger poster for REAL projects — with summary + tags baked in below. */
+function ProjectPosterLarge({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  return (
+    <motion.div
+      whileHover={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 240, damping: 20 }}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]"
+    >
+      <button
+        onClick={onOpen}
+        aria-label={`Open ${project.brand} case study`}
+        className="relative aspect-[16/10] w-full overflow-hidden text-left"
+        style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
+      >
+        <PosterContent project={project} />
+      </button>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+            <span className="h-1 w-1 rounded-full bg-emerald-500" />
+            Live Product
+          </span>
+          {project.tags.map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+        <h4 className="font-display text-[1.15rem] leading-tight tracking-[-0.02em] text-foreground">
+          {project.brand}
+        </h4>
+        <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+          {project.summary}
+        </p>
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <button
+            onClick={onOpen}
+            className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-primary hover:underline"
+          >
+            Read case study <span aria-hidden>→</span>
+          </button>
+          {project.website && (
+            <a
+              href={project.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[12px] font-medium text-muted-foreground hover:text-foreground"
+            >
+              Visit live ↗
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* Concept card — clearly labelled, opens Behance directly. */
+function ProjectPosterConcept({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const Wrapper: React.ElementType = project.href ? "a" : "button";
+  const wrapperProps = project.href
+    ? { href: project.href, target: "_blank" as const, rel: "noopener noreferrer" }
+    : { onClick: onOpen, type: "button" as const };
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 240, damping: 20 }}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-dashed border-border bg-white/70"
+    >
+      <Wrapper
+        {...wrapperProps}
+        aria-label={`${project.brand} concept case study${project.href ? " on Behance" : ""}`}
+        className="relative block aspect-[16/10] w-full overflow-hidden text-left"
+        style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
+      >
+        <PosterContent project={project} />
+      </Wrapper>
+      <div className="flex flex-1 flex-col gap-2.5 p-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+            <span className="h-1 w-1 rounded-full bg-[color:var(--primary)]" />
+            Concept
+          </span>
+          {project.tags.map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+        <h4 className="font-display text-[1.05rem] leading-tight tracking-[-0.02em] text-foreground">
+          {project.brand}
+        </h4>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          {project.summary}
+        </p>
+        {project.href && (
+          <a
+            href={project.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex items-center gap-2 text-[12.5px] font-semibold text-primary hover:underline"
+          >
+            View on Behance <span aria-hidden>↗</span>
+          </a>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
 /* ============================================================
    PROJECT OVERVIEW BENTO — premium dark bento grid
    ============================================================ */
