@@ -178,6 +178,11 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   useEffect(() => { pausedRef.current = paused; }, [paused]);
+  const [hintVisible, setHintVisible] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setHintVisible(false), 4500);
+    return () => clearTimeout(t);
+  }, []);
 
   const FOOD_WORDS = [
     "UX", "AI", "UI", "Figma", "Product", "Research", "Systems",
