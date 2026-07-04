@@ -968,26 +968,26 @@ function ProfileCard() {
 const WHY = [
   {
     n: "01",
-    t: "I simplify complexity",
-    d: "Worked on fintech and AI products where a single confusing screen loses users. My job: turn dense flows into a decision users can make in seconds.",
+    t: "Live Product Experience",
+    d: "I've designed for real products used by real customers — LUCA Plus (fintech) and PropFlo AI (real-estate CRM) — shipped in production, not just prototypes.",
     tone: "primary",
   },
   {
     n: "02",
-    t: "I think beyond screens",
-    d: "Every pixel maps to a user behavior and a business goal. I sit with engineers, PMs and support — design is a conversation, not a handoff.",
+    t: "Fintech Experience",
+    d: "Designed in a domain where trust and clarity aren't nice-to-haves — they're the product. Every screen has to answer 'is this safe?' before it answers anything else.",
     tone: "accent",
   },
   {
     n: "03",
-    t: "I ship real work",
-    d: "Real client work on LUCA Plus and PropFlo — shipped in production. Alongside self-initiated case studies (OneTap, SkillNest) that show how I think when I own the brief end-to-end.",
+    t: "AI Product Experience",
+    d: "Simplified AI-driven experiences on PropFlo AI — turning complex model outputs into interfaces sales teams can actually use without a tutorial.",
     tone: "secondary",
   },
   {
     n: "04",
-    t: "I build systems",
-    d: "Design systems, tokens, scalable components. So the tenth screen looks like the first — and the team ships 3× faster.",
+    t: "Systems Thinking",
+    d: "I design workflows and journeys, not just screens. State, edge cases, empty states, failure states — the interface is only as good as the system behind it.",
     tone: "highlight",
   },
 ];
