@@ -735,7 +735,7 @@ function SceneHero({ onView }: { onView: () => void }) {
 
       <div className="relative mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-6 pb-12 md:grid-cols-12 md:gap-8 md:px-10 md:pb-16">
         <div className="md:col-span-7">
-          <SceneLabel n="01" title="Scene One — Enter The Mind" />
+        <SceneLabel n="01" title="Intro" />
           <h1 className="font-display text-[clamp(2rem,5.4vw,6rem)] leading-[0.9] tracking-[-0.045em]">
             <Reveal delay={0.05}>
               <span className="block">I turn complex</span>
@@ -768,9 +768,8 @@ function SceneHero({ onView }: { onView: () => void }) {
           <Reveal delay={0.55}>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <MagneticButton href="#projects" primary>
-                See selected work →
+                View selected work →
               </MagneticButton>
-              <MagneticButton href={cvAsset.url} download="Bhupendra_Rajput_UI_UX_Designer.pdf">Download CV ↓</MagneticButton>
             </div>
           </Reveal>
         </div>
