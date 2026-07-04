@@ -415,13 +415,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         className="absolute inset-0 cursor-none"
         style={{ touchAction: "none" }}
       >
-        {/* Snake body — word-chain style */}
+        {/* Snake body — cute Nokia-inspired rounded pixel segments */}
         {(() => {
           const STEP = 2;
-          const bodyWords = [
-            "UX", "UI", "AI", "Figma", "Product", "Research", "Systems",
-            "Fintech", "Flow", "Design", "Craft", "Strategy",
-          ];
           const segments: Array<{ x: number; y: number; i: number }> = [];
           for (let i = 0; i < trail.length; i += STEP) {
             segments.push({ x: trail[i].x, y: trail[i].y, i });
@@ -436,59 +432,60 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
             <div className="pointer-events-none absolute inset-0">
               {segments.slice(1).reverse().map((b, idx, arr) => {
                 const t = arr.length > 0 ? idx / arr.length : 0;
-                const fontSize = 9 + Math.round(t * 7);
-                // distance from head: 1 = closest to head, arr.length = tail
-                const distFromHead = arr.length - idx;
-                const word = bodyWords[(distFromHead - 1) % bodyWords.length];
+                const size = 8 + Math.round(t * 10);
+                const isHeadside = t > 0.7;
                 return (
                   <span
                     key={`seg-${b.i}`}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 select-none font-mono font-bold uppercase"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
                     style={{
                       left: b.x,
                       top: b.y,
-                      fontSize,
-                      lineHeight: 1,
-                      color: t > 0.5 ? "#818CF8" : "#4F46E5",
-                      textShadow: "0 0 8px rgba(79,70,229,0.35)",
-                      opacity: 0.3 + t * 0.7,
+                      width: size,
+                      height: size,
+                      borderRadius: 5,
+                      background: isHeadside
+                        ? "linear-gradient(135deg,#4F46E5,#6366F1)"
+                        : "linear-gradient(135deg,#818CF8,#A5B4FC)",
+                      boxShadow:
+                        "0 2px 0 rgba(79,70,229,0.25), inset 0 -2px 0 rgba(17,24,39,0.12), inset 0 2px 0 rgba(255,255,255,0.4)",
+                      opacity: 0.5 + t * 0.5,
                     }}
-                  >
-                    {word}
-                  </span>
+                  />
                 );
               })}
               {head && (
                 <span
-                  className="absolute -translate-x-1/2 -translate-y-1/2 select-none font-mono font-bold"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
                   style={{
                     left: head.x,
                     top: head.y,
-                    fontSize: 16,
-                    lineHeight: 1,
-                    color: "#4F46E5",
-                    textShadow: "0 0 10px rgba(79,70,229,0.45)",
-                    display: "inline-flex",
+                    width: 22,
+                    height: 22,
+                    borderRadius: 7,
+                    background: "linear-gradient(135deg,#4F46E5,#4338CA)",
+                    boxShadow:
+                      "0 3px 0 rgba(67,56,202,0.35), inset 0 -2px 0 rgba(17,24,39,0.18), inset 0 2px 0 rgba(255,255,255,0.42), 0 0 18px rgba(79,70,229,0.4)",
+                    display: "flex",
                     alignItems: "center",
-                    gap: 3,
+                    justifyContent: "center",
+                    gap: 4,
                   }}
                 >
                   <span
-                    className="inline-block rounded-full bg-[#4F46E5]"
+                    className="inline-block rounded-full bg-white"
                     style={{
                       width: 4,
                       height: 4,
                       transform: `translate(${facingX * 1.5}px, ${facingY * 1.5}px)`,
-                      boxShadow: "0 0 6px rgba(79,70,229,0.6)",
                     }}
                   />
                   <span
-                    className="inline-block rounded-full bg-[#4F46E5]"
+                    className="inline-block rounded-full bg-white"
                     style={{
                       width: 4,
                       height: 4,
                       transform: `translate(${facingX * 1.5}px, ${facingY * 1.5}px)`,
-                      boxShadow: "0 0 6px rgba(79,70,229,0.6)",
                     }}
                   />
                 </span>
