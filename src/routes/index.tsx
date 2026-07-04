@@ -178,6 +178,11 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   useEffect(() => { pausedRef.current = paused; }, [paused]);
+  const [hintVisible, setHintVisible] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setHintVisible(false), 4500);
+    return () => clearTimeout(t);
+  }, []);
 
   const FOOD_WORDS = [
     "UX", "AI", "UI", "Figma", "Product", "Research", "Systems",
@@ -375,28 +380,25 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       }}
     >
 
-      {/* HUD */}
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10">
-        <div className="flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            Snake · Warm-up
+      {/* HUD — compact, unobtrusive */}
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-4 md:px-10 md:py-5">
+        <div className="hidden items-center gap-2 md:flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-muted-foreground/70">
+            Snake · Optional
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            Score
-          </span>
+        <div className="ml-auto flex items-center gap-2 opacity-70">
           <span
-            className="font-mono text-[13px] font-semibold tabular-nums text-foreground"
-            style={{ minWidth: 54, textAlign: "right" }}
+            className="font-mono text-[11px] font-medium tabular-nums text-muted-foreground"
+            style={{ minWidth: 48, textAlign: "right" }}
           >
             {String(score).padStart(5, "0")}
           </span>
           <button
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? "Resume snake" : "Pause snake"}
-            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-white"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border bg-white/70 text-foreground/80 shadow-sm backdrop-blur transition-colors hover:bg-white"
           >
             {paused ? (
               <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><path d="M0 0l10 6-10 6V0z"/></svg>
@@ -554,17 +556,21 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
             Enter the Portfolio
             <span>→</span>
           </button>
-          <div className="pointer-events-none mt-5 flex justify-center md:hidden">
-            <div
-              className="inline-flex items-center gap-2 rounded-full border border-indigo-200/70 bg-white/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-indigo-600 shadow-[0_10px_30px_-15px_rgba(79,70,229,0.55)] backdrop-blur animate-pulse-glow"
-            >
-              <span className="text-base leading-none">👆</span>
-              Drag anywhere to play · Feed the snake
-            </div>
-          </div>
-          <div className="mt-5 hidden text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80 md:block">
-            Move your cursor · Feed the snake · Enjoy
-          </div>
+          {hintVisible && (
+            <>
+              <div className="pointer-events-none mt-5 flex justify-center md:hidden">
+                <div
+                  className="inline-flex items-center gap-2 rounded-full border border-indigo-200/70 bg-white/80 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-indigo-600/90 shadow-[0_10px_30px_-15px_rgba(79,70,229,0.4)] backdrop-blur"
+                >
+                  <span className="text-sm leading-none">👆</span>
+                  Swipe to play (optional)
+                </div>
+              </div>
+              <div className="mt-5 hidden text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/60 md:block">
+                Move your cursor to play · Optional
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -735,7 +741,7 @@ function SceneHero({ onView }: { onView: () => void }) {
 
       <div className="relative mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-6 pb-12 md:grid-cols-12 md:gap-8 md:px-10 md:pb-16">
         <div className="md:col-span-7">
-          <SceneLabel n="01" title="Scene One — Enter The Mind" />
+        <SceneLabel n="01" title="Intro" />
           <h1 className="font-display text-[clamp(2rem,5.4vw,6rem)] leading-[0.9] tracking-[-0.045em]">
             <Reveal delay={0.05}>
               <span className="block">I turn complex</span>
@@ -768,9 +774,8 @@ function SceneHero({ onView }: { onView: () => void }) {
           <Reveal delay={0.55}>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <MagneticButton href="#projects" primary>
-                See selected work →
+                View selected work →
               </MagneticButton>
-              <MagneticButton href={cvAsset.url} download="Bhupendra_Rajput_UI_UX_Designer.pdf">Download CV ↓</MagneticButton>
             </div>
           </Reveal>
         </div>
@@ -974,7 +979,7 @@ function SceneWhyHire({ onView }: { onView: () => void }) {
   return (
     <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative py-10 md:py-14">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-        <SceneLabel n="02" title="Scene Two — Why Hire Me" />
+        <SceneLabel n="02" title="Why Hire Me" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
             Why should you<br />
@@ -1062,7 +1067,7 @@ function SceneStoryboard({ onView }: { onView: () => void }) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
           <div className="md:col-span-4">
-            <SceneLabel n="03" title="Scene Three — Inside My Process" />
+            <SceneLabel n="03" title="Inside My Process" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
                 A four-frame<br />comic strip<br />for every product.
@@ -1569,7 +1574,7 @@ function SceneProjects({ onView }: { onView: () => void }) {
       className="relative py-10 md:py-14"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <SceneLabel n="04" title="Scene Four — Selected Work" />
+        <SceneLabel n="04" title="Selected Work" />
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
           <Reveal>
             <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
@@ -2457,7 +2462,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4">
-            <SceneLabel n="05" title="Scene Five — Problems" />
+            <SceneLabel n="05" title="Problems I Love Solving" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.035em]">
                 Problems<br />I love solving.
@@ -2841,7 +2846,7 @@ function SceneTimeline({ onView }: { onView: () => void }) {
       </div>
 
       <div className="relative mx-auto max-w-[1200px] px-6 md:px-10">
-        <SceneLabel n="06" title="The Journey So Far" />
+        <SceneLabel n="06" title="Journey So Far" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
             Every milestone is a lesson.<br />
