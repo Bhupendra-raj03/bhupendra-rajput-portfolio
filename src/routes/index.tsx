@@ -722,7 +722,7 @@ function SceneHero({ onView }: { onView: () => void }) {
     <section
       id="hero"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative overflow-hidden pt-24 md:min-h-[85vh] md:pt-28"
+      className="relative overflow-hidden pt-24 md:pt-28 lg:min-h-[85vh]"
     >
       <div className="absolute inset-0 grid-bg opacity-70" aria-hidden />
       <div
