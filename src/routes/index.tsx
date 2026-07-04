@@ -916,10 +916,10 @@ function ProfileCard() {
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground backdrop-blur sm:left-4 sm:top-4 sm:px-3 sm:text-[11px] sm:tracking-widest">
+          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground backdrop-blur lg:left-4 lg:top-4 lg:px-3 lg:text-[11px] lg:tracking-widest">
             Product Designer
           </span>
-          <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-medium text-foreground backdrop-blur sm:right-4 sm:top-4 sm:px-3 sm:text-[11px]">
+          <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-medium text-foreground backdrop-blur lg:right-4 lg:top-4 lg:px-3 lg:text-[11px]">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
             Open to roles
           </span>
