@@ -24,6 +24,38 @@ import {
 
 export const Route = createFileRoute("/")({
   component: Portfolio,
+  head: () => ({
+    links: [
+      { rel: "canonical", href: "https://bhupendra-rajput-portfolio.lovable.app/" },
+    ],
+    meta: [
+      { property: "og:url", content: "https://bhupendra-rajput-portfolio.lovable.app/" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: "Bhupendra Rajput",
+          jobTitle: "UI/UX Designer",
+          description:
+            "UI/UX designer focused on fintech, AI products, and design systems.",
+          url: "https://bhupendra-rajput-portfolio.lovable.app/",
+          knowsAbout: [
+            "UI/UX Design",
+            "Fintech UX",
+            "AI Product Design",
+            "Design Systems",
+            "UX Strategy",
+          ],
+          sameAs: [
+            "https://www.linkedin.com/in/bhupendra-rajput",
+          ],
+        }),
+      },
+    ],
+  }),
 });
 
 /* ============================================================
