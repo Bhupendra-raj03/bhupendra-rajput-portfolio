@@ -3151,7 +3151,7 @@ function MilestoneCard({
                 {index + 1}
               </span>
               <span className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                Milestone
+                Lesson {String(index + 1).padStart(2, "0")}
               </span>
             </div>
             <h3 className="mt-1.5 font-display text-lg tracking-[-0.02em]">
@@ -3178,7 +3178,7 @@ function MilestoneCard({
               <div className="mt-4 space-y-3 border-t border-dashed border-border pt-4">
                 <div>
                   <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    Lesson Learned
+                    The Lesson
                   </span>
                   <p className="mt-1 text-[14px] leading-relaxed text-foreground/85 italic">
                     "{milestone.lesson}"
@@ -3186,7 +3186,7 @@ function MilestoneCard({
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1.5 text-[12px] font-semibold">
                   <span className="h-2 w-2 rounded-full" style={{ background: milestone.color }} />
-                  Skill Unlocked: {milestone.skill}
+                  {milestone.skill}
                 </div>
               </div>
             </motion.div>
