@@ -3259,14 +3259,17 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
         <Reveal delay={0.1}>
           <h2 className="mt-6 font-display text-[clamp(1.8rem,4vw,3.4rem)] leading-[0.98] tracking-[-0.035em]">
             I don't design screens.<br />
-            I design <span className="italic text-primary">confidence.</span>
+            I design <span className="italic text-primary">clarity</span>,
+            {" "}<span className="italic text-primary">trust</span>,
+            {" "}and <span className="italic text-primary">confidence</span>.
           </h2>
         </Reveal>
 
         <Reveal delay={0.2}>
           <p className="mx-auto mt-8 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
-            Whether it's a payment flow, an AI dashboard, or a marketplace platform,
-            my job is to help users make decisions faster — and help teams ship without arguing about pixels.
+            Open to product design, fintech, AI, and SaaS opportunities.
+            Whether it's a payment flow, an AI dashboard, or a growth-critical homepage —
+            my job is to help users make decisions faster and help teams ship with confidence.
           </p>
         </Reveal>
 
@@ -3280,7 +3283,7 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
                 className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
               >
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
-                bhupendrar255@gmail.com
+                Let's Build Something Meaningful
                 <span className="transition-transform group-hover:translate-x-0.5">→</span>
               </a>
               <CopyEmailButton />
