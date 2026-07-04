@@ -597,7 +597,7 @@ const NAV_ITEMS = [
   { id: "why", label: "Why Me" },
   { id: "storyboard", label: "Process" },
   { id: "projects", label: "Work" },
-  { id: "problems", label: "Problem Wall" },
+  { id: "problems", label: "Problems" },
   { id: "timeline", label: "Lessons" },
   { id: "contact", label: "Contact" },
 ];
