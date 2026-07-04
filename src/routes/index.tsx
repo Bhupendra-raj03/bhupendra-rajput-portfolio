@@ -415,13 +415,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
         className="absolute inset-0 cursor-none"
         style={{ touchAction: "none" }}
       >
-        {/* Snake body — word-chain style */}
+        {/* Snake body — cute Nokia-inspired rounded pixel segments */}
         {(() => {
           const STEP = 2;
-          const bodyWords = [
-            "UX", "UI", "AI", "Figma", "Product", "Research", "Systems",
-            "Fintech", "Flow", "Design", "Craft", "Strategy",
-          ];
           const segments: Array<{ x: number; y: number; i: number }> = [];
           for (let i = 0; i < trail.length; i += STEP) {
             segments.push({ x: trail[i].x, y: trail[i].y, i });
@@ -436,59 +432,60 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
             <div className="pointer-events-none absolute inset-0">
               {segments.slice(1).reverse().map((b, idx, arr) => {
                 const t = arr.length > 0 ? idx / arr.length : 0;
-                const fontSize = 9 + Math.round(t * 7);
-                // distance from head: 1 = closest to head, arr.length = tail
-                const distFromHead = arr.length - idx;
-                const word = bodyWords[(distFromHead - 1) % bodyWords.length];
+                const size = 8 + Math.round(t * 10);
+                const isHeadside = t > 0.7;
                 return (
                   <span
                     key={`seg-${b.i}`}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 select-none font-mono font-bold uppercase"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
                     style={{
                       left: b.x,
                       top: b.y,
-                      fontSize,
-                      lineHeight: 1,
-                      color: t > 0.5 ? "#818CF8" : "#4F46E5",
-                      textShadow: "0 0 8px rgba(79,70,229,0.35)",
-                      opacity: 0.3 + t * 0.7,
+                      width: size,
+                      height: size,
+                      borderRadius: 5,
+                      background: isHeadside
+                        ? "linear-gradient(135deg,#4F46E5,#6366F1)"
+                        : "linear-gradient(135deg,#818CF8,#A5B4FC)",
+                      boxShadow:
+                        "0 2px 0 rgba(79,70,229,0.25), inset 0 -2px 0 rgba(17,24,39,0.12), inset 0 2px 0 rgba(255,255,255,0.4)",
+                      opacity: 0.5 + t * 0.5,
                     }}
-                  >
-                    {word}
-                  </span>
+                  />
                 );
               })}
               {head && (
                 <span
-                  className="absolute -translate-x-1/2 -translate-y-1/2 select-none font-mono font-bold"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 select-none"
                   style={{
                     left: head.x,
                     top: head.y,
-                    fontSize: 16,
-                    lineHeight: 1,
-                    color: "#4F46E5",
-                    textShadow: "0 0 10px rgba(79,70,229,0.45)",
-                    display: "inline-flex",
+                    width: 22,
+                    height: 22,
+                    borderRadius: 7,
+                    background: "linear-gradient(135deg,#4F46E5,#4338CA)",
+                    boxShadow:
+                      "0 3px 0 rgba(67,56,202,0.35), inset 0 -2px 0 rgba(17,24,39,0.18), inset 0 2px 0 rgba(255,255,255,0.42), 0 0 18px rgba(79,70,229,0.4)",
+                    display: "flex",
                     alignItems: "center",
-                    gap: 3,
+                    justifyContent: "center",
+                    gap: 4,
                   }}
                 >
                   <span
-                    className="inline-block rounded-full bg-[#4F46E5]"
+                    className="inline-block rounded-full bg-white"
                     style={{
                       width: 4,
                       height: 4,
                       transform: `translate(${facingX * 1.5}px, ${facingY * 1.5}px)`,
-                      boxShadow: "0 0 6px rgba(79,70,229,0.6)",
                     }}
                   />
                   <span
-                    className="inline-block rounded-full bg-[#4F46E5]"
+                    className="inline-block rounded-full bg-white"
                     style={{
                       width: 4,
                       height: 4,
                       transform: `translate(${facingX * 1.5}px, ${facingY * 1.5}px)`,
-                      boxShadow: "0 0 6px rgba(79,70,229,0.6)",
                     }}
                   />
                 </span>
@@ -598,10 +595,10 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 const NAV_ITEMS = [
   { id: "hero", label: "Intro" },
   { id: "why", label: "Why Me" },
-  { id: "storyboard", label: "How I Think" },
+  { id: "storyboard", label: "Process" },
   { id: "projects", label: "Work" },
-  { id: "problems", label: "Problems" },
-  { id: "timeline", label: "Journey" },
+  { id: "problems", label: "Problem Wall" },
+  { id: "timeline", label: "Lessons" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -768,6 +765,24 @@ function SceneHero({ onView }: { onView: () => void }) {
                   {t}
                 </span>
               ))}
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.5}>
+            <div className="mt-6 max-w-[62ch] rounded-2xl border border-border bg-white/70 p-4 text-[13.5px] leading-relaxed text-foreground/85 shadow-[0_1px_0_rgba(17,24,39,0.04)] backdrop-blur">
+              <div className="mb-1 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
+                Currently
+              </div>
+              <p>
+                <span className="font-semibold text-foreground">UI/UX Designer</span> at{" "}
+                <span className="font-semibold text-foreground">Averybit Solutions</span> · Designing
+                Fintech, AI &amp; SaaS product experiences.
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                Live product work on <span className="font-medium text-foreground">LUCA Plus</span> and{" "}
+                <span className="font-medium text-foreground">PropFlo AI</span>.
+              </p>
             </div>
           </Reveal>
 
@@ -950,26 +965,26 @@ function ProfileCard() {
 const WHY = [
   {
     n: "01",
-    t: "I simplify complexity",
-    d: "Worked on fintech and AI products where a single confusing screen loses users. My job: turn dense flows into a decision users can make in seconds.",
+    t: "Live Product Experience",
+    d: "I've designed for real products used by real customers — LUCA Plus (fintech) and PropFlo AI (real-estate CRM) — shipped in production, not just prototypes.",
     tone: "primary",
   },
   {
     n: "02",
-    t: "I think beyond screens",
-    d: "Every pixel maps to a user behavior and a business goal. I sit with engineers, PMs and support — design is a conversation, not a handoff.",
+    t: "Fintech Experience",
+    d: "Designed in a domain where trust and clarity aren't nice-to-haves — they're the product. Every screen has to answer 'is this safe?' before it answers anything else.",
     tone: "accent",
   },
   {
     n: "03",
-    t: "I ship real work",
-    d: "Real client work on LUCA Plus and PropFlo — shipped in production. Alongside self-initiated case studies (OneTap, SkillNest) that show how I think when I own the brief end-to-end.",
+    t: "AI Product Experience",
+    d: "Simplified AI-driven experiences on PropFlo AI — turning complex model outputs into interfaces sales teams can actually use without a tutorial.",
     tone: "secondary",
   },
   {
     n: "04",
-    t: "I build systems",
-    d: "Design systems, tokens, scalable components. So the tenth screen looks like the first — and the team ships 3× faster.",
+    t: "Systems Thinking",
+    d: "I design workflows and journeys, not just screens. State, edge cases, empty states, failure states — the interface is only as good as the system behind it.",
     tone: "highlight",
   },
 ];
@@ -1070,12 +1085,12 @@ function SceneStoryboard({ onView }: { onView: () => void }) {
             <SceneLabel n="03" title="Inside My Process" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
-                A four-frame<br />comic strip<br />for every product.
+                The process behind<br />every product.
               </h2>
             </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-                Not a waterfall. A loop I run at every zoom level — feature, flow or full product.
+                Problem → Research → Design → Validate. A loop I run at every zoom level — feature, flow, or full product.
               </p>
             </Reveal>
           </div>
@@ -1588,23 +1603,46 @@ function SceneProjects({ onView }: { onView: () => void }) {
           </Reveal>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Real Project — Live
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-border bg-muted/40 px-3 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)]" />
-            Concept Project — Self-initiated
-          </span>
+        {/* REAL PRODUCTS — headlined and visually stronger */}
+        <div className="mt-10">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
+              Real Products · Live
+            </span>
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              Shipped for clients
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {PROJECTS.filter((p) => p.kind === "real").map((p, i) => (
+              <Reveal key={p.id} delay={i * 0.06}>
+                <ProjectPosterLarge project={p} onOpen={() => setActive(p)} />
+              </Reveal>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {[...PROJECTS.filter((p) => p.kind === "real"), ...PROJECTS.filter((p) => p.kind === "concept")].map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.06}>
-              <ProjectPoster project={p} onOpen={() => setActive(p)} />
-            </Reveal>
-          ))}
+        {/* CONCEPT PROJECTS — clearly distinguished, secondary weight */}
+        <div className="mt-14">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-primary/40 bg-primary/5 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)]" />
+              Concept Projects · Self-initiated
+            </span>
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              How I think end-to-end
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2">
+            {PROJECTS.filter((p) => p.kind === "concept").map((p, i) => (
+              <Reveal key={p.id} delay={i * 0.06}>
+                <ProjectPosterConcept project={p} onOpen={() => setActive(p)} />
+              </Reveal>
+            ))}
+          </div>
         </div>
 
         <div className="mt-10 flex justify-center">
@@ -1699,6 +1737,122 @@ function ProjectPoster({ project, onOpen }: { project: Project; onOpen: () => vo
     <motion.button onClick={onOpen} {...sharedProps}>
       <PosterContent project={project} />
     </motion.button>
+  );
+}
+
+/* Larger poster for REAL projects — with summary + tags baked in below. */
+function ProjectPosterLarge({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  return (
+    <motion.div
+      whileHover={{ y: -6 }}
+      transition={{ type: "spring", stiffness: 240, damping: 20 }}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-[0_12px_40px_-24px_rgba(17,24,39,0.35)]"
+    >
+      <button
+        onClick={onOpen}
+        aria-label={`Open ${project.brand} case study`}
+        className="relative aspect-[16/10] w-full overflow-hidden text-left"
+        style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
+      >
+        <PosterContent project={project} />
+      </button>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+            <span className="h-1 w-1 rounded-full bg-emerald-500" />
+            Live Product
+          </span>
+          {project.tags.map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+        <h4 className="font-display text-[1.15rem] leading-tight tracking-[-0.02em] text-foreground">
+          {project.brand}
+        </h4>
+        <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+          {project.summary}
+        </p>
+        <div className="mt-auto flex items-center justify-between pt-2">
+          <button
+            onClick={onOpen}
+            className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-primary hover:underline"
+          >
+            Read case study <span aria-hidden>→</span>
+          </button>
+          {project.website && (
+            <a
+              href={project.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[12px] font-medium text-muted-foreground hover:text-foreground"
+            >
+              Visit live ↗
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* Concept card — clearly labelled, opens Behance directly. */
+function ProjectPosterConcept({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const Wrapper: React.ElementType = project.href ? "a" : "button";
+  const wrapperProps = project.href
+    ? { href: project.href, target: "_blank" as const, rel: "noopener noreferrer" }
+    : { onClick: onOpen, type: "button" as const };
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 240, damping: 20 }}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-dashed border-border bg-white/70"
+    >
+      <Wrapper
+        {...wrapperProps}
+        aria-label={`${project.brand} concept case study${project.href ? " on Behance" : ""}`}
+        className="relative block aspect-[16/10] w-full overflow-hidden text-left"
+        style={{ background: `linear-gradient(160deg, ${project.from}, ${project.to})` }}
+      >
+        <PosterContent project={project} />
+      </Wrapper>
+      <div className="flex flex-1 flex-col gap-2.5 p-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-primary">
+            <span className="h-1 w-1 rounded-full bg-[color:var(--primary)]" />
+            Concept
+          </span>
+          {project.tags.map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-border bg-muted/40 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+        <h4 className="font-display text-[1.05rem] leading-tight tracking-[-0.02em] text-foreground">
+          {project.brand}
+        </h4>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">
+          {project.summary}
+        </p>
+        {project.href && (
+          <a
+            href={project.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex items-center gap-2 text-[12.5px] font-semibold text-primary hover:underline"
+          >
+            View on Behance <span aria-hidden>↗</span>
+          </a>
+        )}
+      </div>
+    </motion.div>
   );
 }
 
@@ -2462,15 +2616,15 @@ function SceneProblems({ onView }: { onView: () => void }) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4">
-            <SceneLabel n="05" title="Problems I Love Solving" />
+            <SceneLabel n="05" title="The Problem Wall" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.035em]">
-                Problems<br />I love solving.
+                The problems<br />behind the pixels.
               </h2>
             </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-                The best products aren't defined by features. They're defined by the problems they solve. Explore the challenges I've worked on across fintech, AI, marketplace, and digital products.
+                Every project on this site started as a problem on a wall — before it became a screen. These are the ones that shaped how I design.
               </p>
             </Reveal>
             <Reveal delay={0.25}>
@@ -2724,38 +2878,38 @@ function AdventureBadge({ icon, color }: { icon: ReactNode; color: string }) {
 
 const MILESTONES = [
   {
-    id: "fundamentals",
-    title: "Learning Design Fundamentals",
-    story: "Started by obsessing over spacing, hierarchy, and why some apps just feel right. Spent months deconstructing interfaces instead of just copying them.",
-    lesson: "Good design is invisible. If users notice the interface, you've already lost.",
-    skill: "Visual Discipline",
+    id: "lesson-01",
+    title: "Good UX reduces anxiety.",
+    story: "Designing OneTap taught me that in fintech the interface is not the product — the feeling of safety is. Users hesitate at confirm screens because we hand them ambiguity dressed as buttons.",
+    lesson: "Every payment screen is a trust screen. Remove the ambiguity and you remove the anxiety.",
+    skill: "Learned through OneTap",
     color: "#4F46E5",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        <path d="M20 7L9 18l-5-5" />
       </svg>
     ),
   },
   {
-    id: "ai-experiences",
-    title: "Designing AI Experiences",
-    story: "Joined Engineer Sahab Education as an intern and faced my first challenge: dashboards that present AI-generated data without overwhelming users.",
-    lesson: "AI needs a translator. The interface is that translator between machine power and human understanding.",
-    skill: "AI Interface Thinking",
+    id: "lesson-02",
+    title: "Users need clarity more than features.",
+    story: "PropFlo AI is packed with capability — CRM, marketing automation, inventory, AI. But visitors don't buy capability; they buy comprehension. My job was to slow the page down so they could speed up.",
+    lesson: "A feature nobody understands is worth less than a feature nobody has. Ship clarity first.",
+    skill: "Learned through PropFlo AI",
     color: "#00D4FF",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
-        <path d="M9 22h6" />
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6l3 2" />
       </svg>
     ),
   },
   {
-    id: "skillnest",
-    title: "Product Thinking Through SkillNest",
-    story: "Built a workshop discovery platform from scratch. Realized users don't browse categories — they hunt for outcomes. Rebuilt the entire IA around intent.",
-    lesson: "Users don't care about your taxonomy. They care about solving their problem in the fastest way possible.",
-    skill: "Strategic IA",
+    id: "lesson-03",
+    title: "Trust is a design problem.",
+    story: "LUCA Plus is a real fintech product. The hardest question wasn't 'what should this page say?' — it was 'why should anyone believe it?'. Trust doesn't come from copy alone; it comes from hierarchy, tone, and restraint.",
+    lesson: "In finance, credibility beats creativity. Design the trust signal, then the value proposition.",
+    skill: "Learned through LUCA Plus",
     color: "#FF6B6B",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -2764,60 +2918,15 @@ const MILESTONES = [
     ),
   },
   {
-    id: "onetap",
-    title: "Fintech UX Through OneTap",
-    story: "Designed a payment flow where a single tap completes a transaction. Learned that in fintech, every millisecond of friction costs trust.",
-    lesson: "In money, clarity beats creativity. Users need to feel safe before they feel delighted.",
-    skill: "Fintech UX Intuition",
-    color: "#10B981",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <line x1="2" y1="10" x2="22" y2="10" />
-      </svg>
-    ),
-  },
-  {
-    id: "averybit",
-    title: "Real-World Product Design at Averybit",
-    story: "Stepped into a product design role and discovered the gap between portfolio-perfect and production-ready. Learned to design for constraints.",
-    lesson: "The best design is the one that ships. Perfection is the enemy of impact.",
-    skill: "Production Craft",
-    color: "#8B5CF6",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-        <line x1="12" y1="22.08" x2="12" y2="12" />
-      </svg>
-    ),
-  },
-  {
-    id: "luca",
-    title: "Live Fintech Experience Through LUCA Plus",
-    story: "Redesigned a homepage for a live fintech product. The founder needed their story told in 15 seconds. I made every word and every pixel earn its place.",
-    lesson: "For founders, the homepage is the pitch deck. For users, it's the first handshake.",
-    skill: "Marketing UX",
+    id: "lesson-04",
+    title: "Business goals and user needs must coexist.",
+    story: "At Averybit Solutions, I stopped defending 'good UX' in isolation. The right design is the one that moves a metric a stakeholder cares about while making a user's life easier — not one or the other.",
+    lesson: "Design isn't user-first or business-first. It's the search for the answer that serves both.",
+    skill: "Learned at Averybit Solutions",
     color: "#F59E0B",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 6v6l4 2" />
-      </svg>
-    ),
-  },
-  {
-    id: "propflop",
-    title: "Real-World Product Design at PropFlo",
-    story: "Redesigned the homepage for a live real estate CRM platform. The challenge was turning a feature-heavy product into a story visitors could understand in seconds.",
-    lesson: "Complex products don't need complex explanations. Hierarchy, trust, and progressive disclosure turn overwhelming into approachable.",
-    skill: "SaaS Homepage Design",
-    color: "#EC4899",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9z" />
-        <path d="M12 8v8" />
-        <path d="M8 12h8" />
+        <path d="M3 12h4l3-8 4 16 3-8h4" />
       </svg>
     ),
   },
@@ -2846,11 +2955,11 @@ function SceneTimeline({ onView }: { onView: () => void }) {
       </div>
 
       <div className="relative mx-auto max-w-[1200px] px-6 md:px-10">
-        <SceneLabel n="06" title="Journey So Far" />
+        <SceneLabel n="06" title="Design Lessons" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
-            Every milestone is a lesson.<br />
-            <span className="text-muted-foreground/60">Follow the path to see how I grew.</span>
+            What each project<br />
+            <span className="text-muted-foreground/60">actually taught me.</span>
           </h2>
         </Reveal>
 
@@ -3039,7 +3148,7 @@ function MilestoneCard({
                 {index + 1}
               </span>
               <span className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                Milestone
+                Lesson {String(index + 1).padStart(2, "0")}
               </span>
             </div>
             <h3 className="mt-1.5 font-display text-lg tracking-[-0.02em]">
@@ -3066,7 +3175,7 @@ function MilestoneCard({
               <div className="mt-4 space-y-3 border-t border-dashed border-border pt-4">
                 <div>
                   <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    Lesson Learned
+                    The Lesson
                   </span>
                   <p className="mt-1 text-[14px] leading-relaxed text-foreground/85 italic">
                     "{milestone.lesson}"
@@ -3074,7 +3183,7 @@ function MilestoneCard({
                 </div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1.5 text-[12px] font-semibold">
                   <span className="h-2 w-2 rounded-full" style={{ background: milestone.color }} />
-                  Skill Unlocked: {milestone.skill}
+                  {milestone.skill}
                 </div>
               </div>
             </motion.div>
@@ -3082,7 +3191,7 @@ function MilestoneCard({
         </AnimatePresence>
 
         {/* tap hint */}
-        <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/60">
+            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/60">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {isOpen ? (
               <>
@@ -3094,7 +3203,7 @@ function MilestoneCard({
               </>
             )}
           </svg>
-          {isOpen ? "Tap to collapse" : "Tap to reveal lesson & skill"}
+              {isOpen ? "Tap to collapse" : "Tap to reveal the lesson"}
         </div>
       </div>
     </motion.div>
@@ -3147,14 +3256,17 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
         <Reveal delay={0.1}>
           <h2 className="mt-6 font-display text-[clamp(1.8rem,4vw,3.4rem)] leading-[0.98] tracking-[-0.035em]">
             I don't design screens.<br />
-            I design <span className="italic text-primary">confidence.</span>
+            I design <span className="italic text-primary">clarity</span>,
+            {" "}<span className="italic text-primary">trust</span>,
+            {" "}and <span className="italic text-primary">confidence</span>.
           </h2>
         </Reveal>
 
         <Reveal delay={0.2}>
           <p className="mx-auto mt-8 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
-            Whether it's a payment flow, an AI dashboard, or a marketplace platform,
-            my job is to help users make decisions faster — and help teams ship without arguing about pixels.
+            Open to product design, fintech, AI, and SaaS opportunities.
+            Whether it's a payment flow, an AI dashboard, or a growth-critical homepage —
+            my job is to help users make decisions faster and help teams ship with confidence.
           </p>
         </Reveal>
 
@@ -3168,7 +3280,7 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
                 className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
               >
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
-                bhupendrar255@gmail.com
+                Let's Build Something Meaningful
                 <span className="transition-transform group-hover:translate-x-0.5">→</span>
               </a>
               <CopyEmailButton />
