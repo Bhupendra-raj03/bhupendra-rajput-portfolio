@@ -24,6 +24,38 @@ import {
 
 export const Route = createFileRoute("/")({
   component: Portfolio,
+  head: () => ({
+    links: [
+      { rel: "canonical", href: "https://bhupendra-rajput-portfolio.lovable.app/" },
+    ],
+    meta: [
+      { property: "og:url", content: "https://bhupendra-rajput-portfolio.lovable.app/" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: "Bhupendra Rajput",
+          jobTitle: "UI/UX Designer",
+          description:
+            "UI/UX designer focused on fintech, AI products, and design systems.",
+          url: "https://bhupendra-rajput-portfolio.lovable.app/",
+          knowsAbout: [
+            "UI/UX Design",
+            "Fintech UX",
+            "AI Product Design",
+            "Design Systems",
+            "UX Strategy",
+          ],
+          sameAs: [
+            "https://www.linkedin.com/in/bhupendra-rajput",
+          ],
+        }),
+      },
+    ],
+  }),
 });
 
 /* ============================================================
@@ -384,7 +416,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-4 md:px-10 md:py-5">
         <div className="hidden items-center gap-2 md:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
-          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-muted-foreground/70">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
             Snake · Optional
           </span>
         </div>
@@ -563,7 +595,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
                   Swipe to play (optional)
                 </div>
               </div>
-              <div className="mt-5 hidden text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/60 md:block">
+              <div className="mt-5 hidden text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground md:block">
                 Move your cursor to play · Optional
               </div>
             </>
@@ -981,7 +1013,7 @@ function SceneWhyHire({ onView }: { onView: () => void }) {
         <Reveal>
           <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
             Why should you<br />
-            <span className="text-muted-foreground/60">actually</span>{" "}
+            <span className="text-muted-foreground">actually</span>{" "}
             <span className="relative inline-block">
               <span className="relative z-10">hire me?</span>
               <motion.span
@@ -1848,14 +1880,14 @@ function ProjectOverviewBento({ project }: { project: Project }) {
     <div className="-mx-5 -mt-5 rounded-tr-3xl bg-[#0A0A0C] p-5 pt-14 text-white md:-mx-7 md:-mt-7 md:p-8 md:pt-16">
       {/* Title */}
       <div className="flex flex-col gap-3">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/60">
+        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/80">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           Project Overview
         </div>
         <h3 className="font-display text-[clamp(1.9rem,3.6vw,3.1rem)] leading-[0.98] tracking-[-0.03em]">
           {project.brand}
         </h3>
-        <p className="max-w-xl text-[14px] leading-relaxed text-white/60">
+        <p className="max-w-xl text-[14px] leading-relaxed text-white/80">
           {o.subtitle}
         </p>
       </div>
@@ -1954,7 +1986,7 @@ function ProjectOverviewBento({ project }: { project: Project }) {
               key={g}
               className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:border-white/20"
             >
-              <div className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/[0.06] text-[10px] font-semibold text-white/60">
+              <div className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/[0.06] text-[10px] font-semibold text-white/80">
                 {String(i + 1).padStart(2, "0")}
               </div>
               <div className="text-[13.5px] leading-snug text-white/85">{g}</div>
@@ -1982,7 +2014,7 @@ function ProjectOverviewBento({ project }: { project: Project }) {
               <div className="font-display text-[clamp(1.6rem,3vw,2.2rem)] leading-none tracking-[-0.03em] text-white">
                 {m.value}
               </div>
-              <div className="mt-2 text-[11px] uppercase tracking-[0.16em] text-white/50">
+              <div className="mt-2 text-[11px] uppercase tracking-[0.16em] text-white/80">
                 {m.label}
               </div>
             </div>
@@ -2025,7 +2057,7 @@ function BentoCard({
         </div>
       )}
       {hint && (
-        <div className="mt-1 text-[12px] text-white/50">{hint}</div>
+        <div className="mt-1 text-[12px] text-white/80">{hint}</div>
       )}
       {chips && (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -2709,7 +2741,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
 
                     {/* Bottom row: label + arrow */}
                     <div className="relative mt-5 flex items-center justify-between pl-1">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                         {p.linkedProject ? "Linked Project" : "Design Principle"}
                       </span>
                       <span
@@ -2942,7 +2974,7 @@ function SceneTimeline({ onView }: { onView: () => void }) {
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
             What each project<br />
-            <span className="text-muted-foreground/60">actually taught me.</span>
+            <span className="text-muted-foreground">actually taught me.</span>
           </h2>
         </Reveal>
 
@@ -3174,7 +3206,7 @@ function MilestoneCard({
         </AnimatePresence>
 
         {/* tap hint */}
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/60">
+            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {isOpen ? (
               <>
