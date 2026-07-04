@@ -556,17 +556,21 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
             Enter the Portfolio
             <span>→</span>
           </button>
-          <div className="pointer-events-none mt-5 flex justify-center md:hidden">
-            <div
-              className="inline-flex items-center gap-2 rounded-full border border-indigo-200/70 bg-white/85 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-indigo-600 shadow-[0_10px_30px_-15px_rgba(79,70,229,0.55)] backdrop-blur animate-pulse-glow"
-            >
-              <span className="text-base leading-none">👆</span>
-              Drag anywhere to play · Feed the snake
-            </div>
-          </div>
-          <div className="mt-5 hidden text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/80 md:block">
-            Move your cursor · Feed the snake · Enjoy
-          </div>
+          {hintVisible && (
+            <>
+              <div className="pointer-events-none mt-5 flex justify-center md:hidden">
+                <div
+                  className="inline-flex items-center gap-2 rounded-full border border-indigo-200/70 bg-white/80 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-indigo-600/90 shadow-[0_10px_30px_-15px_rgba(79,70,229,0.4)] backdrop-blur"
+                >
+                  <span className="text-sm leading-none">👆</span>
+                  Swipe to play (optional)
+                </div>
+              </div>
+              <div className="mt-5 hidden text-[10px] font-medium uppercase tracking-[0.28em] text-muted-foreground/60 md:block">
+                Move your cursor to play · Optional
+              </div>
+            </>
+          )}
         </div>
       </div>
 
