@@ -2881,38 +2881,38 @@ function AdventureBadge({ icon, color }: { icon: ReactNode; color: string }) {
 
 const MILESTONES = [
   {
-    id: "fundamentals",
-    title: "Learning Design Fundamentals",
-    story: "Started by obsessing over spacing, hierarchy, and why some apps just feel right. Spent months deconstructing interfaces instead of just copying them.",
-    lesson: "Good design is invisible. If users notice the interface, you've already lost.",
-    skill: "Visual Discipline",
+    id: "lesson-01",
+    title: "Good UX reduces anxiety.",
+    story: "Designing OneTap taught me that in fintech the interface is not the product — the feeling of safety is. Users hesitate at confirm screens because we hand them ambiguity dressed as buttons.",
+    lesson: "Every payment screen is a trust screen. Remove the ambiguity and you remove the anxiety.",
+    skill: "Learned through OneTap",
     color: "#4F46E5",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+        <path d="M20 7L9 18l-5-5" />
       </svg>
     ),
   },
   {
-    id: "ai-experiences",
-    title: "Designing AI Experiences",
-    story: "Joined Engineer Sahab Education as an intern and faced my first challenge: dashboards that present AI-generated data without overwhelming users.",
-    lesson: "AI needs a translator. The interface is that translator between machine power and human understanding.",
-    skill: "AI Interface Thinking",
+    id: "lesson-02",
+    title: "Users need clarity more than features.",
+    story: "PropFlo AI is packed with capability — CRM, marketing automation, inventory, AI. But visitors don't buy capability; they buy comprehension. My job was to slow the page down so they could speed up.",
+    lesson: "A feature nobody understands is worth less than a feature nobody has. Ship clarity first.",
+    skill: "Learned through PropFlo AI",
     color: "#00D4FF",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
-        <path d="M9 22h6" />
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6l3 2" />
       </svg>
     ),
   },
   {
-    id: "skillnest",
-    title: "Product Thinking Through SkillNest",
-    story: "Built a workshop discovery platform from scratch. Realized users don't browse categories — they hunt for outcomes. Rebuilt the entire IA around intent.",
-    lesson: "Users don't care about your taxonomy. They care about solving their problem in the fastest way possible.",
-    skill: "Strategic IA",
+    id: "lesson-03",
+    title: "Trust is a design problem.",
+    story: "LUCA Plus is a real fintech product. The hardest question wasn't 'what should this page say?' — it was 'why should anyone believe it?'. Trust doesn't come from copy alone; it comes from hierarchy, tone, and restraint.",
+    lesson: "In finance, credibility beats creativity. Design the trust signal, then the value proposition.",
+    skill: "Learned through LUCA Plus",
     color: "#FF6B6B",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -2921,60 +2921,15 @@ const MILESTONES = [
     ),
   },
   {
-    id: "onetap",
-    title: "Fintech UX Through OneTap",
-    story: "Designed a payment flow where a single tap completes a transaction. Learned that in fintech, every millisecond of friction costs trust.",
-    lesson: "In money, clarity beats creativity. Users need to feel safe before they feel delighted.",
-    skill: "Fintech UX Intuition",
-    color: "#10B981",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <line x1="2" y1="10" x2="22" y2="10" />
-      </svg>
-    ),
-  },
-  {
-    id: "averybit",
-    title: "Real-World Product Design at Averybit",
-    story: "Stepped into a product design role and discovered the gap between portfolio-perfect and production-ready. Learned to design for constraints.",
-    lesson: "The best design is the one that ships. Perfection is the enemy of impact.",
-    skill: "Production Craft",
-    color: "#8B5CF6",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-        <line x1="12" y1="22.08" x2="12" y2="12" />
-      </svg>
-    ),
-  },
-  {
-    id: "luca",
-    title: "Live Fintech Experience Through LUCA Plus",
-    story: "Redesigned a homepage for a live fintech product. The founder needed their story told in 15 seconds. I made every word and every pixel earn its place.",
-    lesson: "For founders, the homepage is the pitch deck. For users, it's the first handshake.",
-    skill: "Marketing UX",
+    id: "lesson-04",
+    title: "Business goals and user needs must coexist.",
+    story: "At Averybit Solutions, I stopped defending 'good UX' in isolation. The right design is the one that moves a metric a stakeholder cares about while making a user's life easier — not one or the other.",
+    lesson: "Design isn't user-first or business-first. It's the search for the answer that serves both.",
+    skill: "Learned at Averybit Solutions",
     color: "#F59E0B",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 6v6l4 2" />
-      </svg>
-    ),
-  },
-  {
-    id: "propflop",
-    title: "Real-World Product Design at PropFlo",
-    story: "Redesigned the homepage for a live real estate CRM platform. The challenge was turning a feature-heavy product into a story visitors could understand in seconds.",
-    lesson: "Complex products don't need complex explanations. Hierarchy, trust, and progressive disclosure turn overwhelming into approachable.",
-    skill: "SaaS Homepage Design",
-    color: "#EC4899",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9z" />
-        <path d="M12 8v8" />
-        <path d="M8 12h8" />
+        <path d="M3 12h4l3-8 4 16 3-8h4" />
       </svg>
     ),
   },
