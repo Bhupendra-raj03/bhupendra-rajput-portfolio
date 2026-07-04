@@ -380,28 +380,25 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
       }}
     >
 
-      {/* HUD */}
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 md:px-10">
-        <div className="flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            Snake · Warm-up
+      {/* HUD — compact, unobtrusive */}
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-4 md:px-10 md:py-5">
+        <div className="hidden items-center gap-2 md:flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)] animate-pulse-glow" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.28em] text-muted-foreground/70">
+            Snake · Optional
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-[10.5px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
-            Score
-          </span>
+        <div className="ml-auto flex items-center gap-2 opacity-70">
           <span
-            className="font-mono text-[13px] font-semibold tabular-nums text-foreground"
-            style={{ minWidth: 54, textAlign: "right" }}
+            className="font-mono text-[11px] font-medium tabular-nums text-muted-foreground"
+            style={{ minWidth: 48, textAlign: "right" }}
           >
             {String(score).padStart(5, "0")}
           </span>
           <button
             onClick={() => setPaused((p) => !p)}
             aria-label={paused ? "Resume snake" : "Pause snake"}
-            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white/80 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-white"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border bg-white/70 text-foreground/80 shadow-sm backdrop-blur transition-colors hover:bg-white"
           >
             {paused ? (
               <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><path d="M0 0l10 6-10 6V0z"/></svg>
