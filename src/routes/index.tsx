@@ -973,7 +973,7 @@ function SceneWhyHire({ onView }: { onView: () => void }) {
   return (
     <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative py-10 md:py-14">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-        <SceneLabel n="02" title="Scene Two — Why Hire Me" />
+        <SceneLabel n="02" title="Why Hire Me" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
             Why should you<br />
