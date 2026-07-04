@@ -2958,11 +2958,11 @@ function SceneTimeline({ onView }: { onView: () => void }) {
       </div>
 
       <div className="relative mx-auto max-w-[1200px] px-6 md:px-10">
-        <SceneLabel n="06" title="Journey So Far" />
+        <SceneLabel n="06" title="Design Lessons" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
-            Every milestone is a lesson.<br />
-            <span className="text-muted-foreground/60">Follow the path to see how I grew.</span>
+            What each project<br />
+            <span className="text-muted-foreground/60">actually taught me.</span>
           </h2>
         </Reveal>
 
@@ -3194,7 +3194,7 @@ function MilestoneCard({
         </AnimatePresence>
 
         {/* tap hint */}
-        <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/60">
+            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/60">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             {isOpen ? (
               <>
@@ -3206,7 +3206,7 @@ function MilestoneCard({
               </>
             )}
           </svg>
-          {isOpen ? "Tap to collapse" : "Tap to reveal lesson & skill"}
+              {isOpen ? "Tap to collapse" : "Tap to reveal the lesson"}
         </div>
       </div>
     </motion.div>
