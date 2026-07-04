@@ -1606,23 +1606,46 @@ function SceneProjects({ onView }: { onView: () => void }) {
           </Reveal>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Real Project — Live
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-border bg-muted/40 px-3 py-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)]" />
-            Concept Project — Self-initiated
-          </span>
+        {/* REAL PRODUCTS — headlined and visually stronger */}
+        <div className="mt-10">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
+              Real Products · Live
+            </span>
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              Shipped for clients
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {PROJECTS.filter((p) => p.kind === "real").map((p, i) => (
+              <Reveal key={p.id} delay={i * 0.06}>
+                <ProjectPosterLarge project={p} onOpen={() => setActive(p)} />
+              </Reveal>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {[...PROJECTS.filter((p) => p.kind === "real"), ...PROJECTS.filter((p) => p.kind === "concept")].map((p, i) => (
-            <Reveal key={p.id} delay={i * 0.06}>
-              <ProjectPoster project={p} onOpen={() => setActive(p)} />
-            </Reveal>
-          ))}
+        {/* CONCEPT PROJECTS — clearly distinguished, secondary weight */}
+        <div className="mt-14">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-dashed border-primary/40 bg-primary/5 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--primary)]" />
+              Concept Projects · Self-initiated
+            </span>
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              How I think end-to-end
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2">
+            {PROJECTS.filter((p) => p.kind === "concept").map((p, i) => (
+              <Reveal key={p.id} delay={i * 0.06}>
+                <ProjectPosterConcept project={p} onOpen={() => setActive(p)} />
+              </Reveal>
+            ))}
+          </div>
         </div>
 
         <div className="mt-10 flex justify-center">
