@@ -771,6 +771,24 @@ function SceneHero({ onView }: { onView: () => void }) {
             </div>
           </Reveal>
 
+          <Reveal delay={0.5}>
+            <div className="mt-6 max-w-[62ch] rounded-2xl border border-border bg-white/70 p-4 text-[13.5px] leading-relaxed text-foreground/85 shadow-[0_1px_0_rgba(17,24,39,0.04)] backdrop-blur">
+              <div className="mb-1 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
+                Currently
+              </div>
+              <p>
+                <span className="font-semibold text-foreground">UI/UX Designer</span> at{" "}
+                <span className="font-semibold text-foreground">Averybit Solutions</span> · Designing
+                Fintech, AI &amp; SaaS product experiences.
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                Live product work on <span className="font-medium text-foreground">LUCA Plus</span> and{" "}
+                <span className="font-medium text-foreground">PropFlo AI</span>.
+              </p>
+            </div>
+          </Reveal>
+
           <Reveal delay={0.55}>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <MagneticButton href="#projects" primary>
