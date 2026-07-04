@@ -633,7 +633,7 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
             <a
               key={it.id}
               href={`#${it.id}`}
-              className={`relative rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+              className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
                 active === it.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -654,7 +654,7 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
         <a
           href={cvAsset.url}
           download="Bhupendra_Rajput_UI_UX_Designer.pdf"
-          className="ml-1 rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
+          className="ml-1 whitespace-nowrap rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
         >
           Download CV ↓
         </a>
