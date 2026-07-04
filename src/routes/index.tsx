@@ -1061,7 +1061,7 @@ function SceneStoryboard({ onView }: { onView: () => void }) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
           <div className="md:col-span-4">
-            <SceneLabel n="03" title="Scene Three — Inside My Process" />
+            <SceneLabel n="03" title="Inside My Process" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
                 A four-frame<br />comic strip<br />for every product.
@@ -1568,7 +1568,7 @@ function SceneProjects({ onView }: { onView: () => void }) {
       className="relative py-10 md:py-14"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <SceneLabel n="04" title="Scene Four — Selected Work" />
+        <SceneLabel n="04" title="Selected Work" />
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
           <Reveal>
             <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
@@ -2456,7 +2456,7 @@ function SceneProblems({ onView }: { onView: () => void }) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4">
-            <SceneLabel n="05" title="Scene Five — Problems" />
+            <SceneLabel n="05" title="Problems I Love Solving" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.035em]">
                 Problems<br />I love solving.
@@ -2840,7 +2840,7 @@ function SceneTimeline({ onView }: { onView: () => void }) {
       </div>
 
       <div className="relative mx-auto max-w-[1200px] px-6 md:px-10">
-        <SceneLabel n="06" title="The Journey So Far" />
+        <SceneLabel n="06" title="Journey So Far" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
             Every milestone is a lesson.<br />
