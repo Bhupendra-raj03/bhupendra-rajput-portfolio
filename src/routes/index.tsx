@@ -597,7 +597,7 @@ const NAV_ITEMS = [
   { id: "why", label: "Why Me" },
   { id: "storyboard", label: "Process" },
   { id: "projects", label: "Work" },
-  { id: "problems", label: "Problem Wall" },
+  { id: "problems", label: "Problems" },
   { id: "timeline", label: "Lessons" },
   { id: "contact", label: "Contact" },
 ];
@@ -633,7 +633,7 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
             <a
               key={it.id}
               href={`#${it.id}`}
-              className={`relative rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+              className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
                 active === it.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -654,7 +654,7 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
         <a
           href={cvAsset.url}
           download="Bhupendra_Rajput_UI_UX_Designer.pdf"
-          className="ml-1 rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
+          className="ml-1 whitespace-nowrap rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
         >
           Download CV ↓
         </a>
@@ -722,7 +722,7 @@ function SceneHero({ onView }: { onView: () => void }) {
     <section
       id="hero"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative min-h-[85vh] overflow-hidden pt-24 md:pt-28"
+      className="relative overflow-hidden pt-24 md:pt-28 lg:min-h-[85vh]"
     >
       <div className="absolute inset-0 grid-bg opacity-70" aria-hidden />
       <div
@@ -916,10 +916,10 @@ function ProfileCard() {
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-foreground backdrop-blur">
+          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground backdrop-blur lg:left-4 lg:top-4 lg:px-3 lg:text-[11px] lg:tracking-widest">
             Product Designer
           </span>
-          <span className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-foreground backdrop-blur">
+          <span className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-medium text-foreground backdrop-blur lg:right-4 lg:top-4 lg:bottom-auto lg:px-3 lg:text-[11px]">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
             Open to roles
           </span>
