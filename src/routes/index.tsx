@@ -2619,15 +2619,15 @@ function SceneProblems({ onView }: { onView: () => void }) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4">
-            <SceneLabel n="05" title="Problems I Love Solving" />
+            <SceneLabel n="05" title="The Problem Wall" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.035em]">
-                Problems<br />I love solving.
+                The problems<br />behind the pixels.
               </h2>
             </Reveal>
             <Reveal delay={0.15}>
               <p className="mt-6 max-w-sm text-[15px] leading-relaxed text-muted-foreground">
-                The best products aren't defined by features. They're defined by the problems they solve. Explore the challenges I've worked on across fintech, AI, marketplace, and digital products.
+                Every project on this site started as a problem on a wall — before it became a screen. These are the ones that shaped how I design.
               </p>
             </Reveal>
             <Reveal delay={0.25}>
