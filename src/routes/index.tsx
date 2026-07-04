@@ -598,10 +598,10 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 const NAV_ITEMS = [
   { id: "hero", label: "Intro" },
   { id: "why", label: "Why Me" },
-  { id: "storyboard", label: "How I Think" },
+  { id: "storyboard", label: "Process" },
   { id: "projects", label: "Work" },
-  { id: "problems", label: "Problems" },
-  { id: "timeline", label: "Journey" },
+  { id: "problems", label: "Problem Wall" },
+  { id: "timeline", label: "Lessons" },
   { id: "contact", label: "Contact" },
 ];
 
