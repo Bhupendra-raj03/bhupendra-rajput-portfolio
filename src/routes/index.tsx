@@ -1032,7 +1032,8 @@ function SceneWhyMatter({ onView }: { onView: () => void }) {
     {
       category: "Building Trust",
       project: "OneTap",
-      href: "#onetap",
+      href: "https://www.behance.net/gallery/243931823/One-Tap-Payment-First-UPI-Experience",
+      linkLabel: "View case study",
       problem:
         "People abandon payments the moment a screen feels uncertain. OneTap explores how a checkout can feel safe in the first two seconds — before a user reads a single word.",
       focus:
@@ -1045,7 +1046,8 @@ function SceneWhyMatter({ onView }: { onView: () => void }) {
     {
       category: "Simplifying Complexity",
       project: "PropFlo AI",
-      href: "#propflop",
+      href: "https://www.propflo.ai/",
+      linkLabel: "View live project",
       problem:
         "Real-estate CRMs bury sales teams under dashboards, filters, and modals. PropFlo AI asks what the workflow looks like when AI does the busywork and the human keeps the judgement.",
       focus:
@@ -1058,7 +1060,8 @@ function SceneWhyMatter({ onView }: { onView: () => void }) {
     {
       category: "Creating Clarity",
       project: "LUCA Plus",
-      href: "#luca",
+      href: "https://www.lucaplus.com/",
+      linkLabel: "View live project",
       problem:
         "Finance products fail when a user can't answer 'what is this number, and what do I do about it?'. LUCA Plus is about making invoices, cashflow, and compliance legible to non-accountants.",
       focus:
@@ -1071,7 +1074,8 @@ function SceneWhyMatter({ onView }: { onView: () => void }) {
     {
       category: "Improving Discovery",
       project: "SkillNest",
-      href: "#skillnest",
+      href: "https://www.behance.net/gallery/249173749/SkillNest-Workshop-Booking-App-Remake",
+      linkLabel: "View case study",
       problem:
         "Learning marketplaces drown users in courses no one finishes. SkillNest explores how discovery, intent, and progress can be designed as one continuous loop instead of three disconnected tabs.",
       focus:
@@ -1135,6 +1139,7 @@ function WhyMatterCard({
   category,
   project,
   href,
+  linkLabel,
   problem,
   focus,
   lesson,
@@ -1144,6 +1149,7 @@ function WhyMatterCard({
   category: string;
   project: string;
   href: string;
+  linkLabel: string;
   problem: string;
   focus: string;
   lesson: string;
@@ -1151,9 +1157,15 @@ function WhyMatterCard({
   accent: string;
 }) {
   const isLive = tag.toLowerCase().includes("live");
+  const isExternal = href.startsWith("http");
+  const externalProps = isExternal
+    ? { target: "_blank" as const, rel: "noopener noreferrer" as const }
+    : {};
   return (
     <motion.a
       href={href}
+      {...externalProps}
+      aria-label={`${project}: ${linkLabel}${isExternal ? " (opens in new tab)" : ""}`}
       initial={false}
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
@@ -1234,12 +1246,12 @@ function WhyMatterCard({
           className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-foreground/70 transition-colors duration-300 group-hover:text-foreground"
           style={{ color: undefined }}
         >
-          View case study
+          {linkLabel}
           <span
             aria-hidden
             className="inline-block translate-x-0 transition-transform duration-300 group-hover:translate-x-1"
           >
-            →
+            {isExternal ? "↗" : "→"}
           </span>
         </span>
       </div>
