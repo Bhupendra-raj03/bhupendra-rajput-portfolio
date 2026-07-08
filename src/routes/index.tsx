@@ -176,7 +176,7 @@ function PortfolioInner({
       <main>
         <SceneHero onView={() => markVisited("hero")} />
         <SceneProjects onView={() => markVisited("projects")} />
-        <SceneWorkingWithMe onView={() => markVisited("workingwith")} />
+        <SceneWhyMatter onView={() => markVisited("why-matter")} />
         <SceneAbout onView={() => markVisited("about")} />
         <SceneWhyHire onView={() => markVisited("why")} />
         <SceneStoryboard onView={() => markVisited("storyboard")} />
