@@ -678,7 +678,8 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
           ))}
         </div>
         <span className="mx-1 hidden items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground md:inline-flex">
-          🐍 <span className="tabular-nums text-foreground">{4 + visitedCount * 2}</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
+          <span className="text-foreground">Open to roles</span>
         </span>
         <a
           href={cvAsset.url}
