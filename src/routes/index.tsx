@@ -1032,7 +1032,8 @@ function SceneWhyMatter({ onView }: { onView: () => void }) {
     {
       category: "Building Trust",
       project: "OneTap",
-      href: "#onetap",
+      href: "https://www.behance.net/gallery/243931823/One-Tap-Payment-First-UPI-Experience",
+      linkLabel: "View case study",
       problem:
         "People abandon payments the moment a screen feels uncertain. OneTap explores how a checkout can feel safe in the first two seconds — before a user reads a single word.",
       focus:
@@ -1045,7 +1046,8 @@ function SceneWhyMatter({ onView }: { onView: () => void }) {
     {
       category: "Simplifying Complexity",
       project: "PropFlo AI",
-      href: "#propflop",
+      href: "https://www.propflo.ai/",
+      linkLabel: "View live project",
       problem:
         "Real-estate CRMs bury sales teams under dashboards, filters, and modals. PropFlo AI asks what the workflow looks like when AI does the busywork and the human keeps the judgement.",
       focus:
@@ -1058,7 +1060,8 @@ function SceneWhyMatter({ onView }: { onView: () => void }) {
     {
       category: "Creating Clarity",
       project: "LUCA Plus",
-      href: "#luca",
+      href: "https://www.lucaplus.com/",
+      linkLabel: "View live project",
       problem:
         "Finance products fail when a user can't answer 'what is this number, and what do I do about it?'. LUCA Plus is about making invoices, cashflow, and compliance legible to non-accountants.",
       focus:
@@ -1071,7 +1074,8 @@ function SceneWhyMatter({ onView }: { onView: () => void }) {
     {
       category: "Improving Discovery",
       project: "SkillNest",
-      href: "#skillnest",
+      href: "https://www.behance.net/gallery/249173749/SkillNest-Workshop-Booking-App-Remake",
+      linkLabel: "View case study",
       problem:
         "Learning marketplaces drown users in courses no one finishes. SkillNest explores how discovery, intent, and progress can be designed as one continuous loop instead of three disconnected tabs.",
       focus:
