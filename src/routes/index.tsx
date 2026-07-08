@@ -663,7 +663,7 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
           </span>
           <span className="text-[13px] font-semibold tracking-tight">Bhupendra</span>
         </a>
-        <div className="hidden md:flex items-center gap-0.5">
+        <div className="hidden lg:flex items-center gap-0.5">
           {NAV_ITEMS.slice(1, -1).map((it) => (
             <a
               key={it.id}
@@ -683,7 +683,7 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
             </a>
           ))}
         </div>
-        <span className="mx-1 hidden items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground md:inline-flex">
+        <span className="mx-1 hidden items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground xl:inline-flex">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
           <span className="text-foreground">Open to roles</span>
         </span>
