@@ -1769,10 +1769,10 @@ function SceneProjects({ onView }: { onView: () => void }) {
     <section
       id="projects"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative border-t border-border py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <SceneLabel n="04" title="Selected Work" />
+        <SceneLabel n="02" title="Selected Work" />
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
           <Reveal>
             <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
