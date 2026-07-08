@@ -3302,42 +3302,47 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
 
         <Reveal delay={0.1}>
           <h2 className="mt-6 font-display text-[clamp(1.8rem,4vw,3.4rem)] leading-[0.98] tracking-[-0.035em]">
-            I don't design screens.<br />
-            I design <span className="italic text-primary">clarity</span>,
-            {" "}<span className="italic text-primary">trust</span>,
-            {" "}and <span className="italic text-primary">confidence</span>.
+            Let's build products <br />
+            people <span className="italic text-primary">love using</span>.
           </h2>
         </Reveal>
 
         <Reveal delay={0.2}>
           <p className="mx-auto mt-8 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
-            Open to product design, fintech, AI, and SaaS opportunities.
-            Whether it's a payment flow, an AI dashboard, or a growth-critical homepage —
-            my job is to help users make decisions faster and help teams ship with confidence.
+            Whether it's simplifying fintech experiences, designing AI-powered
+            products, or shaping scalable systems — I'm always up for solving
+            meaningful product challenges. Open to full-time and contract roles.
           </p>
         </Reveal>
 
         <Reveal delay={0.3}>
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-            <div className="flex items-center gap-3">
-              <a
-                href="https://mail.google.com/mail/?view=cm&fs=1&to=bhupendrar255@gmail.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
-              >
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
-                Let's Build Something Meaningful
-                <span className="transition-transform group-hover:translate-x-0.5">→</span>
-              </a>
-              <CopyEmailButton />
-            </div>
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
             <a
-              href="#hero"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=bhupendrar255@gmail.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
+              Let's Connect
+              <span className="transition-transform group-hover:translate-x-0.5">→</span>
+            </a>
+            <a
+              href={cvAsset.url}
+              download="Bhupendra_Rajput_UI_UX_Designer.pdf"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-4 text-sm font-semibold text-foreground hover:bg-muted"
             >
-              ↑ Back to top
+              View Resume ↓
             </a>
+            <a
+              href="https://www.linkedin.com/in/bhupendra-rajput-4872902b3/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-4 text-sm font-semibold text-foreground hover:bg-muted"
+            >
+              LinkedIn ↗
+            </a>
+            <CopyEmailButton />
           </div>
         </Reveal>
 
