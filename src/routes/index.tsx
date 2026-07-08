@@ -1139,6 +1139,7 @@ function WhyMatterCard({
   category,
   project,
   href,
+  linkLabel,
   problem,
   focus,
   lesson,
@@ -1148,6 +1149,7 @@ function WhyMatterCard({
   category: string;
   project: string;
   href: string;
+  linkLabel: string;
   problem: string;
   focus: string;
   lesson: string;
@@ -1155,9 +1157,15 @@ function WhyMatterCard({
   accent: string;
 }) {
   const isLive = tag.toLowerCase().includes("live");
+  const isExternal = href.startsWith("http");
+  const externalProps = isExternal
+    ? { target: "_blank" as const, rel: "noopener noreferrer" as const }
+    : {};
   return (
     <motion.a
       href={href}
+      {...externalProps}
+      aria-label={`${project}: ${linkLabel}${isExternal ? " (opens in new tab)" : ""}`}
       initial={false}
       whileHover={{ y: -4 }}
       transition={{ type: "spring", stiffness: 260, damping: 24 }}
