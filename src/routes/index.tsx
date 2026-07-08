@@ -834,8 +834,8 @@ function SceneHero({ onView }: { onView: () => void }) {
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
             {[
               { k: "Experience", v: "1+ Year" },
-              { k: "Role", v: "UI/UX Designer" },
-              { k: "Location", v: "India" },
+              { k: "Previously", v: "Averybit Solutions" },
+              { k: "Location", v: "Indore, India" },
               { k: "Availability", v: "Open to roles" },
               { k: "Focus", v: "Fintech · AI · SaaS" },
               { k: "Tools", v: "Figma · FigJam · AI" },
