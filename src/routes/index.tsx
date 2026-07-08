@@ -175,11 +175,13 @@ function PortfolioInner({
       <TopNav visitedCount={visited.size} />
       <main>
         <SceneHero onView={() => markVisited("hero")} />
+        <SceneAbout onView={() => markVisited("about")} />
         <SceneWhyHire onView={() => markVisited("why")} />
         <SceneStoryboard onView={() => markVisited("storyboard")} />
         <SceneProjects onView={() => markVisited("projects")} />
         <SceneProblems onView={() => markVisited("problems")} />
         <SceneTimeline onView={() => markVisited("timeline")} />
+        <SceneTools onView={() => markVisited("tools")} />
         <SceneCore unlocked={visited.has("projects")} />
       </main>
       <Footer />
