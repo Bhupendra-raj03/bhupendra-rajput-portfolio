@@ -3123,7 +3123,7 @@ function SceneTimeline({ onView }: { onView: () => void }) {
     <section
       id="timeline"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative overflow-hidden py-10 md:py-14"
+      className="relative overflow-hidden border-t border-border py-20 md:py-28"
     >
       {/* subtle adventure map background texture */}
       <div className="absolute inset-0 opacity-[0.03]" aria-hidden>
