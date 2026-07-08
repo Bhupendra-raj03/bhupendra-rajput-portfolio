@@ -176,7 +176,7 @@ function PortfolioInner({
       <main>
         <SceneHero onView={() => markVisited("hero")} />
         <SceneProjects onView={() => markVisited("projects")} />
-        <SceneWorkingWithMe onView={() => markVisited("workingwith")} />
+        <SceneWhyMatter onView={() => markVisited("why-matter")} />
         <SceneAbout onView={() => markVisited("about")} />
         <SceneWhyHire onView={() => markVisited("why")} />
         <SceneStoryboard onView={() => markVisited("storyboard")} />
@@ -627,7 +627,7 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 const NAV_ITEMS = [
   { id: "hero", label: "Intro" },
   { id: "projects", label: "Work" },
-  { id: "workingwith", label: "Working" },
+  { id: "why-matter", label: "Focus" },
   { id: "about", label: "About" },
   { id: "why", label: "Why Me" },
   { id: "storyboard", label: "Process" },
@@ -1024,84 +1024,226 @@ function SceneAbout({ onView }: { onView: () => void }) {
 }
 
 /* ============================================================
-   WORKING WITH ME — how I collaborate, decide, validate, ship
+   WHY THESE PROBLEMS MATTER — editorial strategy overview
    ============================================================ */
-function SceneWorkingWithMe({ onView }: { onView: () => void }) {
+function SceneWhyMatter({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
-  const pillars = [
+  const problems = [
     {
-      k: "Approach",
-      title: "Start with the product problem, not the screen.",
-      body: "I unpack the business goal, the user friction, and the constraint before I open Figma. Screens come after the story is clear.",
+      category: "Building Trust",
+      project: "OneTap",
+      href: "#onetap",
+      problem:
+        "People abandon payments the moment a screen feels uncertain. OneTap explores how a checkout can feel safe in the first two seconds — before a user reads a single word.",
+      focus:
+        "Reducing cognitive load at the exact moment money moves — hierarchy, confirmations, and micro-signals that quietly earn trust.",
+      lesson:
+        "Trust is not a badge. It's the sum of a hundred small decisions the user never consciously notices.",
+      tag: "Concept Project",
+      accent: "#2563EB", // blue — trust
     },
     {
-      k: "Collaboration",
-      title: "Design in the open with PMs and engineers.",
-      body: "I share early, ugly work in Slack and FigJam. Faster loops, fewer surprises at handoff, and better decisions on the trade-offs that matter.",
+      category: "Simplifying Complexity",
+      project: "PropFlo AI",
+      href: "#propflop",
+      problem:
+        "Real-estate CRMs bury sales teams under dashboards, filters, and modals. PropFlo AI asks what the workflow looks like when AI does the busywork and the human keeps the judgement.",
+      focus:
+        "Turning a dense enterprise product into a calm daily surface — one primary action per screen, everything else earns its place.",
+      lesson:
+        "Complexity isn't removed by hiding features. It's removed by deciding what the user is here to do next.",
+      tag: "Live Project",
+      accent: "#7C3AED", // violet — intelligence
     },
     {
-      k: "Validation",
-      title: "Small tests beat long debates.",
-      body: "Lightweight interviews, click tests, and prototype walkthroughs — enough signal to move confidently without stalling the roadmap.",
+      category: "Creating Clarity",
+      project: "LUCA Plus",
+      href: "#luca",
+      problem:
+        "Finance products fail when a user can't answer 'what is this number, and what do I do about it?'. LUCA Plus is about making invoices, cashflow, and compliance legible to non-accountants.",
+      focus:
+        "Information hierarchy over decoration — plain-language labels, honest empty states, and progressive disclosure of the scary bits.",
+      lesson:
+        "Clarity is a feature. If the user has to re-read a screen, the design has already failed.",
+      tag: "Live Project",
+      accent: "#0F766E", // teal — finance clarity
     },
     {
-      k: "Developer handoff",
-      title: "Files engineers can actually ship from.",
-      body: "Tokenised components, real states, spacing that maps to the codebase. I stay close through build and QA — design isn't done at handoff.",
-    },
-    {
-      k: "Decisions",
-      title: "Every pixel has a reason I can defend.",
-      body: "I write the rationale next to the file. Anyone reviewing the work should understand the why in under a minute — recruiter, PM, or CTO.",
-    },
-    {
-      k: "Business lens",
-      title: "Design for conversion, retention, and trust.",
-      body: "Fintech and SaaS work taught me to tie design decisions to outcomes — activation, comprehension, cost of a support ticket, time to first value.",
+      category: "Improving Discovery",
+      project: "SkillNest",
+      href: "#skillnest",
+      problem:
+        "Learning marketplaces drown users in courses no one finishes. SkillNest explores how discovery, intent, and progress can be designed as one continuous loop instead of three disconnected tabs.",
+      focus:
+        "Designing for the second visit, not just the first — surfacing the right next step so momentum doesn't leak between sessions.",
+      lesson:
+        "Discovery isn't a search bar. It's the product remembering who the user was yesterday.",
+      tag: "Concept Project",
+      accent: "#DB2777", // pink — discovery / marketplace
     },
   ];
 
   return (
     <section
-      id="workingwith"
+      id="why-matter"
       ref={ref as React.RefObject<HTMLElement>}
       className="relative border-t border-border py-20 md:py-28"
     >
-      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <SceneLabel n="03" title="Working With Me" />
-        <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-12">
+      <div className="mx-auto max-w-[1280px] px-6 md:px-10">
+        <SceneLabel n="03" title="Why These Problems Matter" />
+
+        <div className="grid grid-cols-1 items-end gap-8 md:grid-cols-12">
           <Reveal className="md:col-span-8">
-            <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
-              What it's like to hand me a product problem.
+            <h2 className="font-display text-[clamp(1.8rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.03em]">
+              Four products.<br />
+              <span className="text-muted-foreground">Four product problems worth designing for.</span>
             </h2>
           </Reveal>
           <Reveal delay={0.15} className="md:col-span-4 md:justify-self-end">
-            <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:text-right">
-              Six things a hiring manager, PM, or engineer can expect in the first two weeks of working with me.
+            <p className="max-w-sm text-[15px] leading-relaxed text-muted-foreground md:text-right">
+              A strategic view of the portfolio — not what I designed, but why each of these problems mattered enough to spend months on.
             </p>
           </Reveal>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
-          {pillars.map((p, i) => (
-            <Reveal key={p.k} delay={0.05 * i}>
-              <article className="flex h-full flex-col gap-3 bg-white p-6 md:p-7">
-                <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
-                  {p.k}
-                </div>
-                <h3 className="font-display text-[19px] leading-[1.15] tracking-[-0.02em] text-foreground">
-                  {p.title}
-                </h3>
-                <p className="text-[14px] leading-relaxed text-muted-foreground">
-                  {p.body}
-                </p>
-              </article>
+        <div className="mt-12 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-2 md:gap-6">
+          {problems.map((p, i) => (
+            <Reveal key={p.project} delay={0.06 * i}>
+              <WhyMatterCard {...p} />
             </Reveal>
           ))}
         </div>
+
+        <Reveal delay={0.2}>
+          <div className="mx-auto mt-20 max-w-2xl text-center md:mt-28">
+            <div className="mx-auto mb-6 h-px w-12 bg-border" />
+            <p className="font-display text-[clamp(1.4rem,2.4vw,2.1rem)] leading-[1.15] tracking-[-0.03em] text-foreground">
+              Different industries. Different products.<br />
+              <span className="text-muted-foreground">The same mindset.</span>
+            </p>
+            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+              Whether I'm designing for fintech, AI, SaaS, or marketplaces, I'm motivated by problems where clarity, trust, and thoughtful product thinking create meaningful impact.
+            </p>
+          </div>
+        </Reveal>
       </div>
     </section>
+  );
+}
+
+function WhyMatterCard({
+  category,
+  project,
+  href,
+  problem,
+  focus,
+  lesson,
+  tag,
+  accent,
+}: {
+  category: string;
+  project: string;
+  href: string;
+  problem: string;
+  focus: string;
+  lesson: string;
+  tag: string;
+  accent: string;
+}) {
+  const isLive = tag.toLowerCase().includes("live");
+  return (
+    <motion.a
+      href={href}
+      initial={false}
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 260, damping: 24 }}
+      style={{ ["--accent" as string]: accent }}
+      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-white p-7 md:p-9 transition-shadow duration-300 hover:shadow-[0_20px_60px_-30px_rgba(15,23,42,0.35)]"
+    >
+      {/* accent bar */}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
+        style={{ backgroundColor: accent }}
+      />
+      {/* accent wash */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-25"
+        style={{ backgroundColor: accent }}
+      />
+
+      <header className="flex items-start justify-between gap-4">
+        <div
+          className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground transition-colors duration-300 group-hover:text-foreground"
+        >
+          <span
+            className="inline-block h-1.5 w-1.5 rounded-full"
+            style={{ backgroundColor: accent }}
+          />
+          {category}
+        </div>
+        <span
+          className={
+            "shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] " +
+            (isLive
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+              : "border-border bg-muted/50 text-muted-foreground")
+          }
+        >
+          {tag}
+        </span>
+      </header>
+
+      <h3 className="mt-6 font-display text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.05] tracking-[-0.03em] text-foreground">
+        {project}
+      </h3>
+
+      <p className="mt-4 text-[14.5px] leading-relaxed text-foreground/80">
+        {problem}
+      </p>
+
+      <div className="mt-5 border-t border-border pt-4">
+        <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+          My design focus
+        </div>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">
+          {focus}
+        </p>
+      </div>
+
+      {/* Hover-revealed lesson */}
+      <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 ease-out group-hover:grid-rows-[1fr]">
+        <div className="overflow-hidden">
+          <div
+            className="mt-5 rounded-2xl border-l-2 bg-muted/40 p-4"
+            style={{ borderLeftColor: accent }}
+          >
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              What it taught me
+            </div>
+            <p className="mt-1.5 text-[13.5px] leading-relaxed text-foreground/85">
+              {lesson}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 flex items-center justify-between pt-2">
+        <span
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-foreground/70 transition-colors duration-300 group-hover:text-foreground"
+          style={{ color: undefined }}
+        >
+          View case study
+          <span
+            aria-hidden
+            className="inline-block translate-x-0 transition-transform duration-300 group-hover:translate-x-1"
+          >
+            →
+          </span>
+        </span>
+      </div>
+    </motion.a>
   );
 }
 
