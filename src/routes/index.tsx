@@ -3521,13 +3521,20 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden py-10 md:py-14"
+      className="relative overflow-hidden border-t border-border py-20 md:py-28"
       style={{
         background:
           "radial-gradient(1000px 500px at 50% 20%, rgba(79,70,229,0.08), transparent 60%), radial-gradient(800px 400px at 80% 80%, rgba(0,212,255,0.08), transparent 60%)",
       }}
     >
       <div className="mx-auto max-w-[1100px] px-6 text-center md:px-10">
+        <Reveal>
+          <div className="mb-6 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            <span className="tabular-nums text-primary">10</span>
+            <span className="h-px w-8 bg-border" />
+            <span>Let's Talk</span>
+          </div>
+        </Reveal>
         <Reveal>
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em]">
             <span className={`h-2 w-2 rounded-full ${unlocked ? "bg-emerald-500" : "bg-muted-foreground"} animate-pulse-glow`} />
