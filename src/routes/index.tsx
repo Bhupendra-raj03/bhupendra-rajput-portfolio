@@ -1070,13 +1070,13 @@ function SceneWorkingWithMe({ onView }: { onView: () => void }) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <SceneLabel n="03" title="Working With Me" />
         <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-12">
-          <Reveal>
-            <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em] md:col-span-8">
+          <Reveal className="md:col-span-8">
+            <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
               What it's like to hand me a product problem.
             </h2>
           </Reveal>
-          <Reveal delay={0.15}>
-            <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:col-span-4 md:justify-self-end md:text-right">
+          <Reveal delay={0.15} className="md:col-span-4 md:justify-self-end">
+            <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:text-right">
               Six things a hiring manager, PM, or engineer can expect in the first two weeks of working with me.
             </p>
           </Reveal>
@@ -3422,43 +3422,50 @@ function CopyEmailButton() {
 /* ============================================================
    TOOLS & WORKFLOW
    ============================================================ */
-const TOOL_GROUPS = [
+const TOOL_GROUPS: { label: string; tools: string[] }[] = [
   {
-    label: "Design & Prototyping",
+    label: "Product Design",
     tools: [
-      { name: "Figma", level: "Daily driver" },
-      { name: "FigJam", level: "Daily driver" },
-      { name: "Interactive Prototyping", level: "Advanced" },
-      { name: "Design Systems", level: "Advanced" },
+      "UX Research",
+      "User Flows",
+      "Information Architecture",
+      "Wireframing",
+      "Interaction Design",
+      "Visual Design",
+      "Design Systems",
+      "Responsive Design",
+      "Accessibility",
+      "Prototyping",
     ],
   },
   {
-    label: "Product Thinking",
+    label: "AI Workflow",
     tools: [
-      { name: "User Flows", level: "Advanced" },
-      { name: "Information Architecture", level: "Advanced" },
-      { name: "Wireframing", level: "Advanced" },
-      { name: "Usability Testing", level: "Working" },
+      "AI-assisted UX Research",
+      "Prompt Engineering for Design",
+      "UX Content Generation",
+      "Design Exploration",
+      "Rapid Ideation",
     ],
   },
   {
-    label: "Craft & AI",
+    label: "Tools",
     tools: [
-      { name: "AI-assisted Design", level: "Advanced" },
-      { name: "Adobe Illustrator", level: "Working" },
-      { name: "Adobe Photoshop", level: "Working" },
-      { name: "HTML / CSS basics", level: "Working" },
+      "Figma",
+      "Figma Make",
+      "Framer",
+      "Notion",
+      "FigJam",
+      "ChatGPT",
+      "Claude",
+      "Stitch",
+      "Replit",
     ],
   },
 ];
 
 function SceneTools({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
-  const levelDot: Record<string, string> = {
-    "Daily driver": "bg-primary",
-    Advanced: "bg-emerald-500",
-    Working: "bg-muted-foreground",
-  };
   return (
     <section
       id="tools"
@@ -3475,31 +3482,29 @@ function SceneTools({ onView }: { onView: () => void }) {
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-            Tools are a means, not the point. Here's what I actually reach for
-            when moving from problem to shipped screen.
+            The skills, workflows, and tools I reach for — from framing a
+            problem to shipping a screen.
           </p>
         </Reveal>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {TOOL_GROUPS.map((group, gi) => (
             <Reveal key={group.label} delay={gi * 0.08}>
-              <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5">
-                <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  {group.label}
+              <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5 md:p-6">
+                <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  <span>{group.label}</span>
+                  <span className="tabular-nums text-foreground/70">
+                    {String(group.tools.length).padStart(2, "0")}
+                  </span>
                 </div>
-                <ul className="mt-4 divide-y divide-border">
+                <ul className="mt-5 flex flex-wrap gap-2">
                   {group.tools.map((t) => (
                     <li
-                      key={t.name}
-                      className="flex items-center justify-between py-2.5 text-[14px]"
+                      key={t}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-[12.5px] font-medium text-foreground"
                     >
-                      <span className="font-medium text-foreground">{t.name}</span>
-                      <span className="inline-flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${levelDot[t.level]}`}
-                        />
-                        {t.level}
-                      </span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary/70" />
+                      {t}
                     </li>
                   ))}
                 </ul>
