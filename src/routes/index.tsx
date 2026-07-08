@@ -2967,9 +2967,9 @@ const MILESTONES = [
   {
     id: "lesson-04",
     title: "Business goals and user needs must coexist.",
-    story: "At Averybit Solutions, I stopped defending 'good UX' in isolation. The right design is the one that moves a metric a stakeholder cares about while making a user's life easier — not one or the other.",
+    story: "Working on live client products taught me to stop defending 'good UX' in isolation. The right design is the one that moves a metric a stakeholder cares about while making a user's life easier — not one or the other.",
     lesson: "Design isn't user-first or business-first. It's the search for the answer that serves both.",
-    skill: "Learned at Averybit Solutions",
+    skill: "Learned across live client work",
     color: "#F59E0B",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
