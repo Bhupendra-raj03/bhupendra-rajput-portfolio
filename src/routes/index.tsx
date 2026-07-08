@@ -1065,7 +1065,7 @@ function SceneWorkingWithMe({ onView }: { onView: () => void }) {
     <section
       id="workingwith"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-16 md:py-24"
+      className="relative border-t border-border py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <SceneLabel n="03" title="Working With Me" />
