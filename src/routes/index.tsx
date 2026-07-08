@@ -1070,13 +1070,13 @@ function SceneWorkingWithMe({ onView }: { onView: () => void }) {
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <SceneLabel n="03" title="Working With Me" />
         <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-12">
-          <Reveal>
-            <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em] md:col-span-8">
+          <Reveal className="md:col-span-8">
+            <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
               What it's like to hand me a product problem.
             </h2>
           </Reveal>
-          <Reveal delay={0.15}>
-            <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:col-span-4 md:justify-self-end md:text-right">
+          <Reveal delay={0.15} className="md:col-span-4 md:justify-self-end">
+            <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:text-right">
               Six things a hiring manager, PM, or engineer can expect in the first two weeks of working with me.
             </p>
           </Reveal>
