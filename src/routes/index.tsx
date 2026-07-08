@@ -1013,6 +1013,50 @@ function ProfileCard() {
 /* ============================================================
    WHY HIRE ME
    ============================================================ */
+
+/* ============================================================
+   ABOUT — recruiter-facing bio
+   ============================================================ */
+function SceneAbout({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  return (
+    <section
+      id="about"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative py-10 md:py-14"
+    >
+      <div className="mx-auto max-w-[1280px] px-6 md:px-10">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-4">
+            <SceneLabel n="02" title="About Me" />
+            <Reveal>
+              <h2 className="font-display text-[clamp(1.5rem,2.8vw,2.4rem)] leading-[1.02] tracking-[-0.03em]">
+                A product designer<br />
+                <span className="text-muted-foreground">who thinks in outcomes.</span>
+              </h2>
+            </Reveal>
+          </div>
+          <div className="md:col-span-8">
+            <Reveal delay={0.1}>
+              <div className="space-y-5 text-[15.5px] leading-relaxed text-foreground/85">
+                <p>
+                  I'm <span className="font-semibold text-foreground">Bhupendra Rajput</span>, a UI/UX designer with 1+ year of experience shipping product experiences across <span className="font-semibold text-foreground">fintech, AI, SaaS and enterprise</span>. Previously at Averybit Solutions, I contributed homepage design for live client products including LUCA Plus and PropFlo AI.
+                </p>
+                <p>
+                  I don't start with screens — I start with the business problem, the user's job, and the constraints in the room. Then I work backwards to the smallest interface that solves all three. Clarity beats decoration; a shipped screen that changes behaviour is worth ten unshipped concepts.
+                </p>
+                <p className="text-muted-foreground">
+                  Currently exploring full-time and contract product design roles where trust, complexity, and clarity actually matter.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const WHY = [
   {
     n: "01",
