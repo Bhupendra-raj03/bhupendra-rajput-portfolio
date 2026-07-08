@@ -3330,6 +3330,100 @@ function CopyEmailButton() {
 /* ============================================================
    CORE — secret unlock section
    ============================================================ */
+
+/* ============================================================
+   TOOLS & WORKFLOW
+   ============================================================ */
+const TOOL_GROUPS = [
+  {
+    label: "Design & Prototyping",
+    tools: [
+      { name: "Figma", level: "Daily driver" },
+      { name: "FigJam", level: "Daily driver" },
+      { name: "Interactive Prototyping", level: "Advanced" },
+      { name: "Design Systems", level: "Advanced" },
+    ],
+  },
+  {
+    label: "Product Thinking",
+    tools: [
+      { name: "User Flows", level: "Advanced" },
+      { name: "Information Architecture", level: "Advanced" },
+      { name: "Wireframing", level: "Advanced" },
+      { name: "Usability Testing", level: "Working" },
+    ],
+  },
+  {
+    label: "Craft & AI",
+    tools: [
+      { name: "AI-assisted Design", level: "Advanced" },
+      { name: "Adobe Illustrator", level: "Working" },
+      { name: "Adobe Photoshop", level: "Working" },
+      { name: "HTML / CSS basics", level: "Working" },
+    ],
+  },
+];
+
+function SceneTools({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  const levelDot: Record<string, string> = {
+    "Daily driver": "bg-primary",
+    Advanced: "bg-emerald-500",
+    Working: "bg-muted-foreground",
+  };
+  return (
+    <section
+      id="tools"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative py-10 md:py-14"
+      style={{ backgroundColor: "#F8F7F4" }}
+    >
+      <div className="mx-auto max-w-[1280px] px-6 md:px-10">
+        <SceneLabel n="07" title="Tools & Workflow" />
+        <Reveal>
+          <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
+            The kit I ship with.
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+            Tools are a means, not the point. Here's what I actually reach for
+            when moving from problem to shipped screen.
+          </p>
+        </Reveal>
+
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {TOOL_GROUPS.map((group, gi) => (
+            <Reveal key={group.label} delay={gi * 0.08}>
+              <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5">
+                <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {group.label}
+                </div>
+                <ul className="mt-4 divide-y divide-border">
+                  {group.tools.map((t) => (
+                    <li
+                      key={t.name}
+                      className="flex items-center justify-between py-2.5 text-[14px]"
+                    >
+                      <span className="font-medium text-foreground">{t.name}</span>
+                      <span className="inline-flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${levelDot[t.level]}`}
+                        />
+                        {t.level}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function SceneCore({ unlocked }: { unlocked: boolean }) {
   return (
     <section
