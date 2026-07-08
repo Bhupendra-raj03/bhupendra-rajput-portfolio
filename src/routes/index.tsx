@@ -1246,12 +1246,12 @@ function WhyMatterCard({
           className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-foreground/70 transition-colors duration-300 group-hover:text-foreground"
           style={{ color: undefined }}
         >
-          View case study
+          {linkLabel}
           <span
             aria-hidden
             className="inline-block translate-x-0 transition-transform duration-300 group-hover:translate-x-1"
           >
-            →
+            {isExternal ? "↗" : "→"}
           </span>
         </span>
       </div>
