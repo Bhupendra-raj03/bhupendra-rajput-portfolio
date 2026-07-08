@@ -3470,11 +3470,11 @@ function SceneTools({ onView }: { onView: () => void }) {
     <section
       id="tools"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative border-t border-border py-20 md:py-28"
       style={{ backgroundColor: "#F8F7F4" }}
     >
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-        <SceneLabel n="07" title="Tools & Workflow" />
+        <SceneLabel n="09" title="Tools & Workflow" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
             The kit I ship with.
