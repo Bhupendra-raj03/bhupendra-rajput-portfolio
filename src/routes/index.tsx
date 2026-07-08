@@ -27,6 +27,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     links: [
       { rel: "canonical", href: "https://bhupendra-rajput-portfolio.lovable.app/" },
+      { rel: "preload", as: "image", href: bhupendraPortrait.url, fetchpriority: "high" },
     ],
     meta: [
       { property: "og:url", content: "https://bhupendra-rajput-portfolio.lovable.app/" },
