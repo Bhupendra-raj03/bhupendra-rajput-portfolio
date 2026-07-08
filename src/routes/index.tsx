@@ -1260,12 +1260,12 @@ function SceneStoryboard({ onView }: { onView: () => void }) {
     <section
       id="storyboard"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative bg-muted/60 py-10 md:py-14"
+      className="relative border-t border-border bg-muted/60 py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
           <div className="md:col-span-4">
-            <SceneLabel n="03" title="Inside My Process" />
+            <SceneLabel n="06" title="Inside My Process" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
                 The process behind<br />every product.
