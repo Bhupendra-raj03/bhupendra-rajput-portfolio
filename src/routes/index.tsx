@@ -70,7 +70,8 @@ type Ctx = {
 
 function Portfolio() {
   const [visited, setVisited] = useState<Set<string>>(new Set());
-  const [entered, setEntered] = useState(false);
+  // Snake entry overlay removed — recruiters land directly on the hero.
+  const [entered, setEntered] = useState(true);
 
   return <PortfolioInner visited={visited} entered={entered} setEntered={setEntered} setVisited={setVisited} />;
 }
@@ -169,10 +170,6 @@ function PortfolioInner({
 
   return (
     <div className="relative min-h-[85vh] bg-background text-foreground grain-overlay">
-      <AnimatePresence>
-        {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
-      </AnimatePresence>
-
       {entered && <CursorTrail />}
 
       <TopNav visitedCount={visited.size} />
