@@ -1111,12 +1111,12 @@ function SceneAboutImpl({ onView }: { onView: () => void }) {
     <section
       id="about"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative border-t border-border py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-4">
-            <SceneLabel n="02" title="About Me" />
+            <SceneLabel n="04" title="About Me" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,2.8vw,2.4rem)] leading-[1.02] tracking-[-0.03em]">
                 A product designer<br />
