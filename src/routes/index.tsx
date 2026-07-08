@@ -1065,7 +1065,7 @@ function SceneWorkingWithMe({ onView }: { onView: () => void }) {
     <section
       id="workingwith"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-16 md:py-24"
+      className="relative border-t border-border py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <SceneLabel n="03" title="Working With Me" />
@@ -1111,12 +1111,12 @@ function SceneAboutImpl({ onView }: { onView: () => void }) {
     <section
       id="about"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative border-t border-border py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-4">
-            <SceneLabel n="02" title="About Me" />
+            <SceneLabel n="04" title="About Me" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,2.8vw,2.4rem)] leading-[1.02] tracking-[-0.03em]">
                 A product designer<br />
@@ -1175,9 +1175,9 @@ const WHY = [
 function SceneWhyHire({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
   return (
-    <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative py-10 md:py-14">
+    <section id="why" ref={ref as React.RefObject<HTMLElement>} className="relative border-t border-border py-20 md:py-28">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-        <SceneLabel n="02" title="Why Hire Me" />
+        <SceneLabel n="05" title="Why Hire Me" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
             Why should you<br />
@@ -1260,12 +1260,12 @@ function SceneStoryboard({ onView }: { onView: () => void }) {
     <section
       id="storyboard"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative bg-muted/60 py-10 md:py-14"
+      className="relative border-t border-border bg-muted/60 py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
           <div className="md:col-span-4">
-            <SceneLabel n="03" title="Inside My Process" />
+            <SceneLabel n="06" title="Inside My Process" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
                 The process behind<br />every product.
@@ -1769,10 +1769,10 @@ function SceneProjects({ onView }: { onView: () => void }) {
     <section
       id="projects"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative border-t border-border py-20 md:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
-        <SceneLabel n="04" title="Selected Work" />
+        <SceneLabel n="02" title="Selected Work" />
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
           <Reveal>
             <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em]">
@@ -2793,13 +2793,13 @@ function SceneProblems({ onView }: { onView: () => void }) {
     <section
       id="problems"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative border-t border-border py-20 md:py-28"
       style={{ backgroundColor: "#F8F7F4" }}
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4">
-            <SceneLabel n="05" title="The Problem Wall" />
+            <SceneLabel n="07" title="The Problem Wall" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.035em]">
                 The problems<br />behind the pixels.
@@ -3123,7 +3123,7 @@ function SceneTimeline({ onView }: { onView: () => void }) {
     <section
       id="timeline"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative overflow-hidden py-10 md:py-14"
+      className="relative overflow-hidden border-t border-border py-20 md:py-28"
     >
       {/* subtle adventure map background texture */}
       <div className="absolute inset-0 opacity-[0.03]" aria-hidden>
@@ -3138,7 +3138,7 @@ function SceneTimeline({ onView }: { onView: () => void }) {
       </div>
 
       <div className="relative mx-auto max-w-[1200px] px-6 md:px-10">
-        <SceneLabel n="06" title="Design Lessons" />
+        <SceneLabel n="08" title="Design Lessons" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3.2vw,2.8rem)] leading-[1.02] tracking-[-0.03em]">
             What each project<br />
@@ -3470,11 +3470,11 @@ function SceneTools({ onView }: { onView: () => void }) {
     <section
       id="tools"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative border-t border-border py-20 md:py-28"
       style={{ backgroundColor: "#F8F7F4" }}
     >
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
-        <SceneLabel n="07" title="Tools & Workflow" />
+        <SceneLabel n="09" title="Tools & Workflow" />
         <Reveal>
           <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
             The kit I ship with.
@@ -3521,13 +3521,20 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden py-10 md:py-14"
+      className="relative overflow-hidden border-t border-border py-20 md:py-28"
       style={{
         background:
           "radial-gradient(1000px 500px at 50% 20%, rgba(79,70,229,0.08), transparent 60%), radial-gradient(800px 400px at 80% 80%, rgba(0,212,255,0.08), transparent 60%)",
       }}
     >
       <div className="mx-auto max-w-[1100px] px-6 text-center md:px-10">
+        <Reveal>
+          <div className="mb-6 flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+            <span className="tabular-nums text-primary">10</span>
+            <span className="h-px w-8 bg-border" />
+            <span>Let's Talk</span>
+          </div>
+        </Reveal>
         <Reveal>
           <div className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em]">
             <span className={`h-2 w-2 rounded-full ${unlocked ? "bg-emerald-500" : "bg-muted-foreground"} animate-pulse-glow`} />
