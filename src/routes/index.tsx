@@ -800,9 +800,18 @@ function SceneHero({ onView }: { onView: () => void }) {
 
 
           <Reveal delay={0.55}>
+            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+              Product designer working across <span className="text-foreground font-medium">fintech, AI, SaaS and enterprise</span>. Previously at Averybit Solutions. Shipped homepage experiences for live products including <span className="text-foreground font-medium">LUCA Plus</span> and <span className="text-foreground font-medium">PropFlo AI</span>.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.6}>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <MagneticButton href="#projects" primary>
                 View selected work →
+              </MagneticButton>
+              <MagneticButton href={cvAsset.url} download="Bhupendra_Rajput_UI_UX_Designer.pdf">
+                Download CV ↓
               </MagneticButton>
             </div>
           </Reveal>
@@ -811,6 +820,31 @@ function SceneHero({ onView }: { onView: () => void }) {
         <div className="md:col-span-5">
           <ProfileCard />
         </div>
+      </div>
+
+      {/* Recruiter fact strip — scannable credibility in one row */}
+      <div className="relative mx-auto max-w-[1360px] px-6 pb-8 md:px-10 md:pb-10">
+        <Reveal delay={0.15}>
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { k: "Experience", v: "1+ Year" },
+              { k: "Role", v: "UI/UX Designer" },
+              { k: "Location", v: "India" },
+              { k: "Availability", v: "Open to roles" },
+              { k: "Focus", v: "Fintech · AI · SaaS" },
+              { k: "Tools", v: "Figma · FigJam · AI" },
+            ].map((item) => (
+              <div key={item.k} className="flex flex-col gap-1 bg-white p-4">
+                <dt className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  {item.k}
+                </dt>
+                <dd className="text-[13.5px] font-semibold tracking-tight text-foreground">
+                  {item.v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
       </div>
 
       <div className="relative border-y border-border bg-white/60 py-6 backdrop-blur-sm overflow-hidden">
