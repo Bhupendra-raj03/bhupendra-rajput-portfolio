@@ -175,11 +175,13 @@ function PortfolioInner({
       <TopNav visitedCount={visited.size} />
       <main>
         <SceneHero onView={() => markVisited("hero")} />
+        <SceneAbout onView={() => markVisited("about")} />
         <SceneWhyHire onView={() => markVisited("why")} />
         <SceneStoryboard onView={() => markVisited("storyboard")} />
         <SceneProjects onView={() => markVisited("projects")} />
         <SceneProblems onView={() => markVisited("problems")} />
         <SceneTimeline onView={() => markVisited("timeline")} />
+        <SceneTools onView={() => markVisited("tools")} />
         <SceneCore unlocked={visited.has("projects")} />
       </main>
       <Footer />
@@ -623,11 +625,13 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
    ============================================================ */
 const NAV_ITEMS = [
   { id: "hero", label: "Intro" },
+  { id: "about", label: "About" },
   { id: "why", label: "Why Me" },
   { id: "storyboard", label: "Process" },
   { id: "projects", label: "Work" },
   { id: "problems", label: "Problems" },
   { id: "timeline", label: "Lessons" },
+  { id: "tools", label: "Tools" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -1009,6 +1013,50 @@ function ProfileCard() {
 /* ============================================================
    WHY HIRE ME
    ============================================================ */
+
+/* ============================================================
+   ABOUT — recruiter-facing bio
+   ============================================================ */
+function SceneAbout({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  return (
+    <section
+      id="about"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative py-10 md:py-14"
+    >
+      <div className="mx-auto max-w-[1280px] px-6 md:px-10">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-4">
+            <SceneLabel n="02" title="About Me" />
+            <Reveal>
+              <h2 className="font-display text-[clamp(1.5rem,2.8vw,2.4rem)] leading-[1.02] tracking-[-0.03em]">
+                A product designer<br />
+                <span className="text-muted-foreground">who thinks in outcomes.</span>
+              </h2>
+            </Reveal>
+          </div>
+          <div className="md:col-span-8">
+            <Reveal delay={0.1}>
+              <div className="space-y-5 text-[15.5px] leading-relaxed text-foreground/85">
+                <p>
+                  I'm <span className="font-semibold text-foreground">Bhupendra Rajput</span>, a UI/UX designer with 1+ year of experience shipping product experiences across <span className="font-semibold text-foreground">fintech, AI, SaaS and enterprise</span>. Previously at Averybit Solutions, I contributed homepage design for live client products including LUCA Plus and PropFlo AI.
+                </p>
+                <p>
+                  I don't start with screens — I start with the business problem, the user's job, and the constraints in the room. Then I work backwards to the smallest interface that solves all three. Clarity beats decoration; a shipped screen that changes behaviour is worth ten unshipped concepts.
+                </p>
+                <p className="text-muted-foreground">
+                  Currently exploring full-time and contract product design roles where trust, complexity, and clarity actually matter.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const WHY = [
   {
     n: "01",
@@ -3282,6 +3330,100 @@ function CopyEmailButton() {
 /* ============================================================
    CORE — secret unlock section
    ============================================================ */
+
+/* ============================================================
+   TOOLS & WORKFLOW
+   ============================================================ */
+const TOOL_GROUPS = [
+  {
+    label: "Design & Prototyping",
+    tools: [
+      { name: "Figma", level: "Daily driver" },
+      { name: "FigJam", level: "Daily driver" },
+      { name: "Interactive Prototyping", level: "Advanced" },
+      { name: "Design Systems", level: "Advanced" },
+    ],
+  },
+  {
+    label: "Product Thinking",
+    tools: [
+      { name: "User Flows", level: "Advanced" },
+      { name: "Information Architecture", level: "Advanced" },
+      { name: "Wireframing", level: "Advanced" },
+      { name: "Usability Testing", level: "Working" },
+    ],
+  },
+  {
+    label: "Craft & AI",
+    tools: [
+      { name: "AI-assisted Design", level: "Advanced" },
+      { name: "Adobe Illustrator", level: "Working" },
+      { name: "Adobe Photoshop", level: "Working" },
+      { name: "HTML / CSS basics", level: "Working" },
+    ],
+  },
+];
+
+function SceneTools({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  const levelDot: Record<string, string> = {
+    "Daily driver": "bg-primary",
+    Advanced: "bg-emerald-500",
+    Working: "bg-muted-foreground",
+  };
+  return (
+    <section
+      id="tools"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative py-10 md:py-14"
+      style={{ backgroundColor: "#F8F7F4" }}
+    >
+      <div className="mx-auto max-w-[1280px] px-6 md:px-10">
+        <SceneLabel n="07" title="Tools & Workflow" />
+        <Reveal>
+          <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.03em]">
+            The kit I ship with.
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+            Tools are a means, not the point. Here's what I actually reach for
+            when moving from problem to shipped screen.
+          </p>
+        </Reveal>
+
+        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {TOOL_GROUPS.map((group, gi) => (
+            <Reveal key={group.label} delay={gi * 0.08}>
+              <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5">
+                <div className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {group.label}
+                </div>
+                <ul className="mt-4 divide-y divide-border">
+                  {group.tools.map((t) => (
+                    <li
+                      key={t.name}
+                      className="flex items-center justify-between py-2.5 text-[14px]"
+                    >
+                      <span className="font-medium text-foreground">{t.name}</span>
+                      <span className="inline-flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${levelDot[t.level]}`}
+                        />
+                        {t.level}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function SceneCore({ unlocked }: { unlocked: boolean }) {
   return (
     <section
