@@ -1020,6 +1020,92 @@ function ProfileCard() {
    ABOUT — recruiter-facing bio
    ============================================================ */
 function SceneAbout({ onView }: { onView: () => void }) {
+  return <SceneAboutImpl onView={onView} />;
+}
+
+/* ============================================================
+   WORKING WITH ME — how I collaborate, decide, validate, ship
+   ============================================================ */
+function SceneWorkingWithMe({ onView }: { onView: () => void }) {
+  const ref = useOnView(onView);
+  const pillars = [
+    {
+      k: "Approach",
+      title: "Start with the product problem, not the screen.",
+      body: "I unpack the business goal, the user friction, and the constraint before I open Figma. Screens come after the story is clear.",
+    },
+    {
+      k: "Collaboration",
+      title: "Design in the open with PMs and engineers.",
+      body: "I share early, ugly work in Slack and FigJam. Faster loops, fewer surprises at handoff, and better decisions on the trade-offs that matter.",
+    },
+    {
+      k: "Validation",
+      title: "Small tests beat long debates.",
+      body: "Lightweight interviews, click tests, and prototype walkthroughs — enough signal to move confidently without stalling the roadmap.",
+    },
+    {
+      k: "Developer handoff",
+      title: "Files engineers can actually ship from.",
+      body: "Tokenised components, real states, spacing that maps to the codebase. I stay close through build and QA — design isn't done at handoff.",
+    },
+    {
+      k: "Decisions",
+      title: "Every pixel has a reason I can defend.",
+      body: "I write the rationale next to the file. Anyone reviewing the work should understand the why in under a minute — recruiter, PM, or CTO.",
+    },
+    {
+      k: "Business lens",
+      title: "Design for conversion, retention, and trust.",
+      body: "Fintech and SaaS work taught me to tie design decisions to outcomes — activation, comprehension, cost of a support ticket, time to first value.",
+    },
+  ];
+
+  return (
+    <section
+      id="workingwith"
+      ref={ref as React.RefObject<HTMLElement>}
+      className="relative py-16 md:py-24"
+    >
+      <div className="mx-auto max-w-[1360px] px-6 md:px-10">
+        <SceneLabel n="03" title="Working With Me" />
+        <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-12">
+          <Reveal>
+            <h2 className="font-display text-[clamp(1.6rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.03em] md:col-span-8">
+              What it's like to hand me a product problem.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <p className="max-w-md text-[15px] leading-relaxed text-muted-foreground md:col-span-4 md:justify-self-end md:text-right">
+              Six things a hiring manager, PM, or engineer can expect in the first two weeks of working with me.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
+          {pillars.map((p, i) => (
+            <Reveal key={p.k} delay={0.05 * i}>
+              <article className="flex h-full flex-col gap-3 bg-white p-6 md:p-7">
+                <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" />
+                  {p.k}
+                </div>
+                <h3 className="font-display text-[19px] leading-[1.15] tracking-[-0.02em] text-foreground">
+                  {p.title}
+                </h3>
+                <p className="text-[14px] leading-relaxed text-muted-foreground">
+                  {p.body}
+                </p>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SceneAboutImpl({ onView }: { onView: () => void }) {
   const ref = useOnView(onView);
   return (
     <section
