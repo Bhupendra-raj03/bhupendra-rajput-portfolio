@@ -2793,13 +2793,13 @@ function SceneProblems({ onView }: { onView: () => void }) {
     <section
       id="problems"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative py-10 md:py-14"
+      className="relative border-t border-border py-20 md:py-28"
       style={{ backgroundColor: "#F8F7F4" }}
     >
       <div className="mx-auto max-w-[1360px] px-6 md:px-10">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-4">
-            <SceneLabel n="05" title="The Problem Wall" />
+            <SceneLabel n="07" title="The Problem Wall" />
             <Reveal>
               <h2 className="font-display text-[clamp(1.5rem,3vw,2.6rem)] leading-[1.02] tracking-[-0.035em]">
                 The problems<br />behind the pixels.
