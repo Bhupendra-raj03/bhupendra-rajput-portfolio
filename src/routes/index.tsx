@@ -70,7 +70,8 @@ type Ctx = {
 
 function Portfolio() {
   const [visited, setVisited] = useState<Set<string>>(new Set());
-  const [entered, setEntered] = useState(false);
+  // Snake entry overlay removed — recruiters land directly on the hero.
+  const [entered, setEntered] = useState(true);
 
   return <PortfolioInner visited={visited} entered={entered} setEntered={setEntered} setVisited={setVisited} />;
 }
@@ -169,10 +170,6 @@ function PortfolioInner({
 
   return (
     <div className="relative min-h-[85vh] bg-background text-foreground grain-overlay">
-      <AnimatePresence>
-        {!entered && <EntryOverlay onEnter={() => setEntered(true)} />}
-      </AnimatePresence>
-
       {entered && <CursorTrail />}
 
       <TopNav visitedCount={visited.size} />
@@ -681,7 +678,8 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
           ))}
         </div>
         <span className="mx-1 hidden items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground md:inline-flex">
-          🐍 <span className="tabular-nums text-foreground">{4 + visitedCount * 2}</span>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
+          <span className="text-foreground">Open to roles</span>
         </span>
         <a
           href={cvAsset.url}
@@ -802,9 +800,18 @@ function SceneHero({ onView }: { onView: () => void }) {
 
 
           <Reveal delay={0.55}>
+            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+              Product designer working across <span className="text-foreground font-medium">fintech, AI, SaaS and enterprise</span>. Previously at Averybit Solutions. Shipped homepage experiences for live products including <span className="text-foreground font-medium">LUCA Plus</span> and <span className="text-foreground font-medium">PropFlo AI</span>.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.6}>
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <MagneticButton href="#projects" primary>
                 View selected work →
+              </MagneticButton>
+              <MagneticButton href={cvAsset.url} download="Bhupendra_Rajput_UI_UX_Designer.pdf">
+                Download CV ↓
               </MagneticButton>
             </div>
           </Reveal>
@@ -813,6 +820,31 @@ function SceneHero({ onView }: { onView: () => void }) {
         <div className="md:col-span-5">
           <ProfileCard />
         </div>
+      </div>
+
+      {/* Recruiter fact strip — scannable credibility in one row */}
+      <div className="relative mx-auto max-w-[1360px] px-6 pb-8 md:px-10 md:pb-10">
+        <Reveal delay={0.15}>
+          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { k: "Experience", v: "1+ Year" },
+              { k: "Role", v: "UI/UX Designer" },
+              { k: "Location", v: "India" },
+              { k: "Availability", v: "Open to roles" },
+              { k: "Focus", v: "Fintech · AI · SaaS" },
+              { k: "Tools", v: "Figma · FigJam · AI" },
+            ].map((item) => (
+              <div key={item.k} className="flex flex-col gap-1 bg-white p-4">
+                <dt className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                  {item.k}
+                </dt>
+                <dd className="text-[13.5px] font-semibold tracking-tight text-foreground">
+                  {item.v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
       </div>
 
       <div className="relative border-y border-border bg-white/60 py-6 backdrop-blur-sm overflow-hidden">
@@ -2935,9 +2967,9 @@ const MILESTONES = [
   {
     id: "lesson-04",
     title: "Business goals and user needs must coexist.",
-    story: "At Averybit Solutions, I stopped defending 'good UX' in isolation. The right design is the one that moves a metric a stakeholder cares about while making a user's life easier — not one or the other.",
+    story: "Working on live client products taught me to stop defending 'good UX' in isolation. The right design is the one that moves a metric a stakeholder cares about while making a user's life easier — not one or the other.",
     lesson: "Design isn't user-first or business-first. It's the search for the answer that serves both.",
-    skill: "Learned at Averybit Solutions",
+    skill: "Learned across live client work",
     color: "#F59E0B",
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -3270,42 +3302,47 @@ function SceneCore({ unlocked }: { unlocked: boolean }) {
 
         <Reveal delay={0.1}>
           <h2 className="mt-6 font-display text-[clamp(1.8rem,4vw,3.4rem)] leading-[0.98] tracking-[-0.035em]">
-            I don't design screens.<br />
-            I design <span className="italic text-primary">clarity</span>,
-            {" "}<span className="italic text-primary">trust</span>,
-            {" "}and <span className="italic text-primary">confidence</span>.
+            Let's build products <br />
+            people <span className="italic text-primary">love using</span>.
           </h2>
         </Reveal>
 
         <Reveal delay={0.2}>
           <p className="mx-auto mt-8 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
-            Open to product design, fintech, AI, and SaaS opportunities.
-            Whether it's a payment flow, an AI dashboard, or a growth-critical homepage —
-            my job is to help users make decisions faster and help teams ship with confidence.
+            Whether it's simplifying fintech experiences, designing AI-powered
+            products, or shaping scalable systems — I'm always up for solving
+            meaningful product challenges. Open to full-time and contract roles.
           </p>
         </Reveal>
 
         <Reveal delay={0.3}>
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-            <div className="flex items-center gap-3">
-              <a
-                href="https://mail.google.com/mail/?view=cm&fs=1&to=bhupendrar255@gmail.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
-              >
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
-                Let's Build Something Meaningful
-                <span className="transition-transform group-hover:translate-x-0.5">→</span>
-              </a>
-              <CopyEmailButton />
-            </div>
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
             <a
-              href="#hero"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=bhupendrar255@gmail.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-3 rounded-full bg-foreground px-6 py-4 text-sm font-semibold text-background transition-transform hover:scale-[1.02]"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse-glow" />
+              Let's Connect
+              <span className="transition-transform group-hover:translate-x-0.5">→</span>
+            </a>
+            <a
+              href={cvAsset.url}
+              download="Bhupendra_Rajput_UI_UX_Designer.pdf"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-4 text-sm font-semibold text-foreground hover:bg-muted"
             >
-              ↑ Back to top
+              View Resume ↓
             </a>
+            <a
+              href="https://www.linkedin.com/in/bhupendra-rajput-4872902b3/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-6 py-4 text-sm font-semibold text-foreground hover:bg-muted"
+            >
+              LinkedIn ↗
+            </a>
+            <CopyEmailButton />
           </div>
         </Reveal>
 
