@@ -205,7 +205,7 @@ function CaseStudyPage() {
 
         <Section label="Approach">
           <ol className="space-y-8">
-            {study.approach.map((step, i) => (
+            {study.approach.map((step: Section, i: number) => (
               <li key={step.label} className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
                 <span className="font-mono text-xs text-muted-foreground">
                   {String(i + 1).padStart(2, "0")}
