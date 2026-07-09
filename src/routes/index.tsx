@@ -282,6 +282,15 @@ function Nav() {
 function Hero() {
   return (
     <section id="top" data-cursor="✦ Hello" className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24">
+      {/* Soft pastel gradient wash — reference hero mood */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background:
+            "radial-gradient(60% 55% at 8% 92%, rgba(255,107,107,0.18), transparent 65%), radial-gradient(55% 55% at 96% 6%, rgba(0,212,255,0.22), transparent 65%), radial-gradient(45% 45% at 98% 95%, rgba(79,70,229,0.12), transparent 70%)",
+        }}
+      />
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         {/* Byline strip */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
@@ -328,12 +337,25 @@ function Hero() {
             >
               Designing{" "}
               <em
-                className="not-italic"
-                style={{ fontStyle: "italic", fontFamily: "'Instrument Serif', serif" }}
+                style={{
+                  fontStyle: "italic",
+                  fontFamily: "'Instrument Serif', serif",
+                  color: "var(--primary)",
+                }}
               >
                 quiet
               </em>{" "}
-              products for loud problems.
+              products for{" "}
+              <em
+                style={{
+                  fontStyle: "italic",
+                  fontFamily: "'Instrument Serif', serif",
+                  color: "var(--secondary)",
+                }}
+              >
+                loud
+              </em>{" "}
+              problems.
             </motion.h1>
 
             <motion.p
