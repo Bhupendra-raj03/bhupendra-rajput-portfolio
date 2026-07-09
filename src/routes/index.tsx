@@ -103,7 +103,7 @@ const SKILLNEST: Project = {
     "A workshop-booking marketplace remake — filters as a narrative that narrows, not a wall that overwhelms.",
   outcome: "Concept explored on Behance",
   cover: skillnestCover.url,
-  href: "https://www.behance.net/gallery/249173749/SkillNest-Workshop-Booking-App-Remake",
+  href: "/api/public/skillnest-case-study",
   hrefLabel: "Read case study",
 };
 
