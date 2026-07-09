@@ -752,172 +752,362 @@ function DesignThinking() {
   );
 }
 
-/* ==================== 04 · LESSONS (compact editorial rows) ==================== */
-const LESSONS: Array<{
-  id: string; project: string; sector: string;
-  mistake: string; discovered: string; changed: string; lesson: string; href: string;
+/* ==================== 04 · LESSONS (curved design-evolution timeline) ==================== */
+const MILESTONES: Array<{
+  id: string;
+  project: string;
+  kind: "Live" | "Concept";
+  title: string;
+  assumption: string;
+  changed: string;
+  impact: string;
+  takeaway: string;
+  href: string;
 }> = [
   {
-    id: "onetap", project: "OneTap", sector: "UPI · Concept",
-    mistake:
-      "I designed payments around successful transactions and overlooked what users experience when things go wrong.",
-    discovered:
-      "During research, users weren't anxious about paying money — they were anxious about uncertainty. Pending states, failed payments, and vague refund timelines created far more stress than the payment flow itself. Users repeatedly reopened apps just to confirm whether money had actually been transferred.",
+    id: "onetap",
+    project: "OneTap",
+    kind: "Concept",
+    title: "Trust is designed long before success.",
+    assumption: "I believed payment experiences were mainly about making transactions fast.",
     changed:
-      "I stopped treating confirmation screens and error states as edge cases. They became part of the core experience. Every important state should clearly explain what happened, what will happen next, and what the user should do.",
-    lesson: "Trust isn't created after a successful payment. It's created when something goes wrong.",
+      "Research revealed that users worry far more about uncertainty than speed. Pending states, failed transactions, and refund clarity directly influence trust.",
+    impact:
+      "I now treat every edge case as part of the core experience instead of an afterthought.",
+    takeaway: "Trust is built during moments of uncertainty, not only successful outcomes.",
     href: ONETAP.href,
   },
   {
-    id: "luca", project: "LUCA Plus", sector: "Fintech",
-    mistake: "I tried to explain every feature of the platform on the homepage.",
-    discovered:
-      "Business users don't arrive to study a product. They arrive with one question: \"Can this solve my problem?\" Adding more sections didn't increase clarity. It buried the value proposition.",
+    id: "skillnest",
+    project: "SkillNest",
+    kind: "Concept",
+    title: "More options don't always improve UX.",
+    assumption: "I thought giving users every possible filter would improve discovery.",
     changed:
-      "I now design homepages like product pitches. The first screen should communicate value immediately, while supporting details belong deeper in the experience.",
-    lesson: "A homepage should sell the next click, not explain the entire product.",
+      "User research showed people wanted confidence, not complexity. Relevant recommendations, verified trainers, reminders, and trust signals mattered more than endless filtering.",
+    impact:
+      "I now reduce decision fatigue by prioritizing clarity over feature quantity.",
+    takeaway:
+      "Good UX helps users choose confidently instead of showing every possibility.",
+    href: SKILLNEST.href,
+  },
+  {
+    id: "luca",
+    project: "LUCA Plus",
+    kind: "Live",
+    title: "Clarity beats feature overload.",
+    assumption: "I initially tried to communicate every feature on the homepage.",
+    changed:
+      "Real business users only needed one thing first: a clear understanding of the product's value.",
+    impact:
+      "I learned to prioritize messaging and hierarchy before adding supporting content.",
+    takeaway: "A homepage should create understanding before explaining details.",
     href: LUCA.href,
   },
   {
-    id: "propflo", project: "PropFlo AI", sector: "AI · CRM",
-    mistake:
-      "Initially, I described the AI using marketing language instead of demonstrating its value.",
-    discovered:
-      "Users don't trust phrases like AI-powered, intelligent, or smart. They trust tangible outcomes. Real dashboards, workflows, automation examples, and product screenshots build credibility far more effectively than promotional copy.",
+    id: "propflo",
+    project: "PropFlo AI",
+    kind: "Live",
+    title: "Enterprise UX is about organization, not simplification.",
+    assumption:
+      "I believed reducing information would make enterprise products easier to use.",
     changed:
-      "Now I design AI products by showing evidence before making claims. Demonstration builds confidence better than description.",
-    lesson: "Show intelligence. Don't describe it.",
+      "Enterprise users still need depth. The real challenge was organizing information so users could progressively understand the platform.",
+    impact: "I now think about information architecture before visual design.",
+    takeaway:
+      "Good enterprise UX doesn't remove complexity — it makes complexity understandable.",
     href: PROPFLO.href,
-  },
-  {
-    id: "skillnest", project: "SkillNest", sector: "Marketplace",
-    mistake:
-      "My first solution focused on giving users every possible filter and option.",
-    discovered:
-      "Research showed the real problem wasn't a lack of filters. People struggled because discovery felt overwhelming. They wanted relevant recommendations, trusted trainers, reminders, and a booking flow that reduced decision fatigue — not more controls.",
-    changed:
-      "I stopped equating flexibility with better UX. Instead of designing for every possibility, I began designing for confident decision-making through progressive disclosure, personalization, and trust signals.",
-    lesson: "Good UX doesn't show every option. It helps users reach the right one with confidence.",
-    href: SKILLNEST.href,
   },
 ];
 
 function Lessons() {
-  const [open, setOpen] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 80%", "end 20%"],
+  });
+  const pathLength = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 26,
+    mass: 0.4,
+  });
+
+  // Curved SVG path — 4 gentle S-curves (one per milestone segment)
+  // viewBox height: 1600 (400 per milestone). Width: 800.
+  const CURVE_D =
+    "M 400 0 " +
+    "C 700 120, 100 280, 400 400 " +
+    "C 100 520, 700 680, 400 800 " +
+    "C 700 920, 100 1080, 400 1200 " +
+    "C 100 1320, 700 1480, 400 1600";
+
+  // Milestone node positions along the curve (approx midpoints)
+  const nodeYs = [200, 600, 1000, 1400];
+
   return (
-    <section id="lessons" className="relative border-t border-border/60 py-16 sm:py-24">
+    <section
+      id="lessons"
+      data-cursor="Design lessons"
+      className="relative border-t border-border/60 py-16 sm:py-24"
+    >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
-        <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-border/60 pb-5">
+        <header className="mb-12 flex flex-wrap items-end justify-between gap-6 border-b border-border/60 pb-6 sm:mb-16">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">04 / Lessons</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              04 / Design lessons
+            </p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
-              Four projects. <em className="not-italic text-muted-foreground">Four things I design differently now.</em>
+              Every project changed the way{" "}
+              <em className="not-italic text-muted-foreground">I think about product design.</em>
             </h2>
           </div>
-          <p className="max-w-xs text-right text-sm text-muted-foreground">
-            One line each. Expand to see the change in practice.
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-right">
+            These aren't milestones in my career. They're moments that fundamentally changed
+            how I solve problems.
           </p>
         </header>
 
-        <ul className="divide-y divide-border/60 border-y border-border/60">
-          {LESSONS.map((l, i) => {
-            const isOpen = open === l.id;
-            return (
-              <li key={l.id}>
-                <button
-                  type="button"
-                  onClick={() => setOpen(isOpen ? null : l.id)}
-                  className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-5 text-left transition-colors hover:bg-muted/40 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:gap-8 sm:py-6"
-                  aria-expanded={isOpen}
-                >
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
-                      {l.project}
-                    </p>
-                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                      {l.sector}
-                    </p>
-                  </div>
-                  <p
-                    className="hidden text-base leading-snug text-foreground sm:block"
-                    style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.35rem" }}
-                  >
-                    "{l.lesson}"
-                  </p>
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-foreground">
-                    {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                  </span>
-                </button>
+        <div ref={containerRef} className="relative">
+          {/* Curved timeline — desktop */}
+          <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden>
+            <svg
+              viewBox="0 0 800 1600"
+              preserveAspectRatio="none"
+              className="h-full w-full"
+            >
+              {/* Base curved path */}
+              <path
+                d={CURVE_D}
+                fill="none"
+                stroke="currentColor"
+                strokeOpacity="0.15"
+                strokeWidth="1.5"
+                className="text-muted-foreground"
+              />
+              {/* Animated foreground path that draws in as user scrolls */}
+              <motion.path
+                d={CURVE_D}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                style={{ pathLength }}
+                className="text-foreground"
+              />
+              {/* Milestone nodes */}
+              {nodeYs.map((y, i) => (
+                <TimelineNode key={i} y={y} progress={scrollYProgress} index={i} total={MILESTONES.length} />
+              ))}
+            </svg>
+          </div>
 
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <div className="grid gap-8 pb-10 pt-2 sm:grid-cols-12 sm:gap-10 sm:pl-12">
-                        {/* Lesson pull-quote (mobile only, since desktop shows it in the row) */}
-                        <p
-                          className="text-foreground sm:hidden"
-                          style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.6rem", lineHeight: 1.15 }}
-                        >
-                          "{l.lesson}"
-                        </p>
+          {/* Vertical rail — mobile */}
+          <div className="pointer-events-none absolute inset-y-0 left-4 w-px bg-border/60 lg:hidden" aria-hidden />
+          <motion.div
+            style={{ scaleY: pathLength }}
+            className="pointer-events-none absolute inset-y-0 left-4 w-px origin-top bg-foreground lg:hidden"
+            aria-hidden
+          />
 
-                        <LessonBlock label="Mistake" body={l.mistake} className="sm:col-span-4" />
-                        <LessonBlock label="What I discovered" body={l.discovered} className="sm:col-span-4" />
-                        <LessonBlock label="How my thinking changed" body={l.changed} className="sm:col-span-4" />
+          {/* Milestone cards */}
+          <ol className="relative space-y-16 sm:space-y-20 lg:space-y-24">
+            {MILESTONES.map((m, i) => (
+              <MilestoneCard key={m.id} m={m} index={i} />
+            ))}
+          </ol>
 
-                        <div className="sm:col-span-12">
-                          <div className="mt-2 border-t border-border/60 pt-5">
-                            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                              Lesson
-                            </p>
-                            <p
-                              className="mt-2 max-w-3xl text-foreground"
-                              style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.75rem", lineHeight: 1.2 }}
-                            >
-                              "{l.lesson}"
-                            </p>
-                            <a
-                              href={l.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="mt-5 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-sm font-medium text-foreground transition-colors hover:border-foreground"
-                            >
-                              See the project <ArrowUpRight className="h-4 w-4" />
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </li>
-            );
-          })}
-        </ul>
+          {/* Ending reflection */}
+          <FinalReflection />
+        </div>
       </div>
     </section>
   );
 }
 
-function LessonBlock({
-  label, body, className = "",
-}: { label: string; body: string; className?: string }) {
+function TimelineNode({
+  y,
+  progress,
+  index,
+  total,
+}: {
+  y: number;
+  progress: ReturnType<typeof useScroll>["scrollYProgress"];
+  index: number;
+  total: number;
+}) {
+  const threshold = (index + 0.4) / total;
+  const opacity = useTransform(progress, [threshold - 0.05, threshold], [0.3, 1]);
+  const scale = useTransform(progress, [threshold - 0.05, threshold], [0.6, 1]);
   return (
-    <div className={className}>
-      <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-        {label}
-      </p>
-      <p className="mt-2 text-base leading-relaxed text-muted-foreground">{body}</p>
-    </div>
+    <motion.g style={{ opacity }}>
+      <motion.circle cx="400" cy={y} r="10" className="fill-background" style={{ scale }} />
+      <motion.circle
+        cx="400"
+        cy={y}
+        r="10"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        className="text-foreground"
+        style={{ scale }}
+      />
+      <motion.circle cx="400" cy={y} r="3" className="fill-foreground" style={{ scale }} />
+    </motion.g>
+  );
+}
+
+function MilestoneCard({
+  m,
+  index,
+}: {
+  m: (typeof MILESTONES)[number];
+  index: number;
+}) {
+  const isRight = index % 2 === 1;
+  return (
+    <motion.li
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+      className="relative grid grid-cols-1 gap-6 pl-12 lg:grid-cols-2 lg:gap-16 lg:pl-0"
+    >
+      {/* Mobile node marker */}
+      <span
+        className="absolute left-4 top-2 -translate-x-1/2 lg:hidden"
+        aria-hidden
+      >
+        <span className="block h-3 w-3 rounded-full border-2 border-foreground bg-background" />
+      </span>
+
+      <div className={isRight ? "lg:order-2 lg:col-start-2" : "lg:col-start-1"}>
+        <motion.div
+          whileHover={{ y: -4 }}
+          transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+          className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-surface via-background to-surface p-6 shadow-sm transition-shadow hover:shadow-xl sm:p-8"
+        >
+          {/* Soft gradient wash */}
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full blur-3xl ${
+              m.kind === "Live" ? "bg-emerald-500/10" : "bg-accent/10"
+            }`}
+          />
+
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                Milestone {String(index + 1).padStart(2, "0")} · {m.project}
+              </p>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] ${
+                  m.kind === "Live"
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                    : "bg-accent/10 text-foreground"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    m.kind === "Live" ? "bg-emerald-500" : "bg-accent"
+                  }`}
+                />
+                {m.kind}
+              </span>
+            </div>
+
+            <h3
+              className="mt-4 font-display font-semibold tracking-[-0.02em]"
+              style={{ fontSize: "clamp(1.5rem, 2.4vw, 2rem)", lineHeight: 1.15 }}
+            >
+              {m.title}
+            </h3>
+
+            <div className="mt-6 space-y-5 text-sm leading-relaxed sm:text-[0.95rem]">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                  Assumption
+                </p>
+                <p className="mt-1.5 text-muted-foreground">{m.assumption}</p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                  What changed
+                </p>
+                <p className="mt-1.5 text-foreground">{m.changed}</p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                  Design impact
+                </p>
+                <p className="mt-1.5 text-muted-foreground">{m.impact}</p>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-border/60 pt-5">
+              <p
+                className="text-foreground"
+                style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontSize: "1.4rem",
+                  lineHeight: 1.25,
+                }}
+              >
+                "{m.takeaway}"
+              </p>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </motion.li>
+  );
+}
+
+function FinalReflection() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+      className="relative mx-auto mt-16 max-w-2xl pl-12 sm:mt-20 lg:pl-0"
+    >
+      {/* Terminal node — mobile */}
+      <span className="absolute left-4 top-6 -translate-x-1/2 lg:hidden" aria-hidden>
+        <span className="block h-3 w-3 rounded-full bg-foreground" />
+      </span>
+
+      <div className="relative overflow-hidden rounded-2xl border border-foreground/20 bg-foreground text-background p-8 shadow-xl sm:p-10">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-background/10 blur-3xl"
+        />
+        <p className="relative font-mono text-[10px] uppercase tracking-[0.25em] text-background/60">
+          Still learning
+        </p>
+        <h3
+          className="relative mt-3 font-display font-semibold tracking-[-0.02em]"
+          style={{ fontSize: "clamp(1.75rem, 3vw, 2.4rem)", lineHeight: 1.1 }}
+        >
+          What I'm still learning.
+        </h3>
+        <div
+          className="relative mt-6 space-y-4 text-background/85"
+          style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.3rem", lineHeight: 1.4 }}
+        >
+          <p>
+            Every project changes how I think. I don't expect my process to stay the same forever.
+          </p>
+          <p>
+            The more products I design, the more I realize that great UX comes from questioning
+            assumptions, listening to users, and continuously refining decisions.
+          </p>
+          <p>
+            The journey isn't about collecting projects. It's about becoming a better product
+            thinker with every challenge.
+          </p>
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
