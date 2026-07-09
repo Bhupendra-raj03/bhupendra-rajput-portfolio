@@ -455,40 +455,27 @@ function PropfloWide() {
   );
 }
 
-/* 03 — OneTap · Phone-first presentation */
+/* 03 — OneTap · Editorial split (image-left / text-right), mirrored from LUCA */
 function OneTapPhone() {
   return (
-    <article className="grid gap-10 border-b border-border/60 py-12 lg:grid-cols-12 lg:items-center lg:py-20">
-      {/* Phone mock */}
-      <div className="flex justify-center lg:col-span-5 lg:justify-start">
-        <a
-          href={ONETAP.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${ONETAP.title} — ${ONETAP.hrefLabel}`}
-          className="group relative"
-        >
-          <div className="relative w-[240px] rounded-[2.2rem] border-[10px] border-foreground bg-foreground shadow-[0_30px_60px_-25px_rgba(17,24,39,0.35)] sm:w-[280px]">
-            <div className="absolute left-1/2 top-1.5 z-10 h-4 w-20 -translate-x-1/2 rounded-full bg-foreground" />
-            <div className="overflow-hidden rounded-[1.5rem] bg-muted">
-              <div className="aspect-[9/19]">
-                <img
-                  src={ONETAP.cover}
-                  alt={`${ONETAP.title} — ${ONETAP.tag}`}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="mt-4 text-center font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground lg:text-left">
-            Fig. 03 — Payment-first UPI concept
-          </div>
-        </a>
-      </div>
-
-      {/* Copy */}
-      <div className="lg:col-span-7">
+    <article className="grid gap-8 border-b border-border/60 py-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
+      <a
+        href={ONETAP.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${ONETAP.title} — ${ONETAP.hrefLabel}`}
+        className="group relative block overflow-hidden rounded-sm bg-muted lg:col-span-7 lg:order-1"
+      >
+        <div className="aspect-[16/11] w-full">
+          <img
+            src={ONETAP.cover}
+            alt={`${ONETAP.title} — ${ONETAP.tag}`}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+          />
+        </div>
+      </a>
+      <div className="lg:col-span-5 lg:order-2">
         <div className="flex items-center gap-3">
           <span className="font-display text-5xl font-semibold text-muted-foreground/40">03</span>
           <ProjectChip p={ONETAP} />
@@ -496,21 +483,19 @@ function OneTapPhone() {
         <h3 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
           {ONETAP.title}
         </h3>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
           {ONETAP.headline}
         </p>
-        <ul className="mt-6 grid gap-2 text-sm sm:grid-cols-2">
-          {[
-            "Confirmation designed as the interface, not a modal.",
-            "Receipts, trust signals, and micro-copy weighted like the main flow.",
-            "One-tap primary action — everything else defers.",
-            "Concept explored end-to-end on Behance.",
-          ].map((s) => (
-            <li key={s} className="flex gap-2 text-muted-foreground">
-              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-foreground" /> {s}
-            </li>
-          ))}
-        </ul>
+        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border/60 pt-5 text-sm">
+          <div>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Role</dt>
+            <dd className="mt-1">End-to-end concept</dd>
+          </div>
+          <div>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Outcome</dt>
+            <dd className="mt-1">{ONETAP.outcome}</dd>
+          </div>
+        </dl>
         <div className="mt-6"><ProjectCTA p={ONETAP} /></div>
       </div>
     </article>
@@ -626,7 +611,7 @@ function DesignThinking() {
             </h2>
           </div>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Seven stages. Tap any stage to see how I work through it, and the tools that show up.
+            Seven stages. Tap any stage to see how I work through it.
           </p>
         </header>
 
@@ -652,10 +637,6 @@ function DesignThinking() {
                   >
                     {s.label}
                   </span>
-                  <span className="hidden font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:inline">
-                    {s.tools.slice(0, 2).join(" · ")}
-                    {s.tools.length > 2 ? " …" : ""}
-                  </span>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-foreground">
                     {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                   </span>
@@ -670,23 +651,10 @@ function DesignThinking() {
                       transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
                       className="overflow-hidden"
                     >
-                      <div className="grid gap-6 pb-8 pl-8 pr-2 sm:grid-cols-12 sm:pl-16">
-                        <p className="text-lg leading-snug text-foreground sm:col-span-8 sm:text-xl">
+                      <div className="pb-8 pl-8 pr-2 sm:pl-16">
+                        <p className="max-w-3xl text-lg leading-snug text-foreground sm:text-xl">
                           {s.note}
                         </p>
-                        <div className="sm:col-span-4">
-                          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Tools</p>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {s.tools.map((t) => (
-                              <span
-                                key={t}
-                                className="inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono text-foreground"
-                              >
-                                {t}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
                       </div>
                     </motion.div>
                   )}
