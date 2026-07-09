@@ -330,6 +330,20 @@ function FeaturedWork() {
         <ProjectSpread p={PROPFLO} index={2} reverse />
         <ProjectSpread p={ONETAP} index={3} />
         <ProjectSpread p={SKILLNEST} index={4} reverse last />
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border/60 pt-8 sm:mt-14 sm:flex-row sm:items-center">
+          <p className="max-w-md text-sm text-muted-foreground">
+            More explorations, process shots, and archived case studies live on Behance.
+          </p>
+          <a
+            href={BEHANCE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
+          >
+            View more case studies on Behance <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </div>
       </div>
     </section>
   );
@@ -346,14 +360,26 @@ function ProjectChip({ p }: { p: Project }) {
 
 function ProjectCTA({ p }: { p: Project }) {
   return (
-    <a
-      href={p.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-sm font-medium text-foreground transition-colors hover:border-foreground"
-    >
-      {p.hrefLabel} <ArrowUpRight className="h-4 w-4" />
-    </a>
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a
+        href={p.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+      >
+        {p.hrefLabel} <ArrowUpRight className="h-4 w-4" />
+      </a>
+      {p.caseHref && (
+        <a
+          href={p.caseHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 border-b border-transparent pb-1 text-sm font-medium text-muted-foreground transition-colors hover:border-muted-foreground/40 hover:text-foreground"
+        >
+          {p.caseLabel ?? "Case study"} <ArrowUpRight className="h-4 w-4" />
+        </a>
+      )}
+    </div>
   );
 }
 
