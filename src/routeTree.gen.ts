@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CaseLucaPlusRouteImport } from './routes/case.luca-plus'
 import { Route as CaseSlugRouteImport } from './routes/case.$slug'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CaseLucaPlusRoute = CaseLucaPlusRouteImport.update({
+  id: '/case/luca-plus',
+  path: '/case/luca-plus',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CaseSlugRoute = CaseSlugRouteImport.update({
   id: '/case/$slug',
   path: '/case/$slug',
@@ -33,30 +39,34 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/case/$slug': typeof CaseSlugRoute
+  '/case/luca-plus': typeof CaseLucaPlusRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/case/$slug': typeof CaseSlugRoute
+  '/case/luca-plus': typeof CaseLucaPlusRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/case/$slug': typeof CaseSlugRoute
+  '/case/luca-plus': typeof CaseLucaPlusRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sitemap.xml' | '/case/$slug'
+  fullPaths: '/' | '/sitemap.xml' | '/case/$slug' | '/case/luca-plus'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sitemap.xml' | '/case/$slug'
-  id: '__root__' | '/' | '/sitemap.xml' | '/case/$slug'
+  to: '/' | '/sitemap.xml' | '/case/$slug' | '/case/luca-plus'
+  id: '__root__' | '/' | '/sitemap.xml' | '/case/$slug' | '/case/luca-plus'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CaseSlugRoute: typeof CaseSlugRoute
+  CaseLucaPlusRoute: typeof CaseLucaPlusRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/case/luca-plus': {
+      id: '/case/luca-plus'
+      path: '/case/luca-plus'
+      fullPath: '/case/luca-plus'
+      preLoaderRoute: typeof CaseLucaPlusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/case/$slug': {
       id: '/case/$slug'
       path: '/case/$slug'
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   CaseSlugRoute: CaseSlugRoute,
+  CaseLucaPlusRoute: CaseLucaPlusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
