@@ -1059,30 +1059,42 @@ function FinalReflection() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-      className="relative mx-auto mt-16 max-w-2xl pl-12 sm:mt-20 lg:pl-0"
+      className="relative mt-16 pl-12 sm:mt-24 lg:mx-auto lg:max-w-2xl lg:pl-0"
     >
-      {/* Terminal node — mobile */}
-      <span className="absolute left-4 top-6 -translate-x-1/2 lg:hidden" aria-hidden>
-        <span className="block h-3 w-3 rounded-full bg-foreground" />
+      {/* Terminal node — sits on the rail (mobile: left, desktop: centered) */}
+      <span
+        aria-hidden
+        className="absolute top-8 left-4 z-10 -translate-x-1/2 lg:left-1/2"
+      >
+        <span className="absolute inset-0 -m-3 rounded-full bg-foreground/20 blur-lg" />
+        <span className="relative block h-5 w-5 rounded-full bg-gradient-to-br from-indigo-500 via-rose-500 to-amber-500 ring-4 ring-background" />
       </span>
 
-      <div className="relative overflow-hidden rounded-2xl border border-foreground/20 bg-foreground text-background p-8 shadow-xl sm:p-10">
+      <div className="relative overflow-hidden rounded-2xl border border-foreground/20 bg-foreground p-6 text-background shadow-xl sm:p-10">
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-background/10 blur-3xl"
+          className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-indigo-500/30 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-20 -bottom-20 h-64 w-64 rounded-full bg-amber-500/25 blur-3xl"
         />
         <p className="relative font-mono text-[10px] uppercase tracking-[0.25em] text-background/60">
           Still learning
         </p>
         <h3
           className="relative mt-3 font-display font-semibold tracking-[-0.02em]"
-          style={{ fontSize: "clamp(1.75rem, 3vw, 2.4rem)", lineHeight: 1.1 }}
+          style={{ fontSize: "clamp(1.5rem, 3vw, 2.4rem)", lineHeight: 1.1 }}
         >
           What I'm still learning.
         </h3>
         <div
           className="relative mt-6 space-y-4 text-background/85"
-          style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.3rem", lineHeight: 1.4 }}
+          style={{
+            fontFamily: "'Instrument Serif', serif",
+            fontSize: "clamp(1.05rem, 1.6vw, 1.3rem)",
+            lineHeight: 1.45,
+          }}
         >
           <p>
             Every project changes how I think. I don't expect my process to stay the same forever.
