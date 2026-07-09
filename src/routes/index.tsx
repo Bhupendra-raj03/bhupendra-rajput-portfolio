@@ -203,7 +203,7 @@ function Nav() {
 function Hero() {
   return (
     <section id="top" className="relative overflow-hidden pt-24 sm:pt-28">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         {/* Byline strip */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
           <span>Bhupendra Rajput</span>
@@ -312,7 +312,7 @@ function Hero() {
 function FeaturedWork() {
   return (
     <section id="work" className="relative border-t border-border/60 pt-16 sm:pt-24">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <header className="mb-10 flex items-end justify-between gap-6 border-b border-border/60 pb-5 sm:mb-14">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">02 / Selected work</p>
@@ -391,7 +391,7 @@ function ProjectSpread({
   const meta = PROJECT_META[p.id] ?? { role: "—", sector: "—" };
   return (
     <article
-      className={`grid gap-8 py-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20 ${
+      className={`grid gap-8 py-10 sm:py-14 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20 ${
         last ? "" : "border-b border-border/60"
       }`}
     >
@@ -421,7 +421,7 @@ function ProjectSpread({
           </span>
           <ProjectChip p={p} />
         </div>
-        <h3 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+        <h3 className="mt-3 font-display text-[2rem] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-5xl">
           {p.title}
         </h3>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -490,7 +490,7 @@ function DesignThinking() {
   const [open, setOpen] = useState<string>("prototype");
   return (
     <section id="thinking" className="relative border-t border-border/60 py-16 sm:py-24">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-border/60 pb-5">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">03 / Process</p>
@@ -610,7 +610,7 @@ function Lessons() {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <section id="lessons" className="relative border-t border-border/60 py-16 sm:py-24">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-border/60 pb-5">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">04 / Lessons</p>
@@ -738,7 +738,7 @@ function Contact() {
 
   return (
     <section id="contact" className="relative border-t border-border/60 py-16 sm:py-24">
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">05 / Contact</p>
