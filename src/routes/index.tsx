@@ -107,6 +107,13 @@ const SKILLNEST: Project = {
   hrefLabel: "Read case study",
 };
 
+const PROJECT_META: Record<string, { role: string; sector: string }> = {
+  luca: { role: "Homepage & IA", sector: "Fintech · B2B" },
+  propflo: { role: "Product marketing UX", sector: "AI · Real-estate" },
+  onetap: { role: "End-to-end concept", sector: "Fintech · UPI" },
+  skillnest: { role: "End-to-end concept", sector: "Marketplace · Booking" },
+};
+
 /* ==================== ROOT ==================== */
 function Portfolio() {
   return (
