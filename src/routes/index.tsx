@@ -527,34 +527,49 @@ function DesignThinking() {
 /* ==================== 04 · LESSONS (compact editorial rows) ==================== */
 const LESSONS: Array<{
   id: string; project: string; sector: string;
-  mistake: string; lesson: string; result: string; href: string;
+  mistake: string; discovered: string; changed: string; lesson: string; href: string;
 }> = [
   {
     id: "onetap", project: "OneTap", sector: "UPI · Concept",
-    mistake: "Optimised the payment for speed and forgot people were about to move money.",
-    lesson: "Trust is a feature.",
-    result: "Confirmation, receipts, and micro-copy now carry the same design weight as the main flow.",
+    mistake:
+      "I designed payments around successful transactions and overlooked what users experience when things go wrong.",
+    discovered:
+      "During research, users weren't anxious about paying money — they were anxious about uncertainty. Pending states, failed payments, and vague refund timelines created far more stress than the payment flow itself. Users repeatedly reopened apps just to confirm whether money had actually been transferred.",
+    changed:
+      "I stopped treating confirmation screens and error states as edge cases. They became part of the core experience. Every important state should clearly explain what happened, what will happen next, and what the user should do.",
+    lesson: "Trust isn't created after a successful payment. It's created when something goes wrong.",
     href: ONETAP.href,
   },
   {
     id: "luca", project: "LUCA Plus", sector: "Fintech",
-    mistake: "The first draft explained every feature on the homepage. Nobody read past the fold.",
-    lesson: "A homepage is a pitch, not an index.",
-    result: "Lead with the buyer's problem in the first sentence. Defer detail to secondary pages.",
+    mistake: "I tried to explain every feature of the platform on the homepage.",
+    discovered:
+      "Business users don't arrive to study a product. They arrive with one question: \"Can this solve my problem?\" Adding more sections didn't increase clarity. It buried the value proposition.",
+    changed:
+      "I now design homepages like product pitches. The first screen should communicate value immediately, while supporting details belong deeper in the experience.",
+    lesson: "A homepage should sell the next click, not explain the entire product.",
     href: LUCA.href,
   },
   {
     id: "propflo", project: "PropFlo AI", sector: "AI · CRM",
-    mistake: "Described the AI in adjectives — smart, powerful, intelligent. It converted like a brochure.",
-    lesson: "AI has to prove itself in the interface.",
-    result: "Show, don't tell — real screenshots, real outputs, real time-saved numbers in the hero.",
+    mistake:
+      "Initially, I described the AI using marketing language instead of demonstrating its value.",
+    discovered:
+      "Users don't trust phrases like AI-powered, intelligent, or smart. They trust tangible outcomes. Real dashboards, workflows, automation examples, and product screenshots build credibility far more effectively than promotional copy.",
+    changed:
+      "Now I design AI products by showing evidence before making claims. Demonstration builds confidence better than description.",
+    lesson: "Show intelligence. Don't describe it.",
     href: PROPFLO.href,
   },
   {
     id: "skillnest", project: "SkillNest", sector: "Marketplace",
-    mistake: "Gave users every filter I could think of. They stopped after opening two.",
-    lesson: "Filters are a design problem, not a feature list.",
-    result: "Now designed as a narrative that narrows — one question at a time.",
+    mistake:
+      "My first solution focused on giving users every possible filter and option.",
+    discovered:
+      "Research showed the real problem wasn't a lack of filters. People struggled because discovery felt overwhelming. They wanted relevant recommendations, trusted trainers, reminders, and a booking flow that reduced decision fatigue — not more controls.",
+    changed:
+      "I stopped equating flexibility with better UX. Instead of designing for every possibility, I began designing for confident decision-making through progressive disclosure, personalization, and trust signals.",
+    lesson: "Good UX doesn't show every option. It helps users reach the right one with confidence.",
     href: SKILLNEST.href,
   },
 ];
@@ -576,46 +591,39 @@ function Lessons() {
           </p>
         </header>
 
-        {/* Column header — desktop only */}
-        <div className="hidden border-b border-border/60 pb-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:grid sm:grid-cols-12 sm:gap-6">
-          <span className="sm:col-span-3">Project</span>
-          <span className="sm:col-span-4">Mistake</span>
-          <span className="sm:col-span-4">Learning</span>
-          <span className="sm:col-span-1 text-right">More</span>
-        </div>
-
-        <ul className="divide-y divide-border/60">
-          {LESSONS.map((l) => {
+        <ul className="divide-y divide-border/60 border-y border-border/60">
+          {LESSONS.map((l, i) => {
             const isOpen = open === l.id;
             return (
               <li key={l.id}>
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : l.id)}
-                  className="grid w-full grid-cols-1 items-start gap-3 py-5 text-left transition-colors hover:bg-muted/40 sm:grid-cols-12 sm:gap-6 sm:py-6"
+                  className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-5 text-left transition-colors hover:bg-muted/40 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.4fr)_auto] sm:gap-8 sm:py-6"
                   aria-expanded={isOpen}
                 >
-                  <div className="sm:col-span-3">
-                    <p className="font-display text-lg font-semibold sm:text-xl">{l.project}</p>
-                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{l.sector}</p>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+                      {l.project}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                      {l.sector}
+                    </p>
                   </div>
-                  <p className="text-sm leading-snug text-muted-foreground sm:col-span-4 sm:text-base">
-                    {l.mistake}
+                  <p
+                    className="hidden text-base leading-snug text-foreground sm:block"
+                    style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.35rem" }}
+                  >
+                    "{l.lesson}"
                   </p>
-                  <p className="text-sm leading-snug text-foreground sm:col-span-4 sm:text-base">
-                    <span
-                      className="italic"
-                      style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.15em" }}
-                    >
-                      "{l.lesson}"
-                    </span>
-                  </p>
-                  <div className="sm:col-span-1 sm:text-right">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-border">
-                      {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                    </span>
-                  </div>
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-foreground">
+                    {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                  </span>
                 </button>
+
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
@@ -625,21 +633,40 @@ function Lessons() {
                       transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
                       className="overflow-hidden"
                     >
-                      <div className="grid gap-4 pb-6 sm:grid-cols-12 sm:gap-6">
-                        <p className="sm:col-span-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                          Result
-                        </p>
-                        <p className="text-base leading-relaxed text-muted-foreground sm:col-span-8">
-                          {l.result}
-                        </p>
-                        <a
-                          href={l.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="sm:col-span-1 inline-flex items-center gap-1.5 text-sm font-medium text-foreground sm:justify-end"
+                      <div className="grid gap-8 pb-10 pt-2 sm:grid-cols-12 sm:gap-10 sm:pl-12">
+                        {/* Lesson pull-quote (mobile only, since desktop shows it in the row) */}
+                        <p
+                          className="text-foreground sm:hidden"
+                          style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.6rem", lineHeight: 1.15 }}
                         >
-                          Project <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
+                          "{l.lesson}"
+                        </p>
+
+                        <LessonBlock label="Mistake" body={l.mistake} className="sm:col-span-4" />
+                        <LessonBlock label="What I discovered" body={l.discovered} className="sm:col-span-4" />
+                        <LessonBlock label="How my thinking changed" body={l.changed} className="sm:col-span-4" />
+
+                        <div className="sm:col-span-12">
+                          <div className="mt-2 border-t border-border/60 pt-5">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                              Lesson
+                            </p>
+                            <p
+                              className="mt-2 max-w-3xl text-foreground"
+                              style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.75rem", lineHeight: 1.2 }}
+                            >
+                              "{l.lesson}"
+                            </p>
+                            <a
+                              href={l.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-5 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                            >
+                              See the project <ArrowUpRight className="h-4 w-4" />
+                            </a>
+                          </div>
+                        </div>
                       </div>
                     </motion.div>
                   )}
@@ -650,6 +677,19 @@ function Lessons() {
         </ul>
       </div>
     </section>
+  );
+}
+
+function LessonBlock({
+  label, body, className = "",
+}: { label: string; body: string; className?: string }) {
+  return (
+    <div className={className}>
+      <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-2 text-base leading-relaxed text-muted-foreground">{body}</p>
+    </div>
   );
 }
 
