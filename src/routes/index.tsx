@@ -628,13 +628,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 const NAV_ITEMS = [
   { id: "hero", label: "Intro" },
   { id: "projects", label: "Work" },
-  { id: "why-matter", label: "Focus" },
-  { id: "about", label: "About" },
-  { id: "why", label: "Why Me" },
+  { id: "why-matter", label: "Case Studies" },
   { id: "storyboard", label: "Process" },
-  { id: "problems", label: "Problems" },
-  { id: "timeline", label: "Lessons" },
-  { id: "tools", label: "Tools" },
+  { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -655,48 +651,57 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
   }, []);
 
   return (
-    <header className="fixed top-4 left-1/2 z-[65] -translate-x-1/2">
-      <nav className="flex items-center gap-1 rounded-full border border-border bg-white/85 px-2 py-1.5 shadow-[0_10px_40px_-15px_rgba(17,24,39,0.18)] backdrop-blur-xl">
-        <a href="#hero" className="mr-1 flex items-center gap-2 rounded-full px-3 py-1.5">
+    <motion.header
+      initial={{ opacity: 0, y: -16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed top-4 left-1/2 z-[65] -translate-x-1/2 px-3 w-[min(100%,960px)]"
+    >
+      <nav className="liquid-glass flex items-center gap-1 rounded-full px-2 py-1.5">
+        <a href="#hero" className="mr-1 flex items-center gap-2 rounded-full px-3 py-1.5 text-white">
           <span className="relative inline-flex h-2 w-2">
-            <span className="absolute inset-0 rounded-full bg-primary animate-pulse-glow" />
-            <span className="relative inline-block h-2 w-2 rounded-full bg-primary" />
+            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-pulse-glow" />
+            <span className="relative inline-block h-2 w-2 rounded-full bg-emerald-400" />
           </span>
           <span className="text-[13px] font-semibold tracking-tight">Bhupendra</span>
         </a>
-        <div className="hidden lg:flex items-center gap-0.5">
+        <div className="hidden md:flex items-center gap-0.5">
           {NAV_ITEMS.slice(1, -1).map((it) => (
             <a
               key={it.id}
               href={`#${it.id}`}
               className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
-                active === it.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                active === it.id ? "text-white" : "text-white/60 hover:text-white"
               }`}
             >
               {active === it.id && (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-0 rounded-full bg-muted"
+                  className="absolute inset-0 rounded-full bg-white/10 border border-white/15"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
               <span className="relative">{it.label}</span>
             </a>
           ))}
+          <a
+            href="#contact"
+            className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+              active === "contact" ? "text-white" : "text-white/60 hover:text-white"
+            }`}
+          >
+            <span className="relative">Contact</span>
+          </a>
         </div>
-        <span className="mx-1 hidden items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground xl:inline-flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
-          <span className="text-foreground">Open to roles</span>
-        </span>
         <a
           href={cvAsset.url}
           download="Bhupendra_Rajput_UI_UX_Designer.pdf"
-          className="ml-1 whitespace-nowrap rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
+          className="ml-auto md:ml-1 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-black transition-transform hover:scale-[1.03]"
         >
-          Download CV ↓
+          Download CV
         </a>
       </nav>
-    </header>
+    </motion.header>
   );
 }
 
