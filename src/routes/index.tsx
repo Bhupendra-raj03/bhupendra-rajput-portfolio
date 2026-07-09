@@ -107,6 +107,13 @@ const SKILLNEST: Project = {
   hrefLabel: "Read case study",
 };
 
+const PROJECT_META: Record<string, { role: string; sector: string }> = {
+  luca: { role: "Homepage & IA", sector: "Fintech · B2B" },
+  propflo: { role: "Product marketing UX", sector: "AI · Real-estate" },
+  onetap: { role: "End-to-end concept", sector: "Fintech · UPI" },
+  skillnest: { role: "End-to-end concept", sector: "Marketplace · Booking" },
+};
+
 /* ==================== ROOT ==================== */
 function Portfolio() {
   return (
@@ -313,14 +320,10 @@ function FeaturedWork() {
           </p>
         </header>
 
-        {/* 01 — LUCA · Editorial split */}
-        <LucaSpread />
-        {/* 02 — PropFlo · Wide immersive */}
-        <PropfloWide />
-        {/* 03 — OneTap · Phone-first */}
-        <OneTapPhone />
-        {/* 04 — SkillNest · Narrative */}
-        <SkillNestNarrative />
+        <ProjectSpread p={LUCA} index={1} />
+        <ProjectSpread p={PROPFLO} index={2} reverse />
+        <ProjectSpread p={ONETAP} index={3} />
+        <ProjectSpread p={SKILLNEST} index={4} reverse last />
       </div>
     </section>
   );
@@ -348,212 +351,65 @@ function ProjectCTA({ p }: { p: Project }) {
   );
 }
 
-/* 01 — LUCA Plus · Editorial split (text-left / image-right) */
-function LucaSpread() {
+/* Unified editorial spread — used for every project so the four cards align
+   on the same rhythm. `reverse` flips image/text sides on desktop. */
+function ProjectSpread({
+  p, index, reverse = false, last = false,
+}: { p: Project; index: number; reverse?: boolean; last?: boolean }) {
+  const meta = PROJECT_META[p.id] ?? { role: "—", sector: "—" };
   return (
-    <article className="grid gap-8 border-b border-border/60 py-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
-      <div className="lg:col-span-5">
-        <div className="flex items-center gap-3">
-          <span className="font-display text-5xl font-semibold text-muted-foreground/40">01</span>
-          <ProjectChip p={LUCA} />
-        </div>
-        <h3 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-          {LUCA.title}
-        </h3>
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {LUCA.headline}
-        </p>
-        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border/60 pt-5 text-sm">
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Role</dt>
-            <dd className="mt-1">Homepage & IA</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Outcome</dt>
-            <dd className="mt-1">{LUCA.outcome}</dd>
-          </div>
-        </dl>
-        <div className="mt-6"><ProjectCTA p={LUCA} /></div>
-      </div>
+    <article
+      className={`grid gap-8 py-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20 ${
+        last ? "" : "border-b border-border/60"
+      }`}
+    >
       <a
-        href={LUCA.href}
+        href={p.href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`${LUCA.title} — ${LUCA.hrefLabel}`}
-        className="group relative block overflow-hidden rounded-sm bg-muted lg:col-span-7"
+        aria-label={`${p.title} — ${p.hrefLabel}`}
+        className={`group relative block overflow-hidden rounded-sm bg-muted lg:col-span-7 ${
+          reverse ? "lg:order-2" : "lg:order-1"
+        }`}
       >
         <div className="aspect-[16/11] w-full">
           <img
-            src={LUCA.cover}
-            alt={`${LUCA.title} — ${LUCA.tag}`}
+            src={p.cover}
+            alt={`${p.title} — ${p.tag}`}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
           />
         </div>
       </a>
-    </article>
-  );
-}
 
-/* 02 — PropFlo AI · Wide immersive full-bleed showcase */
-function PropfloWide() {
-  return (
-    <article className="border-b border-border/60 py-12 sm:py-20">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <span className="font-display text-5xl font-semibold text-muted-foreground/40">02</span>
-            <ProjectChip p={PROPFLO} />
-          </div>
-          <h3 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-            {PROPFLO.title}
-          </h3>
-        </div>
-        <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {PROPFLO.headline}
-        </p>
-      </div>
-
-      <a
-        href={PROPFLO.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${PROPFLO.title} — ${PROPFLO.hrefLabel}`}
-        className="group relative mt-8 block overflow-hidden rounded-sm bg-muted"
-      >
-        <div className="aspect-[21/10] w-full">
-          <img
-            src={PROPFLO.cover}
-            alt={`${PROPFLO.title} — ${PROPFLO.tag}`}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-          />
-        </div>
-        <div className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background opacity-0 transition-all group-hover:opacity-100 group-hover:-translate-y-0.5">
-          {PROPFLO.hrefLabel} <ArrowUpRight className="h-3.5 w-3.5" />
-        </div>
-      </a>
-
-      <dl className="mt-6 grid grid-cols-2 gap-6 text-sm sm:grid-cols-4">
-        <div>
-          <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Role</dt>
-          <dd className="mt-1">Product marketing UX</dd>
-        </div>
-        <div>
-          <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Sector</dt>
-          <dd className="mt-1">AI · Real-estate</dd>
-        </div>
-        <div>
-          <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Outcome</dt>
-          <dd className="mt-1">{PROPFLO.outcome}</dd>
-        </div>
-        <div className="text-right sm:text-left">
-          <ProjectCTA p={PROPFLO} />
-        </div>
-      </dl>
-    </article>
-  );
-}
-
-/* 03 — OneTap · Editorial split (image-left / text-right), mirrored from LUCA */
-function OneTapPhone() {
-  return (
-    <article className="grid gap-8 border-b border-border/60 py-12 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
-      <a
-        href={ONETAP.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${ONETAP.title} — ${ONETAP.hrefLabel}`}
-        className="group relative block overflow-hidden rounded-sm bg-muted lg:col-span-7 lg:order-1"
-      >
-        <div className="aspect-[16/11] w-full">
-          <img
-            src={ONETAP.cover}
-            alt={`${ONETAP.title} — ${ONETAP.tag}`}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-          />
-        </div>
-      </a>
-      <div className="lg:col-span-5 lg:order-2">
+      <div className={`lg:col-span-5 ${reverse ? "lg:order-1" : "lg:order-2"}`}>
         <div className="flex items-center gap-3">
-          <span className="font-display text-5xl font-semibold text-muted-foreground/40">03</span>
-          <ProjectChip p={ONETAP} />
+          <span className="font-display text-5xl font-semibold text-muted-foreground/40">
+            {String(index).padStart(2, "0")}
+          </span>
+          <ProjectChip p={p} />
         </div>
         <h3 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-          {ONETAP.title}
+          {p.title}
         </h3>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {ONETAP.headline}
+          {p.headline}
         </p>
-        <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border/60 pt-5 text-sm">
+        <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-border/60 pt-5 text-sm">
           <div>
             <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Role</dt>
-            <dd className="mt-1">End-to-end concept</dd>
+            <dd className="mt-1 text-foreground">{meta.role}</dd>
           </div>
           <div>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Sector</dt>
+            <dd className="mt-1 text-foreground">{meta.sector}</dd>
+          </div>
+          <div className="col-span-2">
             <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Outcome</dt>
-            <dd className="mt-1">{ONETAP.outcome}</dd>
+            <dd className="mt-1 text-foreground">{p.outcome}</dd>
           </div>
         </dl>
-        <div className="mt-6"><ProjectCTA p={ONETAP} /></div>
-      </div>
-    </article>
-  );
-}
-
-/* 04 — SkillNest · Narrative presentation */
-function SkillNestNarrative() {
-  return (
-    <article className="py-12 sm:py-20">
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-7">
-          <div className="flex items-center gap-3">
-            <span className="font-display text-5xl font-semibold text-muted-foreground/40">04</span>
-            <ProjectChip p={SKILLNEST} />
-          </div>
-          <h3 className="mt-3 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
-            {SKILLNEST.title}
-          </h3>
-          <blockquote className="mt-6 border-l-2 border-foreground/40 pl-5">
-            <p
-              className="text-2xl leading-snug text-foreground sm:text-3xl"
-              style={{ fontFamily: "'Instrument Serif', serif" }}
-            >
-              "Filters aren't a feature list — they're a narrative that narrows."
-            </p>
-          </blockquote>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {SKILLNEST.headline}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-6 text-sm">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Role</p>
-              <p className="mt-1">End-to-end concept</p>
-            </div>
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Outcome</p>
-              <p className="mt-1">{SKILLNEST.outcome}</p>
-            </div>
-            <ProjectCTA p={SKILLNEST} />
-          </div>
-        </div>
-        <a
-          href={SKILLNEST.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${SKILLNEST.title} — ${SKILLNEST.hrefLabel}`}
-          className="group relative block overflow-hidden rounded-sm bg-muted lg:col-span-5"
-        >
-          <div className="aspect-[4/5] w-full">
-            <img
-              src={SKILLNEST.cover}
-              alt={`${SKILLNEST.title} — ${SKILLNEST.tag}`}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            />
-          </div>
-        </a>
+        <div className="mt-6"><ProjectCTA p={p} /></div>
       </div>
     </article>
   );
