@@ -166,13 +166,13 @@ function Nav() {
         scrolled ? "bg-background/85 backdrop-blur-md border-b border-border/60" : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3.5 sm:px-8">
-        <a href="#top" className="flex items-center gap-2.5 text-sm font-semibold">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+        <a href="#top" className="flex min-w-0 items-center gap-2.5 text-sm font-semibold">
           <span className="relative inline-flex h-2 w-2">
-            <span className="absolute inset-0 animate-pulse-glow rounded-full bg-emerald-500/60" />
+            <span className="absolute inset-0 animate-pulse-glow rounded-full bg-emerald-500/60 shrink-0" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           </span>
-          <span className="font-display tracking-tight">Bhupendra Rajput</span>
+          <span className="truncate font-display tracking-tight">Bhupendra Rajput</span>
         </a>
         <nav aria-label="Primary" className="hidden items-center gap-7 sm:flex">
           <a href="#work" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Work</a>
@@ -190,7 +190,7 @@ function Nav() {
           href={MAILTO}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5 sm:px-4"
         >
           Email <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
