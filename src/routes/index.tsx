@@ -187,7 +187,7 @@ function CustomCursor() {
       const interactive = el?.closest("a,button,[role='button']") as HTMLElement | null;
       setHovering(!!interactive);
       const withLabel = el?.closest("[data-cursor]") as HTMLElement | null;
-      setLabel(withLabel?.getAttribute("data-cursor") ?? null);
+      setLabel(withLabel?.getAttribute("data-cursor") ?? "✦ UX / Product");
     };
     const loop = () => {
       rx += (tx - rx) * 0.18;
@@ -227,7 +227,7 @@ function CustomCursor() {
       <div
         ref={labelRef}
         aria-hidden
-        className={`pointer-events-none fixed left-0 top-0 z-[71] whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-background transition-opacity duration-200 ${
+        className={`pointer-events-none fixed left-0 top-0 z-[71] whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-background shadow-lg transition-opacity duration-200 ${
           label ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -288,7 +288,7 @@ function Nav() {
 /* ==================== 01 · HERO (unified editorial composition) ==================== */
 function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24">
+    <section id="top" data-cursor="✦ Hello" className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         {/* Byline strip */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
@@ -397,7 +397,7 @@ function Hero() {
 /* ==================== 02 · FEATURED WORK (four unique layouts) ==================== */
 function FeaturedWork() {
   return (
-    <section id="work" className="relative border-t border-border/60 py-16 sm:py-24">
+    <section id="work" data-cursor="Selected work" className="relative border-t border-border/60 py-16 sm:py-24">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <header className="mb-10 flex items-end justify-between gap-6 border-b border-border/60 pb-5 sm:mb-14">
           <div>
@@ -576,7 +576,7 @@ const STAGES = [
 function DesignThinking() {
   const [open, setOpen] = useState<string>("prototype");
   return (
-    <section id="thinking" className="relative border-t border-border/60 py-16 sm:py-24">
+    <section id="thinking" data-cursor="How I think" className="relative border-t border-border/60 py-16 sm:py-24">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-border/60 pb-5">
           <div>
@@ -824,7 +824,7 @@ function Contact() {
   };
 
   return (
-    <section id="contact" className="relative border-t border-border/60 py-16 sm:py-24">
+    <section id="contact" data-cursor="Let's talk" className="relative border-t border-border/60 py-16 sm:py-24">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
