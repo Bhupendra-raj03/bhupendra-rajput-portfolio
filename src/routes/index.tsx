@@ -85,7 +85,7 @@ const PROPFLO: Project = {
   id: "propflo", title: "PropFlo AI", tag: "AI · Real-estate CRM", kind: "Live",
   year: "2025", location: "India",
   headline:
-    "Turned a dense enterprise story into a benefit-led narrative a founder can pitch in 30 seconds.",
+    "Simplifying enterprise software and organizing complexity.",
   outcome: "Simpler story, qualified demos",
   cover: propflopCover.url,
   href: "https://www.propflo.ai/", hrefLabel: "Visit live site",
@@ -156,8 +156,10 @@ function ScrollProgress() {
 function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
   const [hovering, setHovering] = useState(false);
+  const [label, setLabel] = useState<string | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -182,13 +184,19 @@ function CustomCursor() {
         dotRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
       }
       const el = e.target as HTMLElement | null;
-      setHovering(!!el?.closest("a,button,[role='button']"));
+      const interactive = el?.closest("a,button,[role='button']") as HTMLElement | null;
+      setHovering(!!interactive);
+      const withLabel = el?.closest("[data-cursor]") as HTMLElement | null;
+      setLabel(withLabel?.getAttribute("data-cursor") ?? null);
     };
     const loop = () => {
       rx += (tx - rx) * 0.18;
       ry += (ty - ry) * 0.18;
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      }
+      if (labelRef.current) {
+        labelRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(18px, 18px)`;
       }
       raf = requestAnimationFrame(loop);
     };
@@ -213,9 +221,18 @@ function CustomCursor() {
         ref={ringRef}
         aria-hidden
         className={`pointer-events-none fixed left-0 top-0 z-[70] rounded-full border border-foreground mix-blend-difference transition-[width,height,opacity] duration-200 ease-out ${
-          hovering ? "h-12 w-12 opacity-100" : "h-8 w-8 opacity-70"
+          label ? "h-16 w-16 opacity-100" : hovering ? "h-12 w-12 opacity-100" : "h-8 w-8 opacity-70"
         }`}
       />
+      <div
+        ref={labelRef}
+        aria-hidden
+        className={`pointer-events-none fixed left-0 top-0 z-[71] whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-background transition-opacity duration-200 ${
+          label ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {label ?? ""}
+      </div>
     </>
   );
 }
@@ -469,6 +486,7 @@ function ProjectSpread({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${p.title} — ${p.hrefLabel}`}
+        data-cursor={p.hrefLabel}
         className={`group relative block overflow-hidden rounded-sm bg-muted lg:col-span-7 ${
           reverse ? "lg:order-2" : "lg:order-1"
         }`}
