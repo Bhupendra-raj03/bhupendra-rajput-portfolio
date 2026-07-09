@@ -85,7 +85,7 @@ const PROPFLO: Project = {
   id: "propflo", title: "PropFlo AI", tag: "AI · Real-estate CRM", kind: "Live",
   year: "2025", location: "India",
   headline:
-    "Turned a dense enterprise story into a benefit-led narrative a founder can pitch in 30 seconds.",
+    "Simplifying enterprise software and organizing complexity.",
   outcome: "Simpler story, qualified demos",
   cover: propflopCover.url,
   href: "https://www.propflo.ai/", hrefLabel: "Visit live site",
