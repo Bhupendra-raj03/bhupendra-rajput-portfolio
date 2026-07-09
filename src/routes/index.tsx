@@ -187,7 +187,7 @@ function CustomCursor() {
       const interactive = el?.closest("a,button,[role='button']") as HTMLElement | null;
       setHovering(!!interactive);
       const withLabel = el?.closest("[data-cursor]") as HTMLElement | null;
-      setLabel(withLabel?.getAttribute("data-cursor") ?? null);
+      setLabel(withLabel?.getAttribute("data-cursor") ?? "✦ UX / Product");
     };
     const loop = () => {
       rx += (tx - rx) * 0.18;
@@ -227,7 +227,7 @@ function CustomCursor() {
       <div
         ref={labelRef}
         aria-hidden
-        className={`pointer-events-none fixed left-0 top-0 z-[71] whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-background transition-opacity duration-200 ${
+        className={`pointer-events-none fixed left-0 top-0 z-[71] whitespace-nowrap rounded-full bg-foreground px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-background shadow-lg transition-opacity duration-200 ${
           label ? "opacity-100" : "opacity-0"
         }`}
       >
