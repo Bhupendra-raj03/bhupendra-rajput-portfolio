@@ -427,8 +427,7 @@ function LucaPlusCase() {
             Visit live site <ArrowUpRight className="h-4 w-4" />
           </a>
           <Link
-            to="/case/$slug"
-            params={{ slug: "propflo" }}
+            to="/case/propflo"
             className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             Next case study: PropFlo AI <ArrowUpRight className="h-4 w-4" />
