@@ -392,19 +392,42 @@ function FeaturedWork() {
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">02 / Selected work</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
-              Four products.{" "}
-              <em className="not-italic text-muted-foreground">Two shipped, two explored.</em>
+              Real client work.{" "}
+              <em className="not-italic text-muted-foreground">Plus the case studies behind the thinking.</em>
             </h2>
           </div>
           <p className="hidden max-w-xs text-right text-sm text-muted-foreground sm:block">
-            Each project uses the layout the story deserves — not the same card, four times.
+            Two live products I've shipped for clients, and two self-initiated case studies that show how I think end-to-end.
           </p>
         </header>
 
-        <ProjectSpread p={LUCA} index={1} />
-        <ProjectSpread p={PROPFLO} index={2} reverse />
-        <ProjectSpread p={ONETAP} index={3} />
-        <ProjectSpread p={SKILLNEST} index={4} reverse last />
+        {/* Row 1 — Real, live products */}
+        <div className="mb-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/5 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Real products · Live
+          </span>
+          <span className="hidden sm:inline">Shipped for clients</span>
+        </div>
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-2">
+          <WorkCard p={LUCA} />
+          <WorkCard p={PROPFLO} />
+        </div>
+
+        <div className="my-12 h-px bg-border/60 sm:my-16" />
+
+        {/* Row 2 — Concept projects */}
+        <div className="mb-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
+          <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/5 px-2.5 py-1 text-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            Concept projects · Self-initiated
+          </span>
+          <span className="hidden sm:inline">How I think end-to-end</span>
+        </div>
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-2">
+          <WorkCard p={ONETAP} />
+          <WorkCard p={SKILLNEST} />
+        </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border/60 pt-8 sm:mt-14 sm:flex-row sm:items-center">
           <p className="max-w-md text-sm text-muted-foreground">
@@ -421,6 +444,103 @@ function FeaturedWork() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* ---------------- Work card (unified for both categories) ---------------- */
+function WorkCard({ p }: { p: Project }) {
+  const meta = PROJECT_META[p.id] ?? { role: "—", sector: "—" };
+  const chips = [p.kind, ...meta.sector.split(" · "), meta.role.split(" ")[0]].slice(0, 4);
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface transition-all hover:-translate-y-1 hover:shadow-xl"
+    >
+      <a
+        href={p.caseHref ?? p.href}
+        target={p.caseHref ? "_self" : "_blank"}
+        rel="noopener noreferrer"
+        data-cursor={p.caseLabel ?? p.hrefLabel}
+        className="relative block overflow-hidden bg-muted"
+      >
+        <div className="aspect-[16/11] w-full">
+          <img
+            src={p.cover}
+            alt={`${p.title} — ${p.tag}`}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+          />
+        </div>
+        <span
+          className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur ${
+            p.kind === "Live"
+              ? "bg-background/90 text-emerald-700 dark:text-emerald-400"
+              : "bg-background/90 text-foreground"
+          }`}
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${p.kind === "Live" ? "bg-emerald-500" : "bg-accent"}`} />
+          {p.kind === "Live" ? "Real · Live" : "Concept"}
+        </span>
+        <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground backdrop-blur">
+          {p.title}
+        </span>
+      </a>
+
+      <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+        <div>
+          <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">
+            {p.title}
+          </h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {p.headline}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {chips.map((c) => (
+            <span
+              key={c}
+              className="rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground"
+            >
+              {c}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
+          {p.caseHref ? (
+            <a
+              href={p.caseHref}
+              className="inline-flex items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+            >
+              {p.caseLabel ?? "Read case study"} <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          ) : (
+            <a
+              href={p.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+            >
+              View on Behance <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          )}
+          {p.caseHref && (
+            <a
+              href={p.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {p.hrefLabel} <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.article>
   );
 }
 
