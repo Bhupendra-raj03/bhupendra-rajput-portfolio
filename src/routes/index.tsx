@@ -78,7 +78,7 @@ const LUCA: Project = {
   outcome: "Clearer funnel, stronger demo intent",
   cover: lucaCover.url,
   href: "https://www.lucaplus.com/", hrefLabel: "Visit live site",
-  caseHref: "https://www.behance.net/bhupendrarajput03",
+  caseHref: "/case/luca-plus",
   caseLabel: "Read case study",
 };
 const PROPFLO: Project = {
@@ -89,7 +89,7 @@ const PROPFLO: Project = {
   outcome: "Simpler story, qualified demos",
   cover: propflopCover.url,
   href: "https://www.propflo.ai/", hrefLabel: "Visit live site",
-  caseHref: "https://www.behance.net/bhupendrarajput03",
+  caseHref: "/case/propflo",
   caseLabel: "Read case study",
 };
 const ONETAP: Project = {
@@ -202,7 +202,7 @@ function Nav() {
 /* ==================== 01 · HERO (unified editorial composition) ==================== */
 function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pt-24 sm:pt-28">
+    <section id="top" className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         {/* Byline strip */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
@@ -311,7 +311,7 @@ function Hero() {
 /* ==================== 02 · FEATURED WORK (four unique layouts) ==================== */
 function FeaturedWork() {
   return (
-    <section id="work" className="relative border-t border-border/60 pt-16 sm:pt-24">
+    <section id="work" className="relative border-t border-border/60 py-16 sm:py-24">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <header className="mb-10 flex items-end justify-between gap-6 border-b border-border/60 pb-5 sm:mb-14">
           <div>
@@ -341,7 +341,7 @@ function FeaturedWork() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
           >
-            View more case studies on Behance <ArrowUpRight className="h-4 w-4" />
+            See more on Behance <ArrowUpRight className="h-4 w-4" />
           </a>
         </div>
       </div>
