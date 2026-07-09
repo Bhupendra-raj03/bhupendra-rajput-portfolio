@@ -125,6 +125,7 @@ function Portfolio() {
   return (
     <div className="min-h-screen bg-background text-foreground grain-overlay">
       <ScrollProgress />
+      <CustomCursor />
       <Nav />
       <main>
         <Hero />
@@ -148,6 +149,74 @@ function ScrollProgress() {
       className="fixed left-0 right-0 top-0 z-[60] h-[2px] origin-left bg-foreground"
       aria-hidden
     />
+  );
+}
+
+/* ---------------- Custom cursor (desktop only) ---------------- */
+function CustomCursor() {
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [hovering, setHovering] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    setEnabled(mq.matches);
+    const onChange = () => setEnabled(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let rx = window.innerWidth / 2;
+    let ry = window.innerHeight / 2;
+    let tx = rx;
+    let ty = ry;
+    let raf = 0;
+
+    const move = (e: MouseEvent) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
+      }
+      const el = e.target as HTMLElement | null;
+      setHovering(!!el?.closest("a,button,[role='button']"));
+    };
+    const loop = () => {
+      rx += (tx - rx) * 0.18;
+      ry += (ty - ry) * 0.18;
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+
+    window.addEventListener("mousemove", move, { passive: true });
+    raf = requestAnimationFrame(loop);
+    return () => {
+      window.removeEventListener("mousemove", move);
+      cancelAnimationFrame(raf);
+    };
+  }, [enabled]);
+
+  if (!enabled) return null;
+  return (
+    <>
+      <div
+        ref={dotRef}
+        aria-hidden
+        className="pointer-events-none fixed left-0 top-0 z-[70] h-1.5 w-1.5 rounded-full bg-foreground mix-blend-difference"
+      />
+      <div
+        ref={ringRef}
+        aria-hidden
+        className={`pointer-events-none fixed left-0 top-0 z-[70] rounded-full border border-foreground mix-blend-difference transition-[width,height,opacity] duration-200 ease-out ${
+          hovering ? "h-12 w-12 opacity-100" : "h-8 w-8 opacity-70"
+        }`}
+      />
+    </>
   );
 }
 
