@@ -628,13 +628,9 @@ function EntryOverlay({ onEnter }: { onEnter: () => void }) {
 const NAV_ITEMS = [
   { id: "hero", label: "Intro" },
   { id: "projects", label: "Work" },
-  { id: "why-matter", label: "Focus" },
-  { id: "about", label: "About" },
-  { id: "why", label: "Why Me" },
+  { id: "why-matter", label: "Case Studies" },
   { id: "storyboard", label: "Process" },
-  { id: "problems", label: "Problems" },
-  { id: "timeline", label: "Lessons" },
-  { id: "tools", label: "Tools" },
+  { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -655,48 +651,57 @@ function TopNav({ visitedCount }: { visitedCount: number }) {
   }, []);
 
   return (
-    <header className="fixed top-4 left-1/2 z-[65] -translate-x-1/2">
-      <nav className="flex items-center gap-1 rounded-full border border-border bg-white/85 px-2 py-1.5 shadow-[0_10px_40px_-15px_rgba(17,24,39,0.18)] backdrop-blur-xl">
-        <a href="#hero" className="mr-1 flex items-center gap-2 rounded-full px-3 py-1.5">
+    <motion.header
+      initial={{ opacity: 0, y: -16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed top-4 left-1/2 z-[65] -translate-x-1/2 px-3 w-[min(100%,960px)]"
+    >
+      <nav className="liquid-glass flex items-center gap-1 rounded-full px-2 py-1.5">
+        <a href="#hero" className="mr-1 flex items-center gap-2 rounded-full px-3 py-1.5 text-white">
           <span className="relative inline-flex h-2 w-2">
-            <span className="absolute inset-0 rounded-full bg-primary animate-pulse-glow" />
-            <span className="relative inline-block h-2 w-2 rounded-full bg-primary" />
+            <span className="absolute inset-0 rounded-full bg-emerald-400 animate-pulse-glow" />
+            <span className="relative inline-block h-2 w-2 rounded-full bg-emerald-400" />
           </span>
           <span className="text-[13px] font-semibold tracking-tight">Bhupendra</span>
         </a>
-        <div className="hidden lg:flex items-center gap-0.5">
+        <div className="hidden md:flex items-center gap-0.5">
           {NAV_ITEMS.slice(1, -1).map((it) => (
             <a
               key={it.id}
               href={`#${it.id}`}
               className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
-                active === it.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                active === it.id ? "text-white" : "text-white/60 hover:text-white"
               }`}
             >
               {active === it.id && (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-0 rounded-full bg-muted"
+                  className="absolute inset-0 rounded-full bg-white/10 border border-white/15"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
               <span className="relative">{it.label}</span>
             </a>
           ))}
+          <a
+            href="#contact"
+            className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+              active === "contact" ? "text-white" : "text-white/60 hover:text-white"
+            }`}
+          >
+            <span className="relative">Contact</span>
+          </a>
         </div>
-        <span className="mx-1 hidden items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground xl:inline-flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-glow" />
-          <span className="text-foreground">Open to roles</span>
-        </span>
         <a
           href={cvAsset.url}
           download="Bhupendra_Rajput_UI_UX_Designer.pdf"
-          className="ml-1 whitespace-nowrap rounded-full bg-foreground px-3.5 py-1.5 text-[12.5px] font-semibold text-background transition-transform hover:scale-[1.02]"
+          className="ml-auto md:ml-1 whitespace-nowrap rounded-full bg-white px-3.5 py-1.5 text-[12.5px] font-semibold text-black transition-transform hover:scale-[1.03]"
         >
-          Download CV ↓
+          Download CV
         </a>
       </nav>
-    </header>
+    </motion.header>
   );
 }
 
@@ -759,116 +764,137 @@ function SceneHero({ onView }: { onView: () => void }) {
     <section
       id="hero"
       ref={ref as React.RefObject<HTMLElement>}
-      className="relative overflow-hidden pt-24 md:pt-28 lg:min-h-[85vh]"
+      className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-[hsl(201_100%_13%)] text-white"
+      style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif" }}
     >
-      <div className="absolute inset-0 grid-bg opacity-70" aria-hidden />
-      <div
+      {/* Background video — no overlays, no gradients */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
         aria-hidden
-        className="absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full opacity-40 blur-3xl"
-        style={{ background: "radial-gradient(circle, #00D4FF 0%, transparent 60%)" }}
-      />
-      <div
-        aria-hidden
-        className="absolute bottom-0 -left-24 h-[420px] w-[420px] rounded-full opacity-30 blur-3xl"
-        style={{ background: "radial-gradient(circle, #FF6B6B 0%, transparent 60%)" }}
-      />
+        className="absolute inset-0 z-0 h-full w-full object-cover animate-hero-zoom"
+      >
+        <source
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4"
+          type="video/mp4"
+        />
+      </video>
 
-      <div className="relative mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-6 pb-12 md:grid-cols-12 md:gap-8 md:px-10 md:pb-16">
-        <div className="md:col-span-7">
-        <SceneLabel n="01" title="Intro" />
-          <h1 className="font-display text-[clamp(2rem,5.4vw,6rem)] leading-[0.9] tracking-[-0.045em]">
-            <Reveal delay={0.05}>
-              <span className="block">I turn complex</span>
-            </Reveal>
-            <Reveal delay={0.15}>
-              <span className="block">
-                products into <span className="italic text-primary">experiences</span>
+      {/* Content */}
+      <div className="relative z-10 mx-auto flex h-full max-w-[1200px] flex-col items-center justify-center px-6 pt-28 pb-24 text-center md:px-10">
+        {/* Small label */}
+        <motion.p
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-6 text-[10.5px] font-medium uppercase tracking-[0.28em] text-white/70"
+        >
+          Product Designer <span className="mx-2 text-white/40">•</span> Averybit Solutions
+        </motion.p>
+
+        {/* Main headline */}
+        <motion.h1
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+          className="font-instrument text-white"
+          style={{
+            fontFamily: "'Instrument Serif', serif",
+            fontSize: "clamp(2.4rem, 7vw, 5.6rem)",
+            lineHeight: 1.02,
+            letterSpacing: "-0.02em",
+            maxWidth: "1100px",
+          }}
+        >
+          I turn <span className="italic text-white/60">complex products</span> into experiences people <span className="italic text-white/60">actually understand</span>.
+        </motion.h1>
+
+        {/* Subtext */}
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-7 max-w-[700px] text-[15px] leading-relaxed text-white/70 md:text-[16px]"
+        >
+          I'm a product designer with over 1 year of experience designing fintech, AI, and SaaS products. I combine UX research, systems thinking, and modern AI-powered workflows to transform complex business challenges into intuitive digital experiences. Currently designing real products at Averybit Solutions.
+        </motion.p>
+
+        {/* Recruiter fact pills */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-2 md:gap-2.5">
+          {[
+            { k: "Experience", v: "1+ Year", icon: "◷" },
+            { k: "Current", v: "Averybit Solutions", icon: "◉" },
+            { k: "Projects", v: "2 Live Products", icon: "✦" },
+            { k: "Focus", v: "Fintech • AI • SaaS", icon: "◆" },
+            { k: "Status", v: "Open to Opportunities", icon: "●" },
+          ].map((pill, i) => (
+            <motion.div
+              key={pill.k}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.35 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="liquid-glass flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11.5px] text-white/85"
+            >
+              <span
+                className={`text-[10px] ${pill.k === "Status" ? "text-emerald-400" : "text-white/50"}`}
+                aria-hidden
+              >
+                {pill.icon}
               </span>
-            </Reveal>
-            <Reveal delay={0.25}>
-              <span className="block">
-                people <ScrambleWord word="actually" /> understand.
-              </span>
-            </Reveal>
-          </h1>
-
-          <Reveal delay={0.45}>
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              {["UI/UX Designer", "Fintech", "AI Products", "Design Systems"].map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full border border-border bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-foreground shadow-[0_1px_0_rgba(17,24,39,0.04)]"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          </Reveal>
-
-
-          <Reveal delay={0.55}>
-            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-              Product designer working across <span className="text-foreground font-medium">fintech, AI, SaaS and enterprise</span>. Previously at Averybit Solutions. Shipped homepage experiences for live products including <span className="text-foreground font-medium">LUCA Plus</span> and <span className="text-foreground font-medium">PropFlo AI</span>.
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.6}>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <MagneticButton href="#projects" primary>
-                View selected work →
-              </MagneticButton>
-              <MagneticButton href={cvAsset.url} download="Bhupendra_Rajput_UI_UX_Designer.pdf">
-                Download CV ↓
-              </MagneticButton>
-            </div>
-          </Reveal>
-        </div>
-
-        <div className="md:col-span-5">
-          <ProfileCard />
-        </div>
-      </div>
-
-      {/* Recruiter fact strip — scannable credibility in one row */}
-      <div className="relative mx-auto max-w-[1360px] px-6 pb-8 md:px-10 md:pb-10">
-        <Reveal delay={0.15}>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
-            {[
-              { k: "Experience", v: "1+ Year" },
-              { k: "Previously", v: "Averybit Solutions" },
-              { k: "Location", v: "Indore, India" },
-              { k: "Availability", v: "Open to roles" },
-              { k: "Focus", v: "Fintech · AI · SaaS" },
-              { k: "Tools", v: "Figma · FigJam · AI" },
-            ].map((item) => (
-              <div key={item.k} className="flex flex-col gap-1 bg-white p-4">
-                <dt className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  {item.k}
-                </dt>
-                <dd className="text-[13.5px] font-semibold tracking-tight text-foreground">
-                  {item.v}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
-      </div>
-
-      <div className="relative border-y border-border bg-white/60 py-6 backdrop-blur-sm overflow-hidden">
-        <div className="flex whitespace-nowrap animate-marquee gap-10 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="flex shrink-0 items-center gap-10">
-              {[
-                "Fintech UX", "✦", "AI Product Design", "✦",
-                "Design Systems", "✦", "UX Strategy", "✦",
-                "Research → Ship", "✦", "Zero → One", "✦",
-              ].map((t, j) => (
-                <span key={j}>{t}</span>
-              ))}
-            </div>
+              <span className="text-white/50">{pill.k}</span>
+              <span className="h-3 w-px bg-white/15" aria-hidden />
+              <span className="font-medium text-white">{pill.v}</span>
+            </motion.div>
           ))}
         </div>
+
+        {/* CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-10 flex flex-wrap items-center justify-center gap-3"
+        >
+          <motion.a
+            href="#projects"
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 22 }}
+            className="liquid-glass inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-medium text-white"
+          >
+            Explore My Work
+            <span aria-hidden>→</span>
+          </motion.a>
+          <motion.a
+            href={cvAsset.url}
+            download="Bhupendra_Rajput_UI_UX_Designer.pdf"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 22 }}
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 text-[14px] font-medium text-white/85 transition-colors hover:border-white/40 hover:text-white"
+          >
+            View Resume
+          </motion.a>
+        </motion.div>
       </div>
+
+      {/* Scroll indicator */}
+      <motion.a
+        href="#projects"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.2, delay: 1.1 }}
+        className="absolute bottom-6 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-3 text-white/60 hover:text-white transition-colors"
+        aria-label="Scroll to explore"
+      >
+        <span className="text-[10px] font-medium uppercase tracking-[0.28em]">Scroll to explore</span>
+        <span className="relative block h-8 w-px overflow-hidden bg-white/15">
+          <span className="absolute inset-x-0 top-0 h-4 bg-white animate-scroll-line" />
+        </span>
+      </motion.a>
     </section>
   );
 }
