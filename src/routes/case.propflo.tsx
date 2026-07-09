@@ -229,13 +229,18 @@ function PropFloCase() {
           </dl>
         </header>
 
-        <div className="mt-10 overflow-hidden rounded-sm bg-muted sm:mt-14">
+        <figure className="mt-10 overflow-hidden rounded-sm border border-border/60 bg-white sm:mt-14">
           <img
             src={propfloHomepage.url}
-            alt="PropFlo AI homepage cover"
-            className="h-full w-full object-cover"
+            alt="PropFlo AI redesigned homepage — full page"
+            loading="eager"
+            decoding="async"
+            className="mx-auto block w-full max-w-[720px] object-contain"
           />
-        </div>
+          <figcaption className="border-t border-border/60 bg-surface px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            PropFlo AI — full redesigned homepage
+          </figcaption>
+        </figure>
 
         <Section label="Overview">
           <div className="grid gap-10 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
@@ -438,17 +443,6 @@ function PropFloCase() {
               </ul>
             </div>
           </div>
-
-          <div className="mt-8 overflow-hidden rounded-sm border border-border/60 bg-muted">
-            <img
-              src={propfloHomepage.url}
-              alt="Redesigned PropFlo AI homepage"
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Redesigned homepage — clearer hero, grouped capabilities, promoted trust signals, one primary action per section.
-          </p>
         </Section>
 
         <Section label="Responsive thinking">
