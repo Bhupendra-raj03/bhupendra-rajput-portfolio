@@ -486,6 +486,7 @@ function ProjectSpread({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${p.title} — ${p.hrefLabel}`}
+        data-cursor={p.hrefLabel}
         className={`group relative block overflow-hidden rounded-sm bg-muted lg:col-span-7 ${
           reverse ? "lg:order-2" : "lg:order-1"
         }`}
