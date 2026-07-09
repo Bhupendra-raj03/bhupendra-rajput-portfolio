@@ -1,8 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Check, X } from "lucide-react";
 
-import lucaCover from "@/assets/luca-cover-v2.png.asset.json";
-import lucaHomepage from "@/assets/luca-plus-homepage.png.asset.json";
+import lucaFull from "@/assets/luca-plus-full.png.asset.json";
 
 const META = {
   role: "UI/UX Designer",
@@ -124,11 +123,11 @@ export const Route = createFileRoute("/case/luca-plus")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
-        { property: "og:image", content: lucaCover.url },
+        { property: "og:image", content: lucaFull.url },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: lucaCover.url },
+        { name: "twitter:image", content: lucaFull.url },
       ],
     };
   },
@@ -193,9 +192,18 @@ function LucaPlusCase() {
           </dl>
         </header>
 
-        <div className="mt-10 overflow-hidden rounded-sm bg-muted sm:mt-14">
-          <img src={lucaCover.url} alt="LUCA Plus homepage cover" className="h-full w-full object-cover" />
-        </div>
+        <figure className="mt-10 overflow-hidden rounded-sm border border-border/60 bg-white sm:mt-14">
+          <img
+            src={lucaFull.url}
+            alt="LUCA Plus redesigned homepage — full page"
+            loading="eager"
+            decoding="async"
+            className="mx-auto block w-full max-w-[720px] object-contain"
+          />
+          <figcaption className="border-t border-border/60 bg-surface px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            LUCA Plus — full redesigned homepage
+          </figcaption>
+        </figure>
 
         <Section label="Overview">
           <div className="grid gap-10 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
@@ -350,17 +358,6 @@ function LucaPlusCase() {
               </ul>
             </div>
           </div>
-
-          <div className="mt-8 overflow-hidden rounded-sm border border-border/60 bg-muted">
-            <img
-              src={lucaHomepage.url}
-              alt="Redesigned LUCA Plus homepage"
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            Redesigned homepage — clearer hero, promoted trust signals, one primary action.
-          </p>
         </Section>
 
         <Section label="Visual hierarchy">
