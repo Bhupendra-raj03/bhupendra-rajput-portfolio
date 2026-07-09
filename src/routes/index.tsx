@@ -277,7 +277,7 @@ function Nav() {
           download="Bhupendra_Rajput_Product_Designer.pdf"
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5 sm:px-4"
         >
-          Resume Now <ArrowUpRight className="h-3.5 w-3.5" />
+          Resume <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
     </header>
