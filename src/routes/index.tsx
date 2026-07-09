@@ -277,7 +277,7 @@ function Nav() {
           download="Bhupendra_Rajput_Product_Designer.pdf"
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5 sm:px-4"
         >
-          Resume Now <ArrowUpRight className="h-3.5 w-3.5" />
+          Resume <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
     </header>
@@ -820,97 +820,111 @@ const MILESTONES: Array<{
   },
 ];
 
+// Per-milestone color themes for the rail + card accents.
+const MILESTONE_THEMES: Record<
+  string,
+  { dot: string; glow: string; ring: string; chip: string; text: string; from: string; to: string }
+> = {
+  onetap: {
+    dot: "bg-indigo-500",
+    glow: "bg-indigo-500/25",
+    ring: "ring-indigo-500/40",
+    chip: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
+    text: "text-indigo-600 dark:text-indigo-400",
+    from: "from-indigo-500/15",
+    to: "to-indigo-500/0",
+  },
+  skillnest: {
+    dot: "bg-rose-500",
+    glow: "bg-rose-500/25",
+    ring: "ring-rose-500/40",
+    chip: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+    text: "text-rose-600 dark:text-rose-400",
+    from: "from-rose-500/15",
+    to: "to-rose-500/0",
+  },
+  luca: {
+    dot: "bg-emerald-500",
+    glow: "bg-emerald-500/25",
+    ring: "ring-emerald-500/40",
+    chip: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+    text: "text-emerald-600 dark:text-emerald-400",
+    from: "from-emerald-500/15",
+    to: "to-emerald-500/0",
+  },
+  propflo: {
+    dot: "bg-amber-500",
+    glow: "bg-amber-500/25",
+    ring: "ring-amber-500/40",
+    chip: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+    text: "text-amber-600 dark:text-amber-400",
+    from: "from-amber-500/15",
+    to: "to-amber-500/0",
+  },
+};
+
 function Lessons() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start 80%", "end 20%"],
+    offset: ["start 85%", "end 40%"],
   });
-  const pathLength = useSpring(scrollYProgress, {
+  const railFill = useSpring(scrollYProgress, {
     stiffness: 90,
     damping: 26,
     mass: 0.4,
   });
 
-  // Curved SVG path — 4 gentle S-curves (one per milestone segment)
-  // viewBox height: 1600 (400 per milestone). Width: 800.
-  const CURVE_D =
-    "M 400 0 " +
-    "C 700 120, 100 280, 400 400 " +
-    "C 100 520, 700 680, 400 800 " +
-    "C 700 920, 100 1080, 400 1200 " +
-    "C 100 1320, 700 1480, 400 1600";
-
-  // Milestone node positions along the curve (approx midpoints)
-  const nodeYs = [200, 600, 1000, 1400];
-
   return (
     <section
       id="lessons"
       data-cursor="Design lessons"
-      className="relative border-t border-border/60 py-16 sm:py-24"
+      className="relative overflow-hidden border-t border-border/60 py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
-        <header className="mb-12 flex flex-wrap items-end justify-between gap-6 border-b border-border/60 pb-6 sm:mb-16">
-          <div>
+      {/* Section-level ambient color washes */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-24 top-1/4 h-72 w-72 rounded-full bg-indigo-500/10 blur-[120px]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 bottom-1/4 h-72 w-72 rounded-full bg-amber-500/10 blur-[120px]"
+      />
+
+      <div className="relative mx-auto max-w-[1400px] px-4 sm:px-8">
+        <header className="mb-12 grid gap-6 border-b border-border/60 pb-6 sm:mb-16 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end md:gap-10">
+          <div className="min-w-0">
             <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
               04 / Design lessons
             </p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl md:text-5xl">
               Every project changed the way{" "}
-              <em className="not-italic text-muted-foreground">I think about product design.</em>
+              <span className="bg-gradient-to-r from-indigo-500 via-rose-500 to-amber-500 bg-clip-text italic text-transparent">
+                I think about product design.
+              </span>
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-right">
+          <p className="text-sm leading-relaxed text-muted-foreground md:text-right">
             These aren't milestones in my career. They're moments that fundamentally changed
             how I solve problems.
           </p>
         </header>
 
         <div ref={containerRef} className="relative">
-          {/* Curved timeline — desktop */}
-          <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden>
-            <svg
-              viewBox="0 0 800 1600"
-              preserveAspectRatio="none"
-              className="h-full w-full"
-            >
-              {/* Base curved path */}
-              <path
-                d={CURVE_D}
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.15"
-                strokeWidth="1.5"
-                className="text-muted-foreground"
-              />
-              {/* Animated foreground path that draws in as user scrolls */}
-              <motion.path
-                d={CURVE_D}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                style={{ pathLength }}
-                className="text-foreground"
-              />
-              {/* Milestone nodes */}
-              {nodeYs.map((y, i) => (
-                <TimelineNode key={i} y={y} progress={scrollYProgress} index={i} total={MILESTONES.length} />
-              ))}
-            </svg>
-          </div>
-
-          {/* Vertical rail — mobile */}
-          <div className="pointer-events-none absolute inset-y-0 left-4 w-px bg-border/60 lg:hidden" aria-hidden />
-          <motion.div
-            style={{ scaleY: pathLength }}
-            className="pointer-events-none absolute inset-y-0 left-4 w-px origin-top bg-foreground lg:hidden"
+          {/* Rail base (grey) — left on mobile, centered on lg */}
+          <div
             aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-4 w-px bg-border/60 lg:left-1/2 lg:-translate-x-1/2"
+          />
+          {/* Rail fill (colorful gradient) — animates on scroll */}
+          <motion.div
+            aria-hidden
+            style={{ scaleY: railFill }}
+            className="pointer-events-none absolute inset-y-0 left-4 w-[3px] origin-top rounded-full bg-gradient-to-b from-indigo-500 via-rose-500 via-emerald-500 to-amber-500 shadow-[0_0_20px_rgba(99,102,241,0.5)] lg:left-1/2 lg:-translate-x-1/2"
           />
 
           {/* Milestone cards */}
-          <ol className="relative space-y-16 sm:space-y-20 lg:space-y-24">
+          <ol className="relative space-y-12 sm:space-y-16 lg:space-y-24">
             {MILESTONES.map((m, i) => (
               <MilestoneCard key={m.id} m={m} index={i} />
             ))}
@@ -924,38 +938,6 @@ function Lessons() {
   );
 }
 
-function TimelineNode({
-  y,
-  progress,
-  index,
-  total,
-}: {
-  y: number;
-  progress: ReturnType<typeof useScroll>["scrollYProgress"];
-  index: number;
-  total: number;
-}) {
-  const threshold = (index + 0.4) / total;
-  const opacity = useTransform(progress, [threshold - 0.05, threshold], [0.3, 1]);
-  const scale = useTransform(progress, [threshold - 0.05, threshold], [0.6, 1]);
-  return (
-    <motion.g style={{ opacity }}>
-      <motion.circle cx="400" cy={y} r="10" className="fill-background" style={{ scale }} />
-      <motion.circle
-        cx="400"
-        cy={y}
-        r="10"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        className="text-foreground"
-        style={{ scale }}
-      />
-      <motion.circle cx="400" cy={y} r="3" className="fill-foreground" style={{ scale }} />
-    </motion.g>
-  );
-}
-
 function MilestoneCard({
   m,
   index,
@@ -964,60 +946,66 @@ function MilestoneCard({
   index: number;
 }) {
   const isRight = index % 2 === 1;
+  const theme = MILESTONE_THEMES[m.id] ?? MILESTONE_THEMES.onetap;
+
   return (
     <motion.li
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
+      viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-      className="relative grid grid-cols-1 gap-6 pl-12 lg:grid-cols-2 lg:gap-16 lg:pl-0"
+      className="relative pl-12 lg:grid lg:grid-cols-2 lg:gap-16 lg:pl-0"
     >
-      {/* Mobile node marker */}
+      {/* Rail node — mobile (left) + desktop (center) */}
       <span
-        className="absolute left-4 top-2 -translate-x-1/2 lg:hidden"
         aria-hidden
+        className="absolute top-6 left-4 z-10 -translate-x-1/2 lg:left-1/2"
       >
-        <span className="block h-3 w-3 rounded-full border-2 border-foreground bg-background" />
+        <span className={`absolute inset-0 -m-2 rounded-full ${theme.glow} blur-md`} />
+        <span
+          className={`relative block h-4 w-4 rounded-full ${theme.dot} ring-4 ring-background`}
+        />
       </span>
 
-      <div className={isRight ? "lg:order-2 lg:col-start-2" : "lg:col-start-1"}>
+      {/* Card column */}
+      <div className={isRight ? "lg:col-start-2 lg:pl-10" : "lg:col-start-1 lg:pr-10 lg:text-left"}>
         <motion.div
           whileHover={{ y: -4 }}
           transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-          className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-surface via-background to-surface p-6 shadow-sm transition-shadow hover:shadow-xl sm:p-8"
+          className={`group relative overflow-hidden rounded-2xl border border-border/60 bg-surface/80 p-6 shadow-sm ring-1 ring-transparent backdrop-blur transition-all hover:shadow-2xl hover:${theme.ring} sm:p-8`}
         >
-          {/* Soft gradient wash */}
+          {/* Gradient wash inside card */}
           <div
             aria-hidden
-            className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full blur-3xl ${
-              m.kind === "Live" ? "bg-emerald-500/10" : "bg-accent/10"
-            }`}
+            className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${theme.from} ${theme.to} opacity-70`}
           />
+          {/* Giant decorative number */}
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute -right-2 -top-6 select-none font-display text-[7rem] font-bold leading-none tracking-tight opacity-[0.06] sm:-right-4 sm:-top-8 sm:text-[9rem]`}
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
 
           <div className="relative">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                Milestone {String(index + 1).padStart(2, "0")} · {m.project}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <p className={`font-mono text-[10px] uppercase tracking-[0.25em] ${theme.text}`}>
+                Milestone {String(index + 1).padStart(2, "0")}
               </p>
+              <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                · {m.project}
+              </span>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] ${
-                  m.kind === "Live"
-                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                    : "bg-accent/10 text-foreground"
-                }`}
+                className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] ${theme.chip}`}
               >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    m.kind === "Live" ? "bg-emerald-500" : "bg-accent"
-                  }`}
-                />
+                <span className={`h-1.5 w-1.5 rounded-full ${theme.dot}`} />
                 {m.kind}
               </span>
             </div>
 
             <h3
               className="mt-4 font-display font-semibold tracking-[-0.02em]"
-              style={{ fontSize: "clamp(1.5rem, 2.4vw, 2rem)", lineHeight: 1.15 }}
+              style={{ fontSize: "clamp(1.35rem, 2.4vw, 2rem)", lineHeight: 1.15 }}
             >
               {m.title}
             </h3>
@@ -1043,16 +1031,18 @@ function MilestoneCard({
               </div>
             </div>
 
-            <div className="mt-6 border-t border-border/60 pt-5">
+            <div className={`mt-6 border-t border-border/60 pt-5`}>
               <p
                 className="text-foreground"
                 style={{
                   fontFamily: "'Instrument Serif', serif",
-                  fontSize: "1.4rem",
-                  lineHeight: 1.25,
+                  fontSize: "clamp(1.15rem, 1.8vw, 1.4rem)",
+                  lineHeight: 1.3,
                 }}
               >
-                "{m.takeaway}"
+                <span className={`mr-1 ${theme.text}`}>&ldquo;</span>
+                {m.takeaway}
+                <span className={`ml-1 ${theme.text}`}>&rdquo;</span>
               </p>
             </div>
           </div>
@@ -1069,30 +1059,42 @@ function FinalReflection() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-      className="relative mx-auto mt-16 max-w-2xl pl-12 sm:mt-20 lg:pl-0"
+      className="relative mt-16 pl-12 sm:mt-24 lg:mx-auto lg:max-w-2xl lg:pl-0"
     >
-      {/* Terminal node — mobile */}
-      <span className="absolute left-4 top-6 -translate-x-1/2 lg:hidden" aria-hidden>
-        <span className="block h-3 w-3 rounded-full bg-foreground" />
+      {/* Terminal node — sits on the rail (mobile: left, desktop: centered) */}
+      <span
+        aria-hidden
+        className="absolute top-8 left-4 z-10 -translate-x-1/2 lg:left-1/2"
+      >
+        <span className="absolute inset-0 -m-3 rounded-full bg-foreground/20 blur-lg" />
+        <span className="relative block h-5 w-5 rounded-full bg-gradient-to-br from-indigo-500 via-rose-500 to-amber-500 ring-4 ring-background" />
       </span>
 
-      <div className="relative overflow-hidden rounded-2xl border border-foreground/20 bg-foreground text-background p-8 shadow-xl sm:p-10">
+      <div className="relative overflow-hidden rounded-2xl border border-foreground/20 bg-foreground p-6 text-background shadow-xl sm:p-10">
         <div
           aria-hidden
-          className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-background/10 blur-3xl"
+          className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-indigo-500/30 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-20 -bottom-20 h-64 w-64 rounded-full bg-amber-500/25 blur-3xl"
         />
         <p className="relative font-mono text-[10px] uppercase tracking-[0.25em] text-background/60">
           Still learning
         </p>
         <h3
           className="relative mt-3 font-display font-semibold tracking-[-0.02em]"
-          style={{ fontSize: "clamp(1.75rem, 3vw, 2.4rem)", lineHeight: 1.1 }}
+          style={{ fontSize: "clamp(1.5rem, 3vw, 2.4rem)", lineHeight: 1.1 }}
         >
           What I'm still learning.
         </h3>
         <div
           className="relative mt-6 space-y-4 text-background/85"
-          style={{ fontFamily: "'Instrument Serif', serif", fontSize: "1.3rem", lineHeight: 1.4 }}
+          style={{
+            fontFamily: "'Instrument Serif', serif",
+            fontSize: "clamp(1.05rem, 1.6vw, 1.3rem)",
+            lineHeight: 1.45,
+          }}
         >
           <p>
             Every project changes how I think. I don't expect my process to stay the same forever.
