@@ -875,24 +875,34 @@ function Lessons() {
               preserveAspectRatio="none"
               className="h-full w-full"
             >
+              <defs>
+                <linearGradient id="lessonsCurve" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#4F46E5" />
+                  <stop offset="35%" stopColor="#00D4FF" />
+                  <stop offset="70%" stopColor="#FF6B6B" />
+                  <stop offset="100%" stopColor="#FFD93D" />
+                </linearGradient>
+                <linearGradient id="lessonsCurveSoft" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.25" />
+                  <stop offset="50%" stopColor="#00D4FF" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#FF6B6B" stopOpacity="0.25" />
+                </linearGradient>
+              </defs>
               {/* Base curved path */}
               <path
                 d={CURVE_D}
                 fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.15"
+                stroke="url(#lessonsCurveSoft)"
                 strokeWidth="1.5"
-                className="text-muted-foreground"
               />
               {/* Animated foreground path that draws in as user scrolls */}
               <motion.path
                 d={CURVE_D}
                 fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+                stroke="url(#lessonsCurve)"
+                strokeWidth="2.5"
                 strokeLinecap="round"
                 style={{ pathLength }}
-                className="text-foreground"
               />
               {/* Milestone nodes */}
               {nodeYs.map((y, i) => (
@@ -902,10 +912,21 @@ function Lessons() {
           </div>
 
           {/* Vertical rail — mobile */}
-          <div className="pointer-events-none absolute inset-y-0 left-4 w-px bg-border/60 lg:hidden" aria-hidden />
+          <div
+            className="pointer-events-none absolute inset-y-0 left-4 w-[2px] rounded-full opacity-25 lg:hidden"
+            style={{
+              backgroundImage:
+                "linear-gradient(to bottom, #4F46E5, #00D4FF 35%, #FF6B6B 70%, #FFD93D)",
+            }}
+            aria-hidden
+          />
           <motion.div
-            style={{ scaleY: pathLength }}
-            className="pointer-events-none absolute inset-y-0 left-4 w-px origin-top bg-foreground lg:hidden"
+            className="pointer-events-none absolute inset-y-0 left-4 w-[2px] origin-top rounded-full lg:hidden"
+            style={{
+              scaleY: pathLength,
+              backgroundImage:
+                "linear-gradient(to bottom, #4F46E5, #00D4FF 35%, #FF6B6B 70%, #FFD93D)",
+            }}
             aria-hidden
           />
 
