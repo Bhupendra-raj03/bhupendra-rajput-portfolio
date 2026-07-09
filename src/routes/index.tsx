@@ -252,7 +252,7 @@ function Nav() {
         scrolled ? "bg-background/85 backdrop-blur-md border-b border-border/60" : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 sm:flex sm:justify-between sm:px-8">
         <a href="#top" className="flex min-w-0 items-center gap-2.5 text-sm font-semibold">
           <span className="relative inline-flex h-2 w-2">
             <span className="absolute inset-0 animate-pulse-glow rounded-full bg-emerald-500/60 shrink-0" />
@@ -264,20 +264,15 @@ function Nav() {
           <a href="#work" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Work</a>
           <a href="#thinking" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Thinking</a>
           <a href="#contact" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Contact</a>
-          <a
-            href={cvAsset.url}
-            download="Bhupendra_Rajput_Product_Designer.pdf"
-            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Resume
-          </a>
         </nav>
         <a
           href={cvAsset.url}
           download="Bhupendra_Rajput_Product_Designer.pdf"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5 sm:px-4"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-transform hover:-translate-y-0.5 sm:px-4 sm:py-2 sm:text-sm"
         >
-          Resume Now <ArrowUpRight className="h-3.5 w-3.5" />
+          <span className="hidden xs:inline sm:inline">Resume Now</span>
+          <span className="xs:hidden sm:hidden">Resume</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
     </header>
