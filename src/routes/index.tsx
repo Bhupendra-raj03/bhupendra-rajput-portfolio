@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "mot
 import {
   ArrowUpRight,
   ArrowRight,
+  ArrowDown,
   Mail,
   Linkedin,
   FileText,
