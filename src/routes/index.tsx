@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, AnimatePresence, useScroll, useSpring } from "motion/react";
-import { ArrowUpRight, ArrowRight, Mail, Linkedin, FileText, Plus, Minus, Copy, Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useSpring, useTransform, useMotionValueEvent } from "motion/react";
+import { ArrowUpRight, ArrowRight, Mail, Linkedin, FileText, Copy, Check } from "lucide-react";
 
 import onetapCover from "@/assets/onetap-cover.png.asset.json";
 import skillnestCover from "@/assets/skillnest-cover.png.asset.json";
@@ -29,7 +29,6 @@ export const Route = createFileRoute("/")({
           description: "Product designer focused on fintech, AI, SaaS, and marketplace products.",
           url: "https://bhupendra-rajput-portfolio.lovable.app/",
           worksFor: { "@type": "Organization", name: "Averybit Solutions" },
-          knowsAbout: ["Product Design", "Fintech UX", "AI Product Design", "Design Systems", "SaaS UX"],
           sameAs: [
             "https://www.linkedin.com/in/bhupendra-rajput-4872902b3/",
             "https://www.behance.net/bhupendrarajput03",
@@ -42,17 +41,19 @@ export const Route = createFileRoute("/")({
 
 const EMAIL = "bhupendrar255@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/bhupendra-rajput-4872902b3/";
+const BEHANCE = "https://www.behance.net/bhupendrarajput03";
 const MAILTO = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}`;
 
 type Project = {
   id: string;
+  index: string;
   title: string;
   tag: string;
   kind: "Live" | "Concept";
-  domain: string;
-  summary: string;
   year: string;
-  role: string;
+  location: string;
+  headline: string;
+  outcome: string;
   cover: string;
   href: string;
   hrefLabel: string;
@@ -61,52 +62,56 @@ type Project = {
 const PROJECTS: Project[] = [
   {
     id: "luca",
+    index: "01",
     title: "LUCA Plus",
     tag: "Fintech · B2B Payments",
     kind: "Live",
-    domain: "lucaplus.com",
-    summary: "Homepage redesign for an e-invoicing & B2B payments platform. Simplified the value proposition, tightened the funnel, and rebuilt trust cues for finance teams.",
     year: "2025",
-    role: "Product Designer",
+    location: "Melbourne, AU",
+    headline: "Rebuilt the homepage of an e-invoicing platform around one buyer question: will this survive my finance team's audit?",
+    outcome: "Clearer funnel · Higher demo intent",
     cover: lucaCover.url,
     href: "https://www.lucaplus.com/",
-    hrefLabel: "View live site",
+    hrefLabel: "Visit live site",
   },
   {
     id: "propflo",
+    index: "02",
     title: "PropFlo AI",
-    tag: "AI · PropTech",
+    tag: "AI · Real-estate CRM",
     kind: "Live",
-    domain: "propflo.ai",
-    summary: "Homepage for an AI CRM for real-estate teams. Turned a dense enterprise story into a clear, benefit-led narrative that ships qualified demos.",
     year: "2025",
-    role: "Product Designer",
+    location: "India",
+    headline: "Turned an AI CRM's dense enterprise story into a benefit-led narrative that a founder can pitch in 30 seconds.",
+    outcome: "Simpler story · Qualified demos",
     cover: propflopCover.url,
     href: "https://www.propflo.ai/",
-    hrefLabel: "View live site",
+    hrefLabel: "Visit live site",
   },
   {
     id: "onetap",
+    index: "03",
     title: "OneTap",
-    tag: "Fintech · UPI",
+    tag: "Fintech · UPI · Concept",
     kind: "Concept",
-    domain: "Case study",
-    summary: "A payment-first UPI experience exploring trust, speed, and clarity for high-frequency transactions in India.",
     year: "2025",
-    role: "UX · Concept",
+    location: "Concept · India",
+    headline: "A payment-first UPI experience that treats trust and confirmation as the primary interface — not the after-thought.",
+    outcome: "Concept explored on Behance",
     cover: onetapCover.url,
     href: "https://www.behance.net/gallery/243931823/One-Tap-Payment-First-UPI-Experience",
     hrefLabel: "Read case study",
   },
   {
     id: "skillnest",
+    index: "04",
     title: "SkillNest",
-    tag: "Marketplace · Booking",
+    tag: "Marketplace · Booking · Concept",
     kind: "Concept",
-    domain: "Case study",
-    summary: "A workshop-booking marketplace remake — reducing decision fatigue with better filters, cards, and a clearer path to checkout.",
     year: "2025",
-    role: "UX · Concept",
+    location: "Concept",
+    headline: "A workshop-booking marketplace remake — filters as a narrative that narrows, not a wall that overwhelms.",
+    outcome: "Concept explored on Behance",
     cover: skillnestCover.url,
     href: "https://www.behance.net/gallery/249173749/SkillNest-Workshop-Booking-App-Remake",
     hrefLabel: "Read case study",
@@ -120,9 +125,9 @@ function Portfolio() {
       <Nav />
       <main>
         <Hero />
+        <MarqueeStrip />
         <FeaturedWork />
-        <About />
-        <Process />
+        <HowIThink />
         <Lessons />
         <Contact />
       </main>
@@ -138,7 +143,7 @@ function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX: width }}
-      className="fixed left-0 right-0 top-0 z-[60] h-[2px] origin-left bg-primary"
+      className="fixed left-0 right-0 top-0 z-[60] h-[2px] origin-left bg-foreground"
       aria-hidden
     />
   );
@@ -146,12 +151,6 @@ function ScrollProgress() {
 
 /* ---------------- Nav ---------------- */
 function Nav() {
-  const items = [
-    { id: "work", label: "Work" },
-    { id: "process", label: "Process" },
-    { id: "resume", label: "Resume", href: cvAsset.url },
-    { id: "contact", label: "Contact" },
-  ];
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 12);
@@ -159,159 +158,90 @@ function Nav() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-
   return (
-    <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4">
-      <nav
-        className={`flex items-center gap-1 rounded-full border border-border/70 px-2 py-1.5 transition-all ${
-          scrolled ? "glass shadow-[0_8px_28px_-16px_rgba(17,24,39,0.25)]" : "bg-surface/70 backdrop-blur"
-        }`}
-        aria-label="Primary"
-      >
-        <a href="#hero" className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold">
-          <span className="inline-block h-2 w-2 rounded-full bg-primary" aria-hidden />
-          <span className="font-display">Bhupendra</span>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all ${
+        scrolled ? "bg-background/80 backdrop-blur-md border-b border-border/60" : "bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-4 sm:px-8">
+        <a href="#top" className="flex items-center gap-2.5 text-sm font-semibold">
+          <span className="relative inline-flex h-2 w-2">
+            <span className="absolute inset-0 animate-pulse-glow rounded-full bg-emerald-500/60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          </span>
+          <span className="font-display tracking-tight">Bhupendra Rajput</span>
         </a>
-        <span className="mx-1 hidden h-4 w-px bg-border sm:block" aria-hidden />
-        <ul className="hidden items-center gap-0.5 sm:flex">
-          {items.map((it) =>
-            it.href ? (
-              <li key={it.id}>
-                <a
-                  href={it.href}
-                  download="Bhupendra_Rajput_Product_Designer.pdf"
-                  className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  {it.label}
-                </a>
-              </li>
-            ) : (
-              <li key={it.id}>
-                <a
-                  href={`#${it.id}`}
-                  className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  {it.label}
-                </a>
-              </li>
-            )
-          )}
-        </ul>
+        <nav aria-label="Primary" className="hidden items-center gap-8 sm:flex">
+          <a href="#work" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Work</a>
+          <a href="#thinking" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Thinking</a>
+          <a href="#contact" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Contact</a>
+        </nav>
         <a
           href={MAILTO}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
+          className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
         >
-          Hire me <ArrowUpRight className="h-3.5 w-3.5" />
+          Email <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
-      </nav>
+      </div>
     </header>
   );
 }
 
-/* ---------------- Section wrapper ---------------- */
-function Section({
-  id,
-  eyebrow,
-  number,
-  title,
-  children,
-  className = "",
-}: {
-  id: string;
-  eyebrow?: string;
-  number: string;
-  title?: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section id={id} className={`relative border-t border-border/60 ${className}`}>
-      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28 lg:py-32">
-        {(eyebrow || title) && (
-          <header className="mb-12 flex flex-col gap-4 sm:mb-16 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-              <span>{number}</span>
-              {eyebrow && <span>— {eyebrow}</span>}
-            </div>
-            {title && <h2 className="text-section max-w-2xl">{title}</h2>}
-          </header>
-        )}
-        {children}
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- 01 · Hero ---------------- */
+/* ---------------- 01 · Hero (editorial spread) ---------------- */
 function Hero() {
-  return (
-    <section id="hero" className="relative overflow-hidden pt-32 sm:pt-36">
-      <div className="pointer-events-none absolute inset-0 grid-bg opacity-70" aria-hidden />
-      <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8 sm:pb-28 lg:pb-32">
-        <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:items-end">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-surface/80 px-3 py-1.5 text-xs font-medium text-muted-foreground"
-            >
-              <span className="relative inline-flex h-2 w-2">
-                <span className="absolute inset-0 animate-pulse-glow rounded-full bg-emerald-500/70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              Available for full-time · India / Remote
-            </motion.div>
-            <motion.h1
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.05 }}
-              className="text-hero mt-6"
-            >
-              Product Designer<br />
-              for <em className="not-italic bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">fintech, AI</em><br />
-              & SaaS products.
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12 }}
-              className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg"
-            >
-              I'm <span className="font-medium text-foreground">Bhupendra Rajput</span>, currently designing at{" "}
-              <span className="font-medium text-foreground">Averybit Solutions</span>. I turn complex product problems into clear, trusted interfaces.
-            </motion.p>
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="mt-8 flex flex-wrap items-center gap-3"
-            >
-              <a
-                href="#work"
-                className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
-              >
-                See featured work <ArrowRight className="h-4 w-4" />
-              </a>
-              <a
-                href={cvAsset.url}
-                download="Bhupendra_Rajput_Product_Designer.pdf"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-              >
-                Download resume <FileText className="h-4 w-4" />
-              </a>
-            </motion.div>
-          </div>
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [0, -80]);
+  const yImg = useTransform(scrollYProgress, [0, 1], [0, 60]);
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="relative"
-          >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-border bg-muted">
+  return (
+    <section id="top" ref={ref} className="relative overflow-hidden pt-28 sm:pt-32">
+      {/* Byline strip — magazine style */}
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
+          <span>Vol. 01 · 2026</span>
+          <span className="hidden sm:inline">Product Design · Fintech · AI · SaaS</span>
+          <span>India / Remote</span>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1400px] px-5 pt-10 sm:px-8 sm:pt-14 lg:pt-20">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* Left rail — small caption */}
+          <motion.aside style={{ y }} className="lg:col-span-3 lg:pt-6">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">A / Introduction</p>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              I design products where <span className="text-foreground">clarity, trust, and speed</span> decide whether someone comes back tomorrow — currently at <a href="https://www.averybit.com" target="_blank" rel="noopener noreferrer" className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">Averybit Solutions</a>.
+            </p>
+          </motion.aside>
+
+          {/* Massive editorial headline */}
+          <div className="lg:col-span-9">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
+              className="font-display font-semibold tracking-[-0.04em]"
+              style={{ fontSize: "clamp(2.75rem, 10vw, 9.5rem)", lineHeight: 0.9 }}
+            >
+              Designing <em className="not-italic italic-serif" style={{ fontStyle: "italic", fontFamily: "'Instrument Serif', serif" }}>quiet</em>
+              <br />
+              products for
+              <br />
+              <span className="relative inline-block">
+                <span className="bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent">loud problems.</span>
+              </span>
+            </motion.h1>
+          </div>
+        </div>
+
+        {/* Bottom row — portrait + meta */}
+        <div className="mt-16 grid gap-8 border-t border-border/60 pt-8 lg:grid-cols-12 lg:gap-8">
+          <motion.div style={{ y: yImg }} className="lg:col-span-4">
+            <div className="relative aspect-[4/5] max-w-sm overflow-hidden rounded-sm bg-muted">
               <img
                 src={bhupendraPortrait.url}
                 alt="Portrait of Bhupendra Rajput"
@@ -320,327 +250,386 @@ function Hero() {
                 fetchPriority="high"
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/50 to-transparent p-5 text-white">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono uppercase tracking-widest">Averybit · India</span>
-                  <span className="font-mono">2026</span>
-                </div>
-              </div>
             </div>
+            <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Fig. 01 — The designer</p>
           </motion.div>
-        </div>
 
-        {/* Stats strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4"
-        >
-          {[
-            { k: "1+ yr", v: "Experience" },
-            { k: "2", v: "Live products" },
-            { k: "2", v: "Concept projects" },
-            { k: "Fintech · AI · SaaS", v: "Focus areas" },
-          ].map((s) => (
-            <div key={s.v} className="bg-surface p-5 sm:p-6">
-              <div className="font-display text-xl leading-none sm:text-2xl">{s.k}</div>
-              <div className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">{s.v}</div>
+          <div className="lg:col-span-5 lg:col-start-6">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">B / What I do</p>
+            <p className="mt-4 text-xl leading-snug text-foreground sm:text-2xl">
+              I turn dense product problems into interfaces you don't have to think about — homepages that convert, dashboards that don't lie, and flows that respect the user's time.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#work"
+                className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
+              >
+                See the work <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href={cvAsset.url}
+                download="Bhupendra_Rajput_Product_Designer.pdf"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                Resume <FileText className="h-4 w-4" />
+              </a>
             </div>
-          ))}
-        </motion.div>
+          </div>
+
+          <div className="lg:col-span-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">C / At a glance</p>
+            <dl className="mt-4 space-y-3 text-sm">
+              <div className="flex justify-between border-b border-border/60 pb-2">
+                <dt className="text-muted-foreground">Currently</dt>
+                <dd className="font-medium">Averybit</dd>
+              </div>
+              <div className="flex justify-between border-b border-border/60 pb-2">
+                <dt className="text-muted-foreground">Focus</dt>
+                <dd className="font-medium">Fintech · AI</dd>
+              </div>
+              <div className="flex justify-between border-b border-border/60 pb-2">
+                <dt className="text-muted-foreground">Based</dt>
+                <dd className="font-medium">India · Remote</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">Status</dt>
+                <dd className="font-medium text-emerald-600">Open to roles</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
-/* ---------------- 02 · Featured Work ---------------- */
-function FeaturedWork() {
-  const live = PROJECTS.filter((p) => p.kind === "Live");
-  const concepts = PROJECTS.filter((p) => p.kind === "Concept");
-
+/* ---------------- Marquee ---------------- */
+function MarqueeStrip() {
+  const items = [
+    "Fintech interfaces",
+    "AI product design",
+    "SaaS onboarding",
+    "Design systems",
+    "Homepage conversion",
+    "B2B dashboards",
+    "Trust & clarity",
+    "Motion & craft",
+  ];
   return (
-    <Section id="work" number="01" eyebrow="Featured work" title="Products shipped. Concepts explored.">
-      <div className="space-y-16">
-        <Group label="Live products" note="In production">
-          <div className="grid gap-6 sm:grid-cols-2">
-            {live.map((p, i) => (
-              <ProjectCard key={p.id} project={p} priority={i === 0} />
-            ))}
-          </div>
-        </Group>
-        <Group label="Concept explorations" note="Self-initiated">
-          <div className="grid gap-6 sm:grid-cols-2">
-            {concepts.map((p) => (
-              <ProjectCard key={p.id} project={p} />
-            ))}
-          </div>
-        </Group>
+    <div className="mt-24 border-y border-border/60 bg-surface py-6 overflow-hidden sm:mt-32">
+      <div className="flex whitespace-nowrap animate-marquee will-change-transform">
+        {[...items, ...items, ...items].map((t, i) => (
+          <span key={i} className="mx-6 inline-flex items-center gap-6 font-display text-2xl text-foreground/80 sm:text-3xl">
+            {t}
+            <span className="text-primary" aria-hidden>✦</span>
+          </span>
+        ))}
       </div>
-    </Section>
-  );
-}
-
-function Group({ label, note, children }: { label: string; note: string; children: ReactNode }) {
-  return (
-    <div>
-      <div className="mb-5 flex items-center justify-between border-b border-border pb-3">
-        <h3 className="font-display text-lg">{label}</h3>
-        <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">{note}</span>
-      </div>
-      {children}
     </div>
   );
 }
 
-function ProjectCard({ project, priority }: { project: Project; priority?: boolean }) {
+/* ---------------- 02 · Featured Work (editorial spreads) ---------------- */
+function FeaturedWork() {
   return (
-    <a
-      href={project.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${project.title} — ${project.hrefLabel}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all hover:-translate-y-1 hover:shadow-[0_20px_60px_-30px_rgba(17,24,39,0.35)]"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
-        <img
-          src={project.cover}
-          alt={`${project.title} — ${project.tag}`}
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-        />
-        <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-[10px] font-mono uppercase tracking-widest text-foreground backdrop-blur">
+    <section id="work" className="relative py-24 sm:py-32">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+        <header className="mb-16 grid gap-6 border-b border-border/60 pb-8 sm:mb-24 sm:grid-cols-12">
+          <div className="sm:col-span-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">02 / The work</p>
+          </div>
+          <div className="sm:col-span-9">
+            <h2 className="font-display text-4xl font-semibold tracking-[-0.03em] sm:text-6xl lg:text-7xl">
+              Four products. <em className="not-italic text-muted-foreground">Two shipped, two explored.</em>
+            </h2>
+          </div>
+        </header>
+
+        <div className="space-y-32 sm:space-y-40">
+          {PROJECTS.map((p, i) => (
+            <ProjectSpread key={p.id} project={p} flip={i % 2 === 1} eager={i === 0} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectSpread({ project, flip, eager }: { project: Project; flip: boolean; eager: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [40, -40]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [1.05, 1, 1.02]);
+
+  return (
+    <article ref={ref} className="grid gap-8 lg:grid-cols-12 lg:gap-10 lg:items-center">
+      {/* Image */}
+      <a
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.title} — ${project.hrefLabel}`}
+        className={`group relative block overflow-hidden rounded-sm bg-muted lg:col-span-7 ${
+          flip ? "lg:col-start-6" : ""
+        }`}
+      >
+        <motion.div style={{ scale }} className="aspect-[16/11] w-full">
+          <img
+            src={project.cover}
+            alt={`${project.title} — ${project.tag}`}
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : "auto"}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+          />
+        </motion.div>
+        <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-background/95 px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-foreground backdrop-blur">
           <span className={`h-1.5 w-1.5 rounded-full ${project.kind === "Live" ? "bg-emerald-500" : "bg-accent"}`} />
           {project.kind}
         </div>
-      </div>
-      <div className="flex flex-1 flex-col gap-3 p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h4 className="font-display text-xl leading-tight">{project.title}</h4>
-            <p className="mt-1 text-xs font-mono uppercase tracking-widest text-muted-foreground">{project.tag}</p>
+        <div className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background opacity-0 transition-all group-hover:opacity-100 group-hover:-translate-y-0.5">
+          {project.hrefLabel} <ArrowUpRight className="h-3.5 w-3.5" />
+        </div>
+      </a>
+
+      {/* Meta */}
+      <motion.div
+        style={{ y }}
+        className={`lg:col-span-4 ${flip ? "lg:col-start-1 lg:row-start-1" : "lg:col-start-9"}`}
+      >
+        <div className="flex items-baseline gap-4">
+          <span className="font-display text-6xl font-semibold text-muted-foreground/40 sm:text-7xl">{project.index}</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{project.tag}</span>
+        </div>
+        <h3 className="mt-4 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+          {project.title}
+        </h3>
+        <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          {project.headline}
+        </p>
+        <dl className="mt-8 space-y-2 border-t border-border/60 pt-5 text-sm">
+          <div className="flex justify-between">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Year</dt>
+            <dd>{project.year}</dd>
           </div>
-          <ArrowUpRight className="mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
-        </div>
-        <p className="text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
-        <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
-          <span>{project.role} · {project.year}</span>
-          <span className="font-medium text-foreground">{project.hrefLabel} →</span>
-        </div>
-      </div>
-    </a>
+          <div className="flex justify-between">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Where</dt>
+            <dd>{project.location}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Outcome</dt>
+            <dd className="text-right">{project.outcome}</dd>
+          </div>
+        </dl>
+        <a
+          href={project.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-8 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+        >
+          {project.hrefLabel} <ArrowUpRight className="h-4 w-4" />
+        </a>
+      </motion.div>
+    </article>
   );
 }
 
-/* ---------------- 03 · About ---------------- */
-function About() {
-  return (
-    <Section id="about" number="02" eyebrow="About">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Currently</p>
-          <p className="mt-2 font-display text-2xl leading-tight">
-            Product Designer at <a href="https://www.averybit.com" target="_blank" rel="noopener noreferrer" className="underline decoration-primary/40 underline-offset-4 hover:decoration-primary">Averybit Solutions</a>
-          </p>
-          <p className="mt-6 font-mono text-xs uppercase tracking-widest text-muted-foreground">Design philosophy</p>
-          <p className="mt-2 text-sm text-muted-foreground">Clarity over cleverness. Trust over trend.</p>
-        </div>
-        <div>
-          <p className="text-lg leading-relaxed text-foreground sm:text-xl">
-            I design products where <em className="not-italic text-primary">clarity, trust, and speed</em> matter — fintech dashboards, AI workflows, SaaS onboarding. My work sits at the intersection of research and craft: I spend time understanding the user's real job, then remove everything that isn't helping them do it.
-          </p>
-          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-            I care about the small stuff — empty states, error copy, the second a user hesitates. If it ships without those, it's not done.
-          </p>
-        </div>
-      </div>
-    </Section>
-  );
-}
-
-/* ---------------- 04 · Process ---------------- */
-const STAGES: Array<{ id: string; title: string; body: string; tools: string[] }> = [
-  {
-    id: "understand",
-    title: "Understand",
-    body: "Align on business goal, user job, and constraints before touching Figma. I write a one-page brief so ambiguity gets caught in words, not pixels.",
-    tools: ["Notion", "Loom", "Whiteboard"],
-  },
-  {
-    id: "research",
-    title: "Research",
-    body: "Talk to users, audit competitors, and map the current experience. I use AI to synthesise faster — never to skip the listening.",
-    tools: ["Notion", "ChatGPT", "Claude", "Maze"],
-  },
-  {
-    id: "simplify",
-    title: "Simplify",
-    body: "Reduce the problem to its smallest testable version. Cut features, merge flows, remove decisions. The best design is often less.",
-    tools: ["FigJam", "Excalidraw"],
-  },
-  {
-    id: "prototype",
-    title: "Prototype",
-    body: "Build in fidelity that matches the question. Wireframes for structure, high-fi for behaviour, motion prototypes for feel.",
-    tools: ["Figma", "Framer", "Figma Make"],
-  },
-  {
-    id: "validate",
-    title: "Validate",
-    body: "Test with 5 real users, watch where they pause, and iterate. Design decisions get evidence, not opinions.",
-    tools: ["Maze", "Loom", "UserTesting"],
-  },
-  {
-    id: "ship",
-    title: "Ship",
-    body: "Pair with engineering, spec edge cases, and QA against the prototype. Measure adoption after launch — the design isn't done at handoff.",
-    tools: ["Figma", "Linear", "GitHub"],
-  },
+/* ---------------- 03 · How I Think (visual framework) ---------------- */
+const FLOW: Array<{ id: string; label: string; note: string; tools: string[] }> = [
+  { id: "problem", label: "Problem", note: "One-page brief. Ambiguity caught in words, not pixels.", tools: ["Notion", "Loom"] },
+  { id: "research", label: "Research", note: "Talk to users, audit competitors. AI synthesises — never listens for me.", tools: ["ChatGPT", "Claude", "Maze"] },
+  { id: "insight", label: "Insight", note: "Reduce to the smallest testable version. Cut features, merge flows.", tools: ["FigJam", "Excalidraw"] },
+  { id: "prototype", label: "Prototype", note: "Fidelity that matches the question. Motion where feel matters.", tools: ["Figma", "Framer", "Figma Make"] },
+  { id: "validation", label: "Validation", note: "5 real users. Watch the pauses. Decisions get evidence.", tools: ["Maze", "UserTesting"] },
+  { id: "outcome", label: "Outcome", note: "Ship with engineering. Measure after launch — design isn't done at handoff.", tools: ["Linear", "GitHub"] },
 ];
 
-function Process() {
-  const [open, setOpen] = useState<string | null>("understand");
+function HowIThink() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const idx = Math.min(FLOW.length - 1, Math.max(0, Math.floor(v * FLOW.length)));
+    setActive(idx);
+  });
+
   return (
-    <Section id="process" number="03" eyebrow="Process" title="How I move from problem to shipped.">
-      <ol className="relative border-l border-border pl-6 sm:pl-8">
-        {STAGES.map((s, i) => {
-          const isOpen = open === s.id;
-          return (
-            <li key={s.id} className="relative pb-3">
-              <span className="absolute -left-[33px] top-6 flex h-5 w-5 items-center justify-center rounded-full border border-border bg-surface text-[10px] font-mono text-muted-foreground sm:-left-[41px]">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <button
-                type="button"
-                onClick={() => setOpen(isOpen ? null : s.id)}
-                aria-expanded={isOpen}
-                className="group flex w-full items-center justify-between gap-4 rounded-xl border border-transparent px-2 py-4 text-left transition-colors hover:border-border hover:bg-surface"
+    <section id="thinking" ref={ref} className="relative border-t border-border/60" style={{ height: `${FLOW.length * 90}vh` }}>
+      <div className="sticky top-0 flex min-h-screen items-center overflow-hidden">
+        <div className="mx-auto w-full max-w-[1400px] px-5 py-16 sm:px-8">
+          <header className="mb-10 grid gap-4 sm:mb-16 sm:grid-cols-12">
+            <div className="sm:col-span-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">03 / How I think</p>
+            </div>
+            <div className="sm:col-span-9">
+              <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+                A page from the <em className="not-italic text-muted-foreground">design notebook.</em>
+              </h2>
+            </div>
+          </header>
+
+          <div className="grid gap-10 lg:grid-cols-12">
+            {/* Left — flow rail */}
+            <ol className="lg:col-span-5 space-y-1">
+              {FLOW.map((s, i) => {
+                const isActive = active === i;
+                const isPast = i < active;
+                return (
+                  <li key={s.id} className="relative flex items-center gap-4">
+                    <span className={`font-mono text-xs w-6 ${isActive ? "text-foreground" : "text-muted-foreground/60"}`}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={`flex-1 border-b py-4 font-display transition-all ${
+                        isActive
+                          ? "border-foreground text-4xl sm:text-5xl text-foreground"
+                          : isPast
+                          ? "border-border text-2xl text-muted-foreground/70"
+                          : "border-border text-2xl text-muted-foreground/50"
+                      }`}
+                    >
+                      {s.label}
+                    </span>
+                    {i < FLOW.length - 1 && (
+                      <span className="font-mono text-xs text-muted-foreground/50" aria-hidden>↓</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+
+            {/* Right — current stage detail */}
+            <div className="lg:col-span-6 lg:col-start-7 lg:pt-4">
+              <motion.div
+                key={FLOW[active].id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
               >
-                <span className="font-display text-xl sm:text-2xl">{s.title}</span>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground transition-colors group-hover:text-foreground">
-                  {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                </span>
-              </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="grid gap-6 px-2 pb-6 pt-1 sm:grid-cols-[1fr_auto]">
-                      <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">{s.body}</p>
-                      <div className="flex flex-wrap items-start gap-1.5 sm:justify-end">
-                        {s.tools.map((t) => (
-                          <span
-                            key={t}
-                            className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-1 text-xs font-mono text-muted-foreground"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {i < STAGES.length - 1 && <div className="ml-2 h-px w-full bg-border/60" />}
-            </li>
-          );
-        })}
-      </ol>
-    </Section>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                  Stage {String(active + 1).padStart(2, "0")} of {String(FLOW.length).padStart(2, "0")}
+                </p>
+                <p className="mt-4 text-2xl leading-snug text-foreground sm:text-3xl">
+                  {FLOW[active].note}
+                </p>
+                <div className="mt-8">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Tools used here</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {FLOW[active].tools.map((t) => (
+                      <span
+                        key={t}
+                        className="inline-flex items-center rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-mono text-foreground"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
-/* ---------------- 05 · Design Lessons ---------------- */
-const LESSONS: Array<{ id: string; lesson: string; project: string; body: string; href: string }> = [
+/* ---------------- 04 · Design Lessons (notebook pages) ---------------- */
+const LESSONS: Array<{ id: string; number: string; project: string; mistake: string; lesson: string; change: string; href: string }> = [
   {
     id: "onetap",
+    number: "L / 01",
+    project: "OneTap · UPI",
+    mistake: "I optimised the payment for speed and forgot people were about to move money.",
     lesson: "Trust is a feature.",
-    project: "OneTap",
-    body: "Designing a UPI flow taught me that in fintech, a moment of visual hesitation costs a transaction. I now design confirmation, receipts, and micro-copy with the same weight as the main flow.",
+    change: "I now design confirmation, receipts, and micro-copy with the same weight as the main flow.",
     href: PROJECTS.find((p) => p.id === "onetap")!.href,
   },
   {
     id: "luca",
+    number: "L / 02",
+    project: "LUCA Plus · Fintech",
+    mistake: "The first draft explained every feature on the homepage. Nobody read past the fold.",
     lesson: "The homepage is a sales pitch, not an index.",
-    project: "LUCA Plus",
-    body: "Working on a B2B fintech homepage taught me to lead with the buyer's problem in the first sentence and defer detail to secondary pages. Attention is the scarcest thing on the internet.",
+    change: "I lead with the buyer's problem in the first sentence and defer detail to secondary pages.",
     href: PROJECTS.find((p) => p.id === "luca")!.href,
   },
   {
     id: "propflo",
+    number: "L / 03",
+    project: "PropFlo AI · CRM",
+    mistake: "I described the AI in adjectives — 'smart', 'powerful', 'intelligent'. It converted like a brochure.",
     lesson: "AI has to prove itself in the interface.",
-    project: "PropFlo AI",
-    body: "For AI products, jargon kills adoption. I learned to show — not tell — the value: a real screenshot, a real output, a real time-saved number in the hero.",
+    change: "I show — not tell — the value: a real screenshot, a real output, a real time-saved number in the hero.",
     href: PROJECTS.find((p) => p.id === "propflo")!.href,
   },
   {
     id: "skillnest",
+    number: "L / 04",
+    project: "SkillNest · Marketplace",
+    mistake: "I gave users every filter I could think of. They stopped after opening two.",
     lesson: "Filters are a design problem, not a feature list.",
-    project: "SkillNest",
-    body: "Rebuilding a booking marketplace showed me most 'discovery' problems are actually decision-fatigue problems. I now design filtering as a narrative that narrows, not a wall that overwhelms.",
+    change: "I now design filtering as a narrative that narrows, not a wall that overwhelms.",
     href: PROJECTS.find((p) => p.id === "skillnest")!.href,
   },
 ];
 
 function Lessons() {
-  const [open, setOpen] = useState<string | null>(LESSONS[0].id);
   return (
-    <Section id="lessons" number="04" eyebrow="Design lessons" title="Four projects, four things I now design differently.">
-      <div className="divide-y divide-border border-y border-border">
-        {LESSONS.map((l) => {
-          const isOpen = open === l.id;
-          return (
-            <div key={l.id}>
-              <button
-                type="button"
-                onClick={() => setOpen(isOpen ? null : l.id)}
-                aria-expanded={isOpen}
-                className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 py-6 text-left sm:gap-8 sm:py-8"
-              >
-                <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{l.project}</span>
-                <span className="font-display text-lg leading-snug sm:text-2xl">{l.lesson}</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted-foreground">
-                  {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                </span>
-              </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="grid gap-4 pb-8 sm:grid-cols-[1fr_auto] sm:items-end">
-                      <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">{l.body}</p>
-                      <a
-                        href={l.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
-                      >
-                        See project <ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
+    <section id="lessons" className="relative border-t border-border/60 py-24 sm:py-32">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+        <header className="mb-16 grid gap-4 sm:mb-24 sm:grid-cols-12">
+          <div className="sm:col-span-3">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">04 / Lessons</p>
+          </div>
+          <div className="sm:col-span-9">
+            <h2 className="font-display text-4xl font-semibold tracking-[-0.03em] sm:text-6xl lg:text-7xl">
+              Four projects. <em className="not-italic text-muted-foreground">Four things I now design differently.</em>
+            </h2>
+          </div>
+        </header>
+
+        <div className="space-y-24 sm:space-y-32">
+          {LESSONS.map((l, i) => (
+            <article key={l.id} className="grid gap-8 border-t border-border/60 pt-10 sm:grid-cols-12 sm:pt-14">
+              <div className="sm:col-span-3">
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{l.number}</p>
+                <p className="mt-2 font-mono text-xs text-foreground">{l.project}</p>
+              </div>
+              <div className="sm:col-span-9">
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">The mistake</p>
+                <p className="mt-2 text-lg leading-snug text-muted-foreground sm:text-xl">{l.mistake}</p>
+
+                <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">What I learned</p>
+                <blockquote className="mt-2">
+                  <p className="font-display text-3xl font-semibold leading-[1.05] tracking-[-0.02em] sm:text-5xl">
+                    "{l.lesson}"
+                  </p>
+                </blockquote>
+
+                <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">How it changed my thinking</p>
+                <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{l.change}</p>
+
+                <a
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-8 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+                >
+                  See the project <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </div>
+              {/* unused iterator variable */}
+              <span className="hidden" aria-hidden>{i}</span>
+            </article>
+          ))}
+        </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
-/* ---------------- 06 · Contact ---------------- */
+/* ---------------- 05 · Contact ---------------- */
 function Contact() {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -650,52 +639,65 @@ function Contact() {
       setTimeout(() => setCopied(false), 1600);
     } catch {}
   };
+
   return (
-    <Section id="contact" number="05" eyebrow="Contact">
-      <div className="rounded-3xl border border-border bg-surface p-8 sm:p-14">
-        <h2 className="text-section max-w-3xl">
-          Let's build products <br className="hidden sm:block" />
-          people love using.
+    <section id="contact" className="relative border-t border-border/60 py-24 sm:py-40">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8">
+        <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">05 / Contact</p>
+        <h2
+          className="mt-6 font-display font-semibold tracking-[-0.04em]"
+          style={{ fontSize: "clamp(2.75rem, 9vw, 8.5rem)", lineHeight: 0.92 }}
+        >
+          Let's build <em className="not-italic" style={{ fontStyle: "italic", fontFamily: "'Instrument Serif', serif" }}>something</em>
+          <br />
+          worth using.
         </h2>
-        <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          I'm currently taking on full-time roles and select design collaborations. If you're building in fintech, AI, or SaaS — I'd love to hear from you.
-        </p>
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          <a
-            href={MAILTO}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
-          >
-            <Mail className="h-4 w-4" /> Email me
-          </a>
-          <a
-            href={LINKEDIN}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            <Linkedin className="h-4 w-4" /> LinkedIn
-          </a>
-          <a
-            href={cvAsset.url}
-            download="Bhupendra_Rajput_Product_Designer.pdf"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-          >
-            <FileText className="h-4 w-4" /> Resume
-          </a>
-          <button
-            type="button"
-            onClick={copy}
-            className="inline-flex items-center gap-2 rounded-full border border-dashed border-border px-4 py-3 text-sm font-mono text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
-            aria-label="Copy email address"
-          >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? "Copied" : EMAIL}
-          </button>
+
+        <div className="mt-16 grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              I'm taking on full-time roles and select design collaborations. If you're building in <span className="text-foreground">fintech, AI, or SaaS</span> — send a note.
+            </p>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={cvAsset.url}
+                download="Bhupendra_Rajput_Product_Designer.pdf"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                <FileText className="h-4 w-4" /> Resume
+              </a>
+              <a
+                href={LINKEDIN}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                <Linkedin className="h-4 w-4" /> LinkedIn
+              </a>
+              <a
+                href={MAILTO}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
+              >
+                <Mail className="h-4 w-4" /> Email
+              </a>
+            </div>
+            <button
+              type="button"
+              onClick={copy}
+              className="mt-6 inline-flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
+              aria-label="Copy email address"
+            >
+              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied to clipboard" : EMAIL}
+            </button>
+          </div>
         </div>
       </div>
-    </Section>
+    </section>
   );
 }
 
@@ -703,11 +705,11 @@ function Contact() {
 function Footer() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-8">
-        <div className="font-mono uppercase tracking-widest">© 2026 Bhupendra Rajput</div>
-        <div className="flex items-center gap-4">
+      <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-4 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-8">
+        <div className="font-mono uppercase tracking-[0.25em]">© 2026 · Bhupendra Rajput</div>
+        <div className="flex items-center gap-6 font-mono uppercase tracking-[0.2em]">
           <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">LinkedIn</a>
-          <a href="https://www.behance.net/bhupendrarajput03" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Behance</a>
+          <a href={BEHANCE} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Behance</a>
           <a href={MAILTO} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Email</a>
         </div>
       </div>
