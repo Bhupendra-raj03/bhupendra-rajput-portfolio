@@ -270,8 +270,8 @@ function Nav() {
           download="Bhupendra_Rajput_Product_Designer.pdf"
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-transform hover:-translate-y-0.5 sm:px-4 sm:py-2 sm:text-sm"
         >
-          <span className="hidden xs:inline sm:inline">Resume Now</span>
-          <span className="xs:hidden sm:hidden">Resume</span>
+          <span className="hidden sm:inline">Resume Now</span>
+          <span className="sm:hidden">Resume</span>
           <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
