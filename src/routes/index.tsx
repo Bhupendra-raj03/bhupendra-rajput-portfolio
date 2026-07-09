@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform, useMotionValueEvent } from "motion/react";
-import { ArrowUpRight, ArrowRight, Mail, Linkedin, FileText, Copy, Check } from "lucide-react";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
+import { ArrowUpRight, ArrowRight, Mail, Linkedin, FileText, Copy, Check, Plus, Minus } from "lucide-react";
 
 import onetapCover from "@/assets/onetap-cover.png.asset.json";
 import skillnestCover from "@/assets/skillnest-cover.png.asset.json";
@@ -44,79 +44,40 @@ const LINKEDIN = "https://www.linkedin.com/in/bhupendra-rajput-4872902b3/";
 const BEHANCE = "https://www.behance.net/bhupendrarajput03";
 const MAILTO = `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}`;
 
-type Project = {
-  id: string;
-  index: string;
-  title: string;
-  tag: string;
-  kind: "Live" | "Concept";
-  year: string;
-  location: string;
-  headline: string;
-  outcome: string;
-  cover: string;
-  href: string;
-  hrefLabel: string;
+const LUCA = {
+  id: "luca", title: "LUCA Plus", tag: "Fintech · B2B Payments", kind: "Live" as const,
+  year: "2025", location: "Melbourne, AU",
+  headline: "Rebuilt the homepage of an e-invoicing platform around one buyer question: will this survive my finance team's audit?",
+  outcome: "Clearer funnel, stronger demo intent",
+  cover: lucaCover.url,
+  href: "https://www.lucaplus.com/", hrefLabel: "Visit live site",
 };
-
-const PROJECTS: Project[] = [
-  {
-    id: "luca",
-    index: "01",
-    title: "LUCA Plus",
-    tag: "Fintech · B2B Payments",
-    kind: "Live",
-    year: "2025",
-    location: "Melbourne, AU",
-    headline: "Rebuilt the homepage of an e-invoicing platform around one buyer question: will this survive my finance team's audit?",
-    outcome: "Clearer funnel · Higher demo intent",
-    cover: lucaCover.url,
-    href: "https://www.lucaplus.com/",
-    hrefLabel: "Visit live site",
-  },
-  {
-    id: "propflo",
-    index: "02",
-    title: "PropFlo AI",
-    tag: "AI · Real-estate CRM",
-    kind: "Live",
-    year: "2025",
-    location: "India",
-    headline: "Turned an AI CRM's dense enterprise story into a benefit-led narrative that a founder can pitch in 30 seconds.",
-    outcome: "Simpler story · Qualified demos",
-    cover: propflopCover.url,
-    href: "https://www.propflo.ai/",
-    hrefLabel: "Visit live site",
-  },
-  {
-    id: "onetap",
-    index: "03",
-    title: "OneTap",
-    tag: "Fintech · UPI · Concept",
-    kind: "Concept",
-    year: "2025",
-    location: "Concept · India",
-    headline: "A payment-first UPI experience that treats trust and confirmation as the primary interface — not the after-thought.",
-    outcome: "Concept explored on Behance",
-    cover: onetapCover.url,
-    href: "https://www.behance.net/gallery/243931823/One-Tap-Payment-First-UPI-Experience",
-    hrefLabel: "Read case study",
-  },
-  {
-    id: "skillnest",
-    index: "04",
-    title: "SkillNest",
-    tag: "Marketplace · Booking · Concept",
-    kind: "Concept",
-    year: "2025",
-    location: "Concept",
-    headline: "A workshop-booking marketplace remake — filters as a narrative that narrows, not a wall that overwhelms.",
-    outcome: "Concept explored on Behance",
-    cover: skillnestCover.url,
-    href: "https://www.behance.net/gallery/249173749/SkillNest-Workshop-Booking-App-Remake",
-    hrefLabel: "Read case study",
-  },
-];
+const PROPFLO = {
+  id: "propflo", title: "PropFlo AI", tag: "AI · Real-estate CRM", kind: "Live" as const,
+  year: "2025", location: "India",
+  headline: "Turned a dense enterprise story into a benefit-led narrative a founder can pitch in 30 seconds.",
+  outcome: "Simpler story, qualified demos",
+  cover: propflopCover.url,
+  href: "https://www.propflo.ai/", hrefLabel: "Visit live site",
+};
+const ONETAP = {
+  id: "onetap", title: "OneTap", tag: "Fintech · UPI · Concept", kind: "Concept" as const,
+  year: "2025", location: "Concept",
+  headline: "A payment-first UPI experience that treats trust and confirmation as the interface — not the after-thought.",
+  outcome: "Concept explored on Behance",
+  cover: onetapCover.url,
+  href: "https://www.behance.net/gallery/243931823/One-Tap-Payment-First-UPI-Experience",
+  hrefLabel: "Read case study",
+};
+const SKILLNEST = {
+  id: "skillnest", title: "SkillNest", tag: "Marketplace · Booking · Concept", kind: "Concept" as const,
+  year: "2025", location: "Concept",
+  headline: "A workshop-booking marketplace remake — filters as a narrative that narrows, not a wall that overwhelms.",
+  outcome: "Concept explored on Behance",
+  cover: skillnestCover.url,
+  href: "https://www.behance.net/gallery/249173749/SkillNest-Workshop-Booking-App-Remake",
+  hrefLabel: "Read case study",
+};
 
 function Portfolio() {
   return (
@@ -125,9 +86,8 @@ function Portfolio() {
       <Nav />
       <main>
         <Hero />
-        <MarqueeStrip />
         <FeaturedWork />
-        <HowIThink />
+        <DesignThinking />
         <Lessons />
         <Contact />
       </main>
