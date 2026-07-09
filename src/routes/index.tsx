@@ -921,7 +921,6 @@ function Lessons() {
             aria-hidden
           />
           <motion.div
-            style={{ scaleY: pathLength }}
             className="pointer-events-none absolute inset-y-0 left-4 w-[2px] origin-top rounded-full lg:hidden"
             style={{
               scaleY: pathLength,
