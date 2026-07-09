@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -273,12 +273,11 @@ function Nav() {
           </a>
         </nav>
         <a
-          href={MAILTO}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={cvAsset.url}
+          download="Bhupendra_Rajput_Product_Designer.pdf"
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3.5 py-2 text-sm font-medium text-background transition-transform hover:-translate-y-0.5 sm:px-4"
         >
-          Email <ArrowUpRight className="h-3.5 w-3.5" />
+          Resume Now <ArrowUpRight className="h-3.5 w-3.5" />
         </a>
       </div>
     </header>
@@ -292,8 +291,8 @@ function Hero() {
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         {/* Byline strip */}
         <div className="flex items-center justify-between border-b border-border/60 pb-3 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
-          <span>Bhupendra Rajput</span>
-          <span className="hidden sm:inline">Product Designer · Fintech · AI · SaaS</span>
+          <span>Product Designer</span>
+          <span className="hidden sm:inline">Fintech · AI · SaaS</span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             Open to roles
@@ -354,7 +353,7 @@ function Hero() {
             </motion.p>
 
             {/* Credibility strip — replaces isolated numbers */}
-            <div className="mt-8 grid gap-4 border-t border-border/60 pt-6 sm:grid-cols-2">
+            <div className="mt-10 grid gap-6 border-t border-border/60 pt-8 sm:mt-14 sm:grid-cols-2 sm:gap-10 sm:pt-10">
               <div className="space-y-1.5 text-sm">
                 <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Background</p>
                 <p className="text-foreground">
@@ -369,23 +368,13 @@ function Hero() {
               </div>
             </div>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-10">
               <a
                 href="#work"
                 className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-medium text-background transition-transform hover:-translate-y-0.5"
               >
                 See the work <ArrowRight className="h-4 w-4" />
               </a>
-              <a
-                href={cvAsset.url}
-                download="Bhupendra_Rajput_Product_Designer.pdf"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-              >
-                Resume <FileText className="h-4 w-4" />
-              </a>
-              <span className="font-mono text-xs text-muted-foreground">
-                1+ yr · Fintech · AI · SaaS · Marketplace · Enterprise
-              </span>
             </div>
           </div>
         </div>
