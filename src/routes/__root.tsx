@@ -78,17 +78,37 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Bhupendra Rajput — UI/UX Designer for Fintech & AI" },
-      { name: "description", content: "Interactive portfolio by Bhupendra Rajput — UI/UX designer for fintech, AI products, and design systems." },
+      {
+        name: "description",
+        content:
+          "Interactive portfolio by Bhupendra Rajput — UI/UX designer for fintech, AI products, and design systems.",
+      },
       { name: "author", content: "Bhupendra Rajput" },
       { name: "theme-color", content: "#FAFAF7" },
       { property: "og:title", content: "Bhupendra Rajput — UI/UX Designer for Fintech & AI" },
-      { property: "og:description", content: "Interactive portfolio by Bhupendra Rajput — UI/UX designer for fintech, AI products, and design systems." },
+      {
+        property: "og:description",
+        content:
+          "Interactive portfolio by Bhupendra Rajput — UI/UX designer for fintech, AI products, and design systems.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Bhupendra Rajput — UI/UX Designer for Fintech & AI" },
-      { name: "twitter:description", content: "Interactive portfolio by Bhupendra Rajput — UI/UX designer for fintech, AI products, and design systems." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/039809ac-ee2a-4637-b921-cf7330365dc3/id-preview-0eaaba42--e92d72ba-b4da-45f7-87ca-210dccf6740a.lovable.app-1782920349785.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/039809ac-ee2a-4637-b921-cf7330365dc3/id-preview-0eaaba42--e92d72ba-b4da-45f7-87ca-210dccf6740a.lovable.app-1782920349785.png" },
+      {
+        name: "twitter:description",
+        content:
+          "Interactive portfolio by Bhupendra Rajput — UI/UX designer for fintech, AI products, and design systems.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/039809ac-ee2a-4637-b921-cf7330365dc3/id-preview-0eaaba42--e92d72ba-b4da-45f7-87ca-210dccf6740a.lovable.app-1782920349785.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/039809ac-ee2a-4637-b921-cf7330365dc3/id-preview-0eaaba42--e92d72ba-b4da-45f7-87ca-210dccf6740a.lovable.app-1782920349785.png",
+      },
       { name: "google-site-verification", content: "mduYdqcpB2tgpAqJbUgP0UVcPI2QgnaMmn20c6Fn6zo" },
     ],
     links: [

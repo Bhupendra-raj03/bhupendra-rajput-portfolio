@@ -78,28 +78,23 @@ const BEFORE_AFTER = {
 const HIERARCHY = [
   {
     label: "Typography",
-    body:
-      "Introduced a defined type scale so headings, sub-headings, and body copy have a clear relationship. Users can scan the page and understand section importance without reading every word.",
+    body: "Introduced a defined type scale so headings, sub-headings, and body copy have a clear relationship. Users can scan the page and understand section importance without reading every word.",
   },
   {
     label: "Spacing",
-    body:
-      "Applied a consistent vertical rhythm between sections so the page breathes. Related content sits closer together, unrelated content is separated — reducing cognitive load.",
+    body: "Applied a consistent vertical rhythm between sections so the page breathes. Related content sits closer together, unrelated content is separated — reducing cognitive load.",
   },
   {
     label: "Cards & sections",
-    body:
-      "Reorganised feature cards around outcomes rather than product surfaces, so a finance lead can match each block to a problem they recognise.",
+    body: "Reorganised feature cards around outcomes rather than product surfaces, so a finance lead can match each block to a problem they recognise.",
   },
   {
     label: "Trust signals",
-    body:
-      "Compliance badges, integration logos, and customer proof were promoted into the upper half of the page where credibility decisions happen.",
+    body: "Compliance badges, integration logos, and customer proof were promoted into the upper half of the page where credibility decisions happen.",
   },
   {
     label: "CTAs",
-    body:
-      "One primary CTA per viewport, with consistent styling and clear language. Secondary actions were kept quiet so the primary path stays obvious.",
+    body: "One primary CTA per viewport, with consistent styling and clear language. Secondary actions were kept quiet so the primary path stays obvious.",
   },
 ];
 
@@ -131,14 +126,17 @@ export const Route = createFileRoute("/case/luca-plus")({
       ],
     };
   },
-  errorComponent: ({ reset }) => {
+  errorComponent: function ErrorComponent({ reset }) {
     const router = useRouter();
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 text-center">
         <div>
           <h1 className="font-display text-2xl font-semibold">This case study didn't load</h1>
           <button
-            onClick={() => { router.invalidate(); reset(); }}
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
           >
             Try again
@@ -149,7 +147,9 @@ export const Route = createFileRoute("/case/luca-plus")({
   },
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 text-center">
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">Not found</p>
+      <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
+        Not found
+      </p>
     </div>
   ),
 });
@@ -177,9 +177,9 @@ function LucaPlusCase() {
             <br className="hidden sm:block" /> earns a finance team's trust.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-            A live client project for a fintech platform. I was responsible only for the
-            homepage — redesigning it around clarity, trust, and a single primary action,
-            while respecting existing branding and business constraints.
+            A live client project for a fintech platform. I was responsible only for the homepage —
+            redesigning it around clarity, trust, and a single primary action, while respecting
+            existing branding and business constraints.
           </p>
 
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 text-sm sm:grid-cols-3 lg:grid-cols-6">
@@ -211,10 +211,9 @@ function LucaPlusCase() {
               What LUCA Plus is
             </p>
             <p className="text-lg leading-relaxed text-foreground sm:text-xl">
-              LUCA Plus is a fintech platform that simplifies financial workflows for
-              businesses. My responsibility was redesigning the homepage to improve clarity,
-              trust, hierarchy, and conversion — working entirely within existing branding
-              and business constraints.
+              LUCA Plus is a fintech platform that simplifies financial workflows for businesses. My
+              responsibility was redesigning the homepage to improve clarity, trust, hierarchy, and
+              conversion — working entirely within existing branding and business constraints.
             </p>
           </div>
         </Section>
@@ -222,12 +221,12 @@ function LucaPlusCase() {
         <Section label="Scope">
           <div className="grid gap-6 sm:grid-cols-2">
             <Note tone="do" title="What I did">
-              Homepage design only — audit, IA, wireframes, high-fidelity UI, and
-              developer handoff within an existing design system.
+              Homepage design only — audit, IA, wireframes, high-fidelity UI, and developer handoff
+              within an existing design system.
             </Note>
             <Note tone="dont" title="What this isn't">
-              Not an end-to-end product redesign. No user interviews were conducted for
-              this engagement. Metrics belong to the client and aren't published here.
+              Not an end-to-end product redesign. No user interviews were conducted for this
+              engagement. Metrics belong to the client and aren't published here.
             </Note>
           </div>
         </Section>
@@ -235,10 +234,9 @@ function LucaPlusCase() {
         <Section label="The challenge">
           <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             The existing homepage tried to communicate every capability at once. Features,
-            integrations, and marketing messages competed for the same visual weight, and
-            trust signals — critical for a fintech buyer — were buried below the fold. The
-            page needed to balance marketing goals with usability, without changing brand
-            or product.
+            integrations, and marketing messages competed for the same visual weight, and trust
+            signals — critical for a fintech buyer — were buried below the fold. The page needed to
+            balance marketing goals with usability, without changing brand or product.
           </p>
         </Section>
 
@@ -304,9 +302,7 @@ function LucaPlusCase() {
                   </span>
                   {step}
                 </span>
-                {i < PROCESS.length - 1 && (
-                  <span className="text-muted-foreground/60">→</span>
-                )}
+                {i < PROCESS.length - 1 && <span className="text-muted-foreground/60">→</span>}
               </li>
             ))}
           </ol>
@@ -377,10 +373,10 @@ function LucaPlusCase() {
 
         <Section label="Responsive thinking">
           <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            The homepage was designed to work consistently across desktop, tablet, and
-            mobile. Type scale, spacing rhythm, and section order were tuned per breakpoint
-            so that readability and interaction quality stay the same — the story doesn't
-            change just because the screen does.
+            The homepage was designed to work consistently across desktop, tablet, and mobile. Type
+            scale, spacing rhythm, and section order were tuned per breakpoint so that readability
+            and interaction quality stay the same — the story doesn't change just because the screen
+            does.
           </p>
         </Section>
 
@@ -407,10 +403,10 @@ function LucaPlusCase() {
             }}
           >
             "This project strengthened my understanding of designing within real business
-            constraints. Unlike concept work where everything is flexible, LUCA Plus
-            required balancing existing branding, stakeholder priorities, technical
-            feasibility, and user needs — and reinforced that successful UX is often
-            about simplifying complexity without changing the product itself."
+            constraints. Unlike concept work where everything is flexible, LUCA Plus required
+            balancing existing branding, stakeholder priorities, technical feasibility, and user
+            needs — and reinforced that successful UX is often about simplifying complexity without
+            changing the product itself."
           </p>
         </Section>
 
@@ -504,18 +500,14 @@ function Note({
     <div
       className={
         "rounded-sm border p-6 " +
-        (isDo
-          ? "border-foreground/20 bg-foreground/[0.03]"
-          : "border-border/60 bg-surface")
+        (isDo ? "border-foreground/20 bg-foreground/[0.03]" : "border-border/60 bg-surface")
       }
     >
       <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
         {isDo ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
         {title}
       </p>
-      <p className="mt-3 text-base leading-relaxed text-foreground sm:text-[1.05rem]">
-        {children}
-      </p>
+      <p className="mt-3 text-base leading-relaxed text-foreground sm:text-[1.05rem]">{children}</p>
     </div>
   );
 }

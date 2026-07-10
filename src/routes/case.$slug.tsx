@@ -40,18 +40,15 @@ const CASES: Record<string, CaseStudy> = {
     approach: [
       {
         label: "Reframed the hero around a buyer question",
-        body:
-          "Instead of describing features, the hero now leads with the finance-team objection every buyer has: will this survive an audit? Compliance badges, PEPPOL access, and ATO messaging support the claim within one screen.",
+        body: "Instead of describing features, the hero now leads with the finance-team objection every buyer has: will this survive an audit? Compliance badges, PEPPOL access, and ATO messaging support the claim within one screen.",
       },
       {
         label: "Rebuilt IA around three decision stages",
-        body:
-          "Homepage is now sequenced as: what it is → proof it works → how it fits your stack. Each section answers a single question and links to a deeper page, so the homepage never has to be the whole product.",
+        body: "Homepage is now sequenced as: what it is → proof it works → how it fits your stack. Each section answers a single question and links to a deeper page, so the homepage never has to be the whole product.",
       },
       {
         label: "Tightened the demo funnel",
-        body:
-          "One primary CTA per viewport, consistent language across sections, and social proof placed right before the request-a-demo module so decision moments happen with evidence, not adjectives.",
+        body: "One primary CTA per viewport, consistent language across sections, and social proof placed right before the request-a-demo module so decision moments happen with evidence, not adjectives.",
       },
     ],
     outcome:
@@ -76,18 +73,15 @@ const CASES: Record<string, CaseStudy> = {
     approach: [
       {
         label: "Led with tangible outcomes, not adjectives",
-        body:
-          "Rewrote the hero and section headers as outcomes a sales manager can recognise: fewer missed follow-ups, faster lead qualification, cleaner pipeline hygiene. AI is the mechanism, not the promise.",
+        body: "Rewrote the hero and section headers as outcomes a sales manager can recognise: fewer missed follow-ups, faster lead qualification, cleaner pipeline hygiene. AI is the mechanism, not the promise.",
       },
       {
         label: "Showed the product early and often",
-        body:
-          "Replaced illustrative graphics with real dashboards and workflow screenshots inside the first two viewports. Evidence up front lets copy be quieter and more confident.",
+        body: "Replaced illustrative graphics with real dashboards and workflow screenshots inside the first two viewports. Evidence up front lets copy be quieter and more confident.",
       },
       {
         label: "Scoped the pitch to one story",
-        body:
-          "Cut side-features from the homepage and moved them to dedicated deep pages. The homepage now sells a single, testable idea — the CRM your team actually uses — and the rest of the site earns the depth.",
+        body: "Cut side-features from the homepage and moved them to dedicated deep pages. The homepage now sells a single, testable idea — the CRM your team actually uses — and the rest of the site earns the depth.",
       },
     ],
     outcome:
@@ -129,20 +123,26 @@ export const Route = createFileRoute("/case/$slug")({
       <div>
         <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">404</p>
         <h1 className="mt-3 font-display text-3xl font-semibold">Case study not found</h1>
-        <Link to="/" className="mt-6 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-sm font-medium">
+        <Link
+          to="/"
+          className="mt-6 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-sm font-medium"
+        >
           <ArrowLeft className="h-4 w-4" /> Back to portfolio
         </Link>
       </div>
     </div>
   ),
-  errorComponent: ({ reset }) => {
+  errorComponent: function ErrorComponent({ reset }) {
     const router = useRouter();
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4 text-center">
         <div>
           <h1 className="font-display text-2xl font-semibold">This case study didn't load</h1>
           <button
-            onClick={() => { router.invalidate(); reset(); }}
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
           >
             Try again
@@ -200,13 +200,18 @@ function CaseStudyPage() {
         </Section>
 
         <Section label="Problem">
-          <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">{study.problem}</p>
+          <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {study.problem}
+          </p>
         </Section>
 
         <Section label="Approach">
           <ol className="space-y-8">
             {study.approach.map((step: Section, i: number) => (
-              <li key={step.label} className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
+              <li
+                key={step.label}
+                className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6"
+              >
                 <span className="font-mono text-xs text-muted-foreground">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -230,7 +235,11 @@ function CaseStudyPage() {
         <Section label="Reflection">
           <p
             className="max-w-3xl text-foreground"
-            style={{ fontFamily: "'Instrument Serif', serif", fontSize: "clamp(1.5rem, 2.6vw, 2rem)", lineHeight: 1.2 }}
+            style={{
+              fontFamily: "'Instrument Serif', serif",
+              fontSize: "clamp(1.5rem, 2.6vw, 2rem)",
+              lineHeight: 1.2,
+            }}
           >
             "{study.reflection}"
           </p>
@@ -260,7 +269,9 @@ function CaseStudyPage() {
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{label}</dt>
+      <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        {label}
+      </dt>
       <dd className="mt-1.5 text-foreground">{value}</dd>
     </div>
   );
@@ -269,7 +280,9 @@ function Meta({ label, value }: { label: string; value: string }) {
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section className="mt-14 border-t border-border/60 pt-10 sm:mt-20 sm:pt-14">
-      <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{label}</p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        {label}
+      </p>
       <div className="mt-5">{children}</div>
     </section>
   );

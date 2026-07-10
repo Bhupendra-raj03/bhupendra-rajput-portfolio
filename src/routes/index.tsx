@@ -37,8 +37,7 @@ export const Route = createFileRoute("/")({
           "@type": "Person",
           name: "Bhupendra Rajput",
           jobTitle: "Product Designer",
-          description:
-            "Product designer focused on fintech, AI, SaaS, and marketplace products.",
+          description: "Product designer focused on fintech, AI, SaaS, and marketplace products.",
           url: "https://bhupendra-rajput-portfolio.lovable.app/",
           sameAs: [
             "https://www.linkedin.com/in/bhupendra-rajput-4872902b3/",
@@ -72,30 +71,43 @@ type Project = {
 };
 
 const LUCA: Project = {
-  id: "luca", title: "LUCA Plus", tag: "Fintech · B2B Payments", kind: "Live",
-  year: "2025", location: "Melbourne, AU",
+  id: "luca",
+  title: "LUCA Plus",
+  tag: "Fintech · B2B Payments",
+  kind: "Live",
+  year: "2025",
+  location: "Melbourne, AU",
   headline:
     "Rebuilt the homepage of an e-invoicing platform around one buyer question: will this survive my finance team's audit?",
   outcome: "Clearer funnel, stronger demo intent",
   cover: lucaCover.url,
-  href: "https://www.lucaplus.com/", hrefLabel: "Visit live site",
+  href: "https://www.lucaplus.com/",
+  hrefLabel: "Visit live site",
   caseHref: "/case/luca-plus",
   caseLabel: "Read case study",
 };
 const PROPFLO: Project = {
-  id: "propflo", title: "PropFlo AI", tag: "AI · Real-estate CRM", kind: "Live",
-  year: "2025", location: "India",
-  headline:
-    "Simplifying enterprise software and organizing complexity.",
+  id: "propflo",
+  title: "PropFlo AI",
+  tag: "AI · Real-estate CRM",
+  kind: "Live",
+  year: "2025",
+  location: "India",
+  headline: "Simplifying enterprise software and organizing complexity.",
   outcome: "Simpler story, qualified demos",
   cover: propflopCover.url,
-  href: "https://www.propflo.ai/", hrefLabel: "Visit live site",
+  href: "https://www.propflo.ai/",
+  hrefLabel: "Visit live site",
   caseHref: "/case/propflo",
   caseLabel: "Read case study",
 };
 const ONETAP: Project = {
-  id: "onetap", title: "OneTap", tag: "Fintech · UPI · Concept", kind: "Concept",
-  year: "2025", location: "Concept",
+  id: "onetap",
+  title: "OneTap",
+  tag: "Fintech · UPI · Concept",
+  kind: "Concept",
+  year: "2025",
+  location: "Concept",
   headline:
     "A payment-first UPI experience that treats trust and confirmation as the interface — not the after-thought.",
   outcome: "Concept explored on Behance",
@@ -104,8 +116,12 @@ const ONETAP: Project = {
   hrefLabel: "Read case study",
 };
 const SKILLNEST: Project = {
-  id: "skillnest", title: "SkillNest", tag: "Marketplace · Booking · Concept", kind: "Concept",
-  year: "2025", location: "Concept",
+  id: "skillnest",
+  title: "SkillNest",
+  tag: "Marketplace · Booking · Concept",
+  kind: "Concept",
+  year: "2025",
+  location: "Concept",
   headline:
     "A workshop-booking marketplace remake — filters as a narrative that narrows, not a wall that overwhelms.",
   outcome: "Concept explored on Behance",
@@ -222,7 +238,11 @@ function CustomCursor() {
         ref={ringRef}
         aria-hidden
         className={`pointer-events-none fixed left-0 top-0 z-[70] rounded-full border border-foreground mix-blend-difference transition-[width,height,opacity] duration-200 ease-out ${
-          label ? "h-16 w-16 opacity-100" : hovering ? "h-12 w-12 opacity-100" : "h-8 w-8 opacity-70"
+          label
+            ? "h-16 w-16 opacity-100"
+            : hovering
+              ? "h-12 w-12 opacity-100"
+              : "h-8 w-8 opacity-70"
         }`}
       />
       <div
@@ -262,9 +282,24 @@ function Nav() {
           <span className="truncate font-display tracking-tight">Bhupendra Rajput</span>
         </a>
         <nav aria-label="Primary" className="hidden items-center gap-7 sm:flex">
-          <a href="#work" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Work</a>
-          <a href="#thinking" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Thinking</a>
-          <a href="#contact" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Contact</a>
+          <a
+            href="#work"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Work
+          </a>
+          <a
+            href="#thinking"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Thinking
+          </a>
+          <a
+            href="#contact"
+            className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Contact
+          </a>
         </nav>
         <a
           href={cvAsset.url}
@@ -281,7 +316,11 @@ function Nav() {
 /* ==================== 01 · HERO (unified editorial composition) ==================== */
 function Hero() {
   return (
-    <section id="top" data-cursor="✦ Hello" className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24">
+    <section
+      id="top"
+      data-cursor="✦ Hello"
+      className="relative overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24"
+    >
       {/* Soft pastel gradient wash — reference hero mood */}
       <div
         aria-hidden
@@ -367,21 +406,29 @@ function Hero() {
               className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
             >
               I turn dense product problems into interfaces you don't have to think about —
-              homepages that convert, dashboards that don't lie, and flows that respect the user's time.
+              homepages that convert, dashboards that don't lie, and flows that respect the user's
+              time.
             </motion.p>
 
             {/* Credibility strip — replaces isolated numbers */}
             <div className="mt-10 grid gap-6 border-t border-border/60 pt-8 sm:mt-14 sm:grid-cols-2 sm:gap-10 sm:pt-10">
               <div className="space-y-1.5 text-sm">
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Background</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                  Background
+                </p>
                 <p className="text-foreground">
-                  Previously <span className="font-medium">UI/UX Designer at Averybit Solutions</span>. Currently exploring Product Design opportunities.
+                  Previously{" "}
+                  <span className="font-medium">UI/UX Designer at Averybit Solutions</span>.
+                  Currently exploring Product Design opportunities.
                 </p>
               </div>
               <div className="space-y-1.5 text-sm">
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">What I've shipped</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                  What I've shipped
+                </p>
                 <p className="text-foreground">
-                  Live fintech and AI platforms — plus two concept explorations across UPI and marketplace design.
+                  Live fintech and AI platforms — plus two concept explorations across UPI and
+                  marketplace design.
                 </p>
               </div>
             </div>
@@ -404,18 +451,27 @@ function Hero() {
 /* ==================== 02 · FEATURED WORK (four unique layouts) ==================== */
 function FeaturedWork() {
   return (
-    <section id="work" data-cursor="Selected work" className="relative border-t border-border/60 py-16 sm:py-24">
+    <section
+      id="work"
+      data-cursor="Selected work"
+      className="relative border-t border-border/60 py-16 sm:py-24"
+    >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <header className="mb-10 flex items-end justify-between gap-6 border-b border-border/60 pb-5 sm:mb-14">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">02 / Selected work</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              02 / Selected work
+            </p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
               Real client work.{" "}
-              <em className="not-italic text-muted-foreground">Plus the case studies behind the thinking.</em>
+              <em className="not-italic text-muted-foreground">
+                Plus the case studies behind the thinking.
+              </em>
             </h2>
           </div>
           <p className="hidden max-w-xs text-right text-sm text-muted-foreground sm:block">
-            Two live products I've shipped for clients, and two self-initiated case studies that show how I think end-to-end.
+            Two live products I've shipped for clients, and two self-initiated case studies that
+            show how I think end-to-end.
           </p>
         </header>
 
@@ -499,7 +555,9 @@ function WorkCard({ p }: { p: Project }) {
               : "bg-background/90 text-foreground"
           }`}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${p.kind === "Live" ? "bg-emerald-500" : "bg-accent"}`} />
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${p.kind === "Live" ? "bg-emerald-500" : "bg-accent"}`}
+          />
           {p.kind === "Live" ? "Real · Live" : "Concept"}
         </span>
         <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground backdrop-blur">
@@ -565,7 +623,9 @@ function WorkCard({ p }: { p: Project }) {
 function ProjectChip({ p }: { p: Project }) {
   return (
     <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-      <span className={`inline-block h-1.5 w-1.5 rounded-full ${p.kind === "Live" ? "bg-emerald-500" : "bg-accent"}`} />
+      <span
+        className={`inline-block h-1.5 w-1.5 rounded-full ${p.kind === "Live" ? "bg-emerald-500" : "bg-accent"}`}
+      />
       {p.kind} · {p.year} · {p.location}
     </div>
   );
@@ -599,8 +659,16 @@ function ProjectCTA({ p }: { p: Project }) {
 /* Unified editorial spread — used for every project so the four cards align
    on the same rhythm. `reverse` flips image/text sides on desktop. */
 function ProjectSpread({
-  p, index, reverse = false, last = false,
-}: { p: Project; index: number; reverse?: boolean; last?: boolean }) {
+  p,
+  index,
+  reverse = false,
+  last = false,
+}: {
+  p: Project;
+  index: number;
+  reverse?: boolean;
+  last?: boolean;
+}) {
   const meta = PROJECT_META[p.id] ?? { role: "—", sector: "—" };
   return (
     <article
@@ -643,19 +711,27 @@ function ProjectSpread({
         </p>
         <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-border/60 pt-5 text-sm">
           <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Role</dt>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              Role
+            </dt>
             <dd className="mt-1 text-foreground">{meta.role}</dd>
           </div>
           <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Sector</dt>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              Sector
+            </dt>
             <dd className="mt-1 text-foreground">{meta.sector}</dd>
           </div>
           <div className="col-span-2">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Outcome</dt>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              Outcome
+            </dt>
             <dd className="mt-1 text-foreground">{p.outcome}</dd>
           </div>
         </dl>
-        <div className="mt-6"><ProjectCTA p={p} /></div>
+        <div className="mt-6">
+          <ProjectCTA p={p} />
+        </div>
       </div>
     </article>
   );
@@ -664,37 +740,44 @@ function ProjectSpread({
 /* ==================== 03 · DESIGN THINKING (one interactive workflow) ==================== */
 const STAGES = [
   {
-    id: "problem", label: "Problem",
+    id: "problem",
+    label: "Problem",
     note: "A one-page brief. Ambiguity gets caught in words, before pixels.",
     tools: ["Notion"],
   },
   {
-    id: "research", label: "Research",
+    id: "research",
+    label: "Research",
     note: "Talk to users, audit competitors. AI helps me synthesise — it never listens for me.",
     tools: ["Notion", "ChatGPT", "Claude"],
   },
   {
-    id: "structure", label: "Structure",
+    id: "structure",
+    label: "Structure",
     note: "Reduce to the smallest testable version. IA, flows, edge-cases mapped on one canvas.",
     tools: ["FigJam"],
   },
   {
-    id: "prototype", label: "Prototype",
+    id: "prototype",
+    label: "Prototype",
     note: "Fidelity that matches the question. Motion where feel matters, not for decoration.",
     tools: ["Figma", "Framer", "Figma Make"],
   },
   {
-    id: "validation", label: "Validation",
+    id: "validation",
+    label: "Validation",
     note: "Five real users. I watch the pauses. Decisions get evidence, not opinions.",
     tools: ["Figma", "Framer"],
   },
   {
-    id: "iteration", label: "Iteration",
+    id: "iteration",
+    label: "Iteration",
     note: "Cut what tested weakly. Sharpen what tested strong. Ship in slices, not stages.",
     tools: ["Figma"],
   },
   {
-    id: "launch", label: "Launch",
+    id: "launch",
+    label: "Launch",
     note: "Ship with engineering. Measure after launch — design isn't done at handoff.",
     tools: ["Replit", "Linear"],
   },
@@ -703,11 +786,17 @@ const STAGES = [
 function DesignThinking() {
   const [open, setOpen] = useState<string>("prototype");
   return (
-    <section id="thinking" data-cursor="How I think" className="relative border-t border-border/60 py-16 sm:py-24">
+    <section
+      id="thinking"
+      data-cursor="How I think"
+      className="relative border-t border-border/60 py-16 sm:py-24"
+    >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <header className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-border/60 pb-5">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">03 / Process</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              03 / Process
+            </p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
               How I solve <em className="not-italic text-muted-foreground">product problems.</em>
             </h2>
@@ -733,7 +822,9 @@ function DesignThinking() {
                   </span>
                   <span
                     className={`flex-1 font-display tracking-[-0.02em] transition-colors ${
-                      isOpen ? "text-foreground" : "text-muted-foreground/80 group-hover:text-foreground"
+                      isOpen
+                        ? "text-foreground"
+                        : "text-muted-foreground/80 group-hover:text-foreground"
                     }`}
                     style={{ fontSize: "clamp(1.5rem, 3.2vw, 2.4rem)", lineHeight: 1.05 }}
                   >
@@ -803,10 +894,8 @@ const MILESTONES: Array<{
     assumption: "I thought giving users every possible filter would improve discovery.",
     changed:
       "User research showed people wanted confidence, not complexity. Relevant recommendations, verified trainers, reminders, and trust signals mattered more than endless filtering.",
-    impact:
-      "I now reduce decision fatigue by prioritizing clarity over feature quantity.",
-    takeaway:
-      "Good UX helps users choose confidently instead of showing every possibility.",
+    impact: "I now reduce decision fatigue by prioritizing clarity over feature quantity.",
+    takeaway: "Good UX helps users choose confidently instead of showing every possibility.",
     href: SKILLNEST.href,
   },
   {
@@ -817,8 +906,7 @@ const MILESTONES: Array<{
     assumption: "I initially tried to communicate every feature on the homepage.",
     changed:
       "Real business users only needed one thing first: a clear understanding of the product's value.",
-    impact:
-      "I learned to prioritize messaging and hierarchy before adding supporting content.",
+    impact: "I learned to prioritize messaging and hierarchy before adding supporting content.",
     takeaway: "A homepage should create understanding before explaining details.",
     href: LUCA.href,
   },
@@ -827,13 +915,11 @@ const MILESTONES: Array<{
     project: "PropFlo AI",
     kind: "Live",
     title: "Enterprise UX is about organization, not simplification.",
-    assumption:
-      "I believed reducing information would make enterprise products easier to use.",
+    assumption: "I believed reducing information would make enterprise products easier to use.",
     changed:
       "Enterprise users still need depth. The real challenge was organizing information so users could progressively understand the platform.",
     impact: "I now think about information architecture before visual design.",
-    takeaway:
-      "Good enterprise UX doesn't remove complexity — it makes complexity understandable.",
+    takeaway: "Good enterprise UX doesn't remove complexity — it makes complexity understandable.",
     href: PROPFLO.href,
   },
 ];
@@ -880,19 +966,15 @@ function Lessons() {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground sm:text-right">
-            These aren't milestones in my career. They're moments that fundamentally changed
-            how I solve problems.
+            These aren't milestones in my career. They're moments that fundamentally changed how I
+            solve problems.
           </p>
         </header>
 
         <div ref={containerRef} className="relative">
           {/* Curved timeline — desktop */}
           <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden>
-            <svg
-              viewBox="0 0 800 1600"
-              preserveAspectRatio="none"
-              className="h-full w-full"
-            >
+            <svg viewBox="0 0 800 1600" preserveAspectRatio="none" className="h-full w-full">
               <defs>
                 <linearGradient id="lessonsCurve" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#4F46E5" />
@@ -907,12 +989,7 @@ function Lessons() {
                 </linearGradient>
               </defs>
               {/* Base curved path */}
-              <path
-                d={CURVE_D}
-                fill="none"
-                stroke="url(#lessonsCurveSoft)"
-                strokeWidth="1.5"
-              />
+              <path d={CURVE_D} fill="none" stroke="url(#lessonsCurveSoft)" strokeWidth="1.5" />
               {/* Animated foreground path that draws in as user scrolls */}
               <motion.path
                 d={CURVE_D}
@@ -924,7 +1001,13 @@ function Lessons() {
               />
               {/* Milestone nodes */}
               {nodeYs.map((y, i) => (
-                <TimelineNode key={i} y={y} progress={scrollYProgress} index={i} total={MILESTONES.length} />
+                <TimelineNode
+                  key={i}
+                  y={y}
+                  progress={scrollYProgress}
+                  index={i}
+                  total={MILESTONES.length}
+                />
               ))}
             </svg>
           </div>
@@ -995,13 +1078,7 @@ function TimelineNode({
   );
 }
 
-function MilestoneCard({
-  m,
-  index,
-}: {
-  m: (typeof MILESTONES)[number];
-  index: number;
-}) {
+function MilestoneCard({ m, index }: { m: (typeof MILESTONES)[number]; index: number }) {
   const isRight = index % 2 === 1;
   return (
     <motion.li
@@ -1012,10 +1089,7 @@ function MilestoneCard({
       className="relative grid grid-cols-1 gap-6 pl-12 lg:grid-cols-2 lg:gap-16 lg:pl-0"
     >
       {/* Mobile node marker */}
-      <span
-        className="absolute left-4 top-2 -translate-x-1/2 lg:hidden"
-        aria-hidden
-      >
+      <span className="absolute left-4 top-2 -translate-x-1/2 lg:hidden" aria-hidden>
         <span className="block h-3 w-3 rounded-full border-2 border-foreground bg-background" />
       </span>
 
@@ -1158,15 +1232,23 @@ function Contact() {
       await navigator.clipboard.writeText(EMAIL);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
-    } catch {}
+    } catch {
+      /* ignore */
+    }
   };
 
   return (
-    <section id="contact" data-cursor="Let's talk" className="relative border-t border-border/60 py-16 sm:py-24">
+    <section
+      id="contact"
+      data-cursor="Let's talk"
+      className="relative border-t border-border/60 py-16 sm:py-24"
+    >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">05 / Contact</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+              05 / Contact
+            </p>
             <h2
               className="mt-3 font-display font-semibold tracking-[-0.04em]"
               style={{ fontSize: "clamp(2.25rem, 7vw, 6rem)", lineHeight: 0.95 }}
@@ -1182,7 +1264,8 @@ function Contact() {
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Open to full-time Product Design roles and select collaborations in{" "}
-              <span className="text-foreground">fintech, AI, and SaaS</span>. I usually reply within a day.
+              <span className="text-foreground">fintech, AI, and SaaS</span>. I usually reply within
+              a day.
             </p>
           </div>
 
@@ -1190,7 +1273,9 @@ function Contact() {
             <div className="rounded-sm border border-border bg-surface p-5 sm:p-6">
               <dl className="space-y-3 text-sm">
                 <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Email</dt>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                    Email
+                  </dt>
                   <dd>
                     <button
                       type="button"
@@ -1198,17 +1283,25 @@ function Contact() {
                       className="inline-flex items-center gap-2 font-medium text-foreground hover:text-foreground/80"
                       aria-label="Copy email address"
                     >
-                      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copied ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
                       {copied ? "Copied" : EMAIL}
                     </button>
                   </dd>
                 </div>
                 <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Location</dt>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                    Location
+                  </dt>
                   <dd className="font-medium">India · Remote-friendly</dd>
                 </div>
                 <div className="flex items-center justify-between">
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Status</dt>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                    Status
+                  </dt>
                   <dd className="inline-flex items-center gap-2 font-medium">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Open to roles
                   </dd>
@@ -1255,9 +1348,30 @@ function Footer() {
       <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-4 px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-8">
         <div className="font-mono uppercase tracking-[0.25em]">© 2026 · Bhupendra Rajput</div>
         <div className="flex items-center gap-6 font-mono uppercase tracking-[0.2em]">
-          <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">LinkedIn</a>
-          <a href={BEHANCE} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Behance</a>
-          <a href={MAILTO} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Email</a>
+          <a
+            href={LINKEDIN}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
+            LinkedIn
+          </a>
+          <a
+            href={BEHANCE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
+            Behance
+          </a>
+          <a
+            href={MAILTO}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-foreground"
+          >
+            Email
+          </a>
         </div>
       </div>
     </footer>
