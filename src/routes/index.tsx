@@ -528,10 +528,10 @@ function WorkCard({ p }: { p: Project }) {
       className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface transition-all hover:-translate-y-1 hover:shadow-xl"
     >
       <a
-        href={p.caseHref ?? p.href}
-        target={p.caseHref ? "_self" : "_blank"}
+        href={p.href}
+        target="_blank"
         rel="noopener noreferrer"
-        data-cursor={p.caseLabel ?? p.hrefLabel}
+        data-cursor={p.hrefLabel}
         className="relative block overflow-hidden bg-muted"
       >
         <div className="aspect-[16/11] w-full">
@@ -580,34 +580,15 @@ function WorkCard({ p }: { p: Project }) {
           ))}
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-          {p.caseHref ? (
-            <a
-              href={p.caseHref}
-              className="inline-flex items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
-            >
-              {p.caseLabel ?? "Read case study"} <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          ) : (
-            <a
-              href={p.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
-            >
-              View on Behance <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          )}
-          {p.caseHref && (
-            <a
-              href={p.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {p.hrefLabel} <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          )}
+        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-border/60 pt-4">
+          <a
+            href={p.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-sm font-medium text-foreground transition-colors hover:border-foreground"
+          >
+            {p.hrefLabel} <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </motion.article>
@@ -636,16 +617,6 @@ function ProjectCTA({ p }: { p: Project }) {
       >
         {p.hrefLabel} <ArrowUpRight className="h-4 w-4" />
       </a>
-      {p.caseHref && (
-        <a
-          href={p.caseHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 border-b border-transparent pb-1 text-sm font-medium text-muted-foreground transition-colors hover:border-muted-foreground/40 hover:text-foreground"
-        >
-          {p.caseLabel ?? "Case study"} <ArrowUpRight className="h-4 w-4" />
-        </a>
-      )}
     </div>
   );
 }
