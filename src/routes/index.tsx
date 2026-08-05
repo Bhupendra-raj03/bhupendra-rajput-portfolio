@@ -327,7 +327,7 @@ function Hero() {
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(60% 55% at 8% 92%, rgba(255,107,107,0.18), transparent 65%), radial-gradient(55% 55% at 96% 6%, rgba(0,212,255,0.22), transparent 65%), radial-gradient(45% 45% at 98% 95%, rgba(79,70,229,0.12), transparent 70%)",
+            "radial-gradient(52% 50% at 8% 94%, rgba(255,107,107,0.10), transparent 62%), radial-gradient(48% 50% at 96% 4%, rgba(0,212,255,0.12), transparent 60%), radial-gradient(40% 42% at 99% 96%, rgba(79,70,229,0.07), transparent 66%)",
         }}
       />
       {/* Grid background */}

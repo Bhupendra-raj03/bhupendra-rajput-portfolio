@@ -163,10 +163,11 @@
 
 @utility grid-bg {
   background-image:
-    linear-gradient(to right, rgba(17, 24, 39, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 24, 39, 0.06) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+    linear-gradient(to right, rgba(17, 24, 39, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 39, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 18%, transparent 68%);
+  mask-image: radial-gradient(ellipse at center, black 18%, transparent 68%);
 }
 
 @utility glow-orange {
