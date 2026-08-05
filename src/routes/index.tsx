@@ -66,8 +66,6 @@ type Project = {
   cover: string;
   href: string;
   hrefLabel: string;
-  caseHref?: string;
-  caseLabel?: string;
 };
 
 const LUCA: Project = {
@@ -83,8 +81,6 @@ const LUCA: Project = {
   cover: lucaCover.url,
   href: "https://www.lucaplus.com/",
   hrefLabel: "Visit live site",
-  caseHref: "/case/luca-plus",
-  caseLabel: "Read case study",
 };
 const PROPFLO: Project = {
   id: "propflo",
@@ -98,8 +94,6 @@ const PROPFLO: Project = {
   cover: propflopCover.url,
   href: "https://www.propflo.ai/",
   hrefLabel: "Visit live site",
-  caseHref: "/case/propflo",
-  caseLabel: "Read case study",
 };
 const ONETAP: Project = {
   id: "onetap",
