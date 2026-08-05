@@ -457,40 +457,25 @@ function FeaturedWork() {
               02 / Selected work
             </p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
-              Real client work.{" "}
+              Self-initiated case studies.{" "}
               <em className="not-italic text-muted-foreground">
-                Plus the case studies behind the thinking.
+                How I think end-to-end.
               </em>
             </h2>
           </div>
           <p className="hidden max-w-xs text-right text-sm text-muted-foreground sm:block">
-            Two live products I've shipped for clients, and two self-initiated case studies that
-            show how I think end-to-end.
+            Two concept projects that show my full process — from research and
+            flows to visual design and prototyping.
           </p>
         </header>
 
-        {/* Row 1 — Real, live products */}
-        <div className="mb-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/5 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Real products · Live
-          </span>
-          <span className="hidden sm:inline">Shipped for clients</span>
-        </div>
-        <div className="grid gap-6 sm:gap-8 lg:grid-cols-2">
-          <WorkCard p={LUCA} />
-          <WorkCard p={PROPFLO} />
-        </div>
-
-        <div className="my-12 h-px bg-border/60 sm:my-16" />
-
-        {/* Row 2 — Concept projects */}
+        {/* Concept projects */}
         <div className="mb-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground sm:text-xs">
           <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/5 px-2.5 py-1 text-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
             Concept projects · Self-initiated
           </span>
-          <span className="hidden sm:inline">How I think end-to-end</span>
+          <span className="hidden sm:inline">End-to-end thinking</span>
         </div>
         <div className="grid gap-6 sm:gap-8 lg:grid-cols-2">
           <WorkCard p={ONETAP} />
