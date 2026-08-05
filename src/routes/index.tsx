@@ -1222,38 +1222,39 @@ function Contact() {
           <div className="lg:col-span-5">
             <div className="rounded-sm border border-border bg-surface p-5 sm:p-6">
               <dl className="space-y-3 text-sm">
-                <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                <div className="flex flex-col gap-1 border-b border-border/60 pb-3 xs:flex-row xs:items-center xs:justify-between xs:gap-3">
                   <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
                     Email
                   </dt>
-                  <dd>
+                  <dd className="min-w-0">
                     <button
                       type="button"
                       onClick={copy}
-                      className="inline-flex items-center gap-2 font-medium text-foreground hover:text-foreground/80"
+                      className="inline-flex max-w-full items-center gap-2 break-all text-left font-medium text-foreground hover:text-foreground/80"
                       aria-label="Copy email address"
                     >
                       {copied ? (
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-3.5 w-3.5 shrink-0" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-3.5 w-3.5 shrink-0" />
                       )}
                       {copied ? "Copied" : EMAIL}
                     </button>
                   </dd>
                 </div>
-                <div className="flex items-center justify-between border-b border-border/60 pb-3">
+                <div className="flex flex-col gap-1 border-b border-border/60 pb-3 xs:flex-row xs:items-center xs:justify-between xs:gap-3">
                   <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
                     Location
                   </dt>
-                  <dd className="font-medium">India · Remote-friendly</dd>
+                  <dd className="min-w-0 font-medium">India · Remote-friendly</dd>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-1 xs:flex-row xs:items-center xs:justify-between xs:gap-3">
                   <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
                     Status
                   </dt>
                   <dd className="inline-flex items-center gap-2 font-medium">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Open to roles
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" /> Open to
+                    roles
                   </dd>
                 </div>
               </dl>
