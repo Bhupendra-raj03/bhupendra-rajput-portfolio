@@ -1058,19 +1058,19 @@ function MilestoneCard({ m, index }: { m: (typeof MILESTONES)[number]; index: nu
           />
 
           <div className="relative">
-            <div className="flex items-center justify-between gap-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+              <p className="min-w-0 font-mono text-[10px] uppercase leading-relaxed tracking-[0.25em] text-muted-foreground">
                 Milestone {String(index + 1).padStart(2, "0")} · {m.project}
               </p>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.2em] ${
                   m.kind === "Live"
                     ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                     : "bg-accent/10 text-foreground"
                 }`}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                     m.kind === "Live" ? "bg-emerald-500" : "bg-accent"
                   }`}
                 />
