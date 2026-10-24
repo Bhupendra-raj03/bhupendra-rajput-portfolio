@@ -57,26 +57,26 @@
 :root {
   --radius: 0.75rem;
   /* Portfolio palette — "Inside The Mind" Editorial Light */
-  --background: #fdfcf8;
-  --surface: #ffffff;
-  --foreground: #111827;
-  --card: #ffffff;
-  --card-foreground: #111827;
+  --background: #f7f5ef;
+  --surface: #fffefa;
+  --foreground: #171b25;
+  --card: #fffefa;
+  --card-foreground: #171b25;
   --popover: #ffffff;
   --popover-foreground: #111827;
-  --primary: #4f46e5;
+  --primary: #6554d9;
   --primary-foreground: #ffffff;
   --secondary: #ff6b6b;
   --secondary-foreground: #ffffff;
-  --muted: #f4f1e8;
-  --muted-foreground: #4b5563;
+  --muted: #efece3;
+  --muted-foreground: #555b65;
   --accent: #00d4ff;
   --accent-foreground: #111827;
   --destructive: oklch(0.63 0.24 27);
   --destructive-foreground: #ffffff;
   --border: #e8e5dc;
   --input: #e8e5dc;
-  --ring: #4f46e5;
+  --ring: #6554d9;
   --highlight: #ffd93d;
   --glow-orange: #ff6b6b;
   --glow-cyan: #00d4ff;
@@ -270,4 +270,19 @@
 }
 @utility animate-scan {
   animation: scan 2.4s ease-in-out infinite;
+}
+
+@utility paper-grid {
+  background-image: linear-gradient(to right, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+@utility handnote {
+  font-family: "Instrument Serif", serif;
+  font-style: italic;
+}
+@keyframes float-soft { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+@utility float-soft { animation: float-soft 10s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
