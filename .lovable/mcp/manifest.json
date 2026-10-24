@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "sdk_version": "3.3.0",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "bhupendra-s-design-odyssey",
+      "version": "0.1.0",
+      "title": "Bhupendra's Design Odyssey"
+    },
+    "tools": [
+      {
+        "name": "get_profile",
+        "title": "Get designer profile",
+        "description": "Returns Bhupendra Rajput's public profile: role, focus, skills, tools and contact links.",
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_projects",
+        "title": "List portfolio projects",
+        "description": "Lists portfolio projects with summary and link. Optionally filter by kind (Live or Concept).",
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "Live",
+                "Concept"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
