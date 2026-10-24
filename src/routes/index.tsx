@@ -8,9 +8,9 @@ import storyboard from "@/assets/storyboard.png.asset.json";
 import cvAsset from "@/assets/Bhupendra_Rajput_CV.pdf.asset.json";
 
 const SITE = "https://bhupendra-rajput-portfolio.lovable.app/";
-const TITLE = "Bhupendra Rajput — Product Designer";
+const TITLE = "Bhupendra Rajput — UX/UI Product Designer";
 const DESC =
-  "Bhupendra Rajput is a product designer who makes complex products clear. Selected concept work: OneTap and SkillNest.";
+  "UX/UI product designer for fintech and AI products, design systems and Figma. Concept case studies: OneTap and SkillNest.";
 
 export const Route = createFileRoute("/")({
   component: Portfolio,
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "Person",
           name: "Bhupendra Rajput",
-          jobTitle: "Product Designer",
+          jobTitle: "UX/UI Product Designer",
           url: SITE,
           sameAs: [
             "https://www.linkedin.com/in/bhupendra-rajput-4872902b3/",
@@ -57,8 +57,8 @@ const PROJECTS = [
     title: "OneTap",
     tag: "Fintech · UPI",
     summary:
-      "A payment-first UPI experience that treats trust and confirmation as the interface, not an afterthought.",
-    role: "Product design · Self-initiated",
+      "A payment-first UPI concept that designs processing, success and failure states, refund tracking, contextual recovery and receipt sharing as core screens — aiming for clarity and trust when a payment is uncertain.",
+    role: "Self-initiated concept · Information hierarchy, progressive disclosure",
     cover: onetapCover.url,
     href: "https://www.behance.net/gallery/243931823/One-Tap-Payment-First-UPI-Experience",
   },
@@ -67,18 +67,67 @@ const PROJECTS = [
     title: "SkillNest",
     tag: "Marketplace · Booking",
     summary:
-      "A workshop-booking marketplace remake where filters narrow choices step by step instead of overwhelming people.",
-    role: "Product design · Self-initiated",
+      "A workshop-booking concept covering discovery, trainer evaluation and booking/payment structure — with map discovery, filters, trainer profiles and reviews, saved workshops and reminders.",
+    role: "Self-initiated concept · Information architecture, booking flow",
     cover: skillnestCover.url,
     href: "https://www.behance.net/gallery/249173749/SkillNest-Workshop-Booking-App-Remake",
   },
 ];
 
-const STAGES = [
-  { n: "01", t: "Understand", d: "Map who uses the product, what they're trying to do and where they get stuck." },
-  { n: "02", t: "Structure", d: "Organise flows and information so the most important decision comes first." },
-  { n: "03", t: "Prototype", d: "Turn the structure into clickable screens in Figma to test ideas quickly." },
-  { n: "04", t: "Validate & refine", d: "Review with others, find what's unclear and iterate on the details." },
+const EXPERIENCE = [
+  {
+    role: "Product Design Intern",
+    org: "Pixster Studio",
+    place: "Ahmedabad",
+    dates: "Aug 2026 – Present",
+    points: [
+      "Design end-to-end mobile onboarding, feature discovery and core journeys for iOS and Android, working with PMs and engineers in sprint cycles.",
+      "Ran competitor analysis and presented revised onboarding proposals covering value communication, permissions and setup guidance.",
+      "Introduced dark-mode Figma variables as a reusable theming foundation on my own initiative.",
+      "Build interactive and AI-assisted coded prototypes to communicate flows and animation, previewed in Xcode.",
+    ],
+  },
+  {
+    role: "UI/UX Design Intern",
+    org: "Averybit Solution Pvt Ltd",
+    place: "Indore",
+    dates: "Feb 2026 – Apr 2026",
+    points: [
+      "Designed the complete homepages for LUCA Plus and PropFlo AI, both implemented in production.",
+      "Proposed a banking-adjacent mobile experience for LUCA Plus — onboarding, account creation, dashboard, invoices and cash-flow analytics — structured for handoff. This was a proposal, separate from the live homepage.",
+    ],
+  },
+  {
+    role: "UI/UX Design Training & Internship",
+    org: "Engineer Sahab Education",
+    place: "Indore",
+    dates: "May 2025 – Nov 2025",
+    points: [
+      "Created user flows, wireframes and high-fidelity prototypes for AI learning concepts, aimed at reducing cognitive load.",
+    ],
+  },
+];
+
+const SKILLS = [
+  {
+    t: "Design",
+    items: ["Journey mapping", "Information architecture", "Wireframes", "Usability testing", "Interaction design", "Responsive & mobile UI"],
+  },
+  {
+    t: "Figma",
+    items: ["Components & variants", "Variables", "Auto Layout", "Dark mode", "Prototyping & handoff"],
+  },
+  {
+    t: "Tools",
+    items: ["Figma", "Illustrator", "Photoshop", "ChatGPT", "Claude Code", "Mobbin", "MCP-connected workflows", "Xcode (prototype preview)"],
+  },
+];
+
+const EDUCATION = "B.Tech Computer Science · Malwa Institute of Science & Technology, Indore · 2021–2026";
+const CERTS = [
+  "Figma UI/UX Design — Udemy",
+  "Mobile App Design in Figma — Udemy",
+  "UI/UX Design with AI — Engineer Sahab Education, 2025",
 ];
 
 const LESSONS = [
@@ -104,6 +153,7 @@ const LESSONS = [
 
 const NAV = [
   { href: "#work", label: "Work" },
+  { href: "#experience", label: "Experience" },
   { href: "#about", label: "About" },
   { href: "#contact", label: "Contact" },
 ];
@@ -123,6 +173,7 @@ function Portfolio() {
       <main>
         <Hero />
         <Work />
+        <Experience />
         <About />
         <Lessons />
         <Contact />
@@ -216,9 +267,9 @@ function Hero() {
           <h1 className="mt-3 font-display font-semibold leading-[1.02] tracking-tight text-[clamp(40px,5vw,72px)]">
             Product <span className="text-primary">Designer</span>
           </h1>
-          <p className="mt-6 max-w-[34ch] text-muted-foreground">
-            I design products that make complex things feel clear — from payment flows to
-            marketplaces and B2B websites.
+          <p className="mt-6 max-w-[38ch] text-muted-foreground">
+            UX/UI product designer for fintech and AI products, working in Figma with design
+            systems at the core. Open to relocating to Dubai.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
@@ -302,6 +353,37 @@ function Work() {
   );
 }
 
+function Experience() {
+  return (
+    <section id="experience" className="border-t border-border py-12 sm:py-20">
+      <div className={wrap}>
+        <SectionHead k="Experience" title="Where I've worked" />
+        <ol className="space-y-4 sm:space-y-6">
+          {EXPERIENCE.map((e) => (
+            <li
+              key={e.org}
+              className="grid gap-3 rounded-[20px] border border-border bg-card p-5 sm:p-6 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-8"
+            >
+              <div className="min-w-0">
+                <h3 className="font-display text-xl font-semibold">{e.role}</h3>
+                <p className="mt-1">{e.org}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {e.place} · {e.dates}
+                </p>
+              </div>
+              <ul className="min-w-0 list-disc space-y-2 pl-5 text-muted-foreground marker:text-primary">
+                {e.points.map((pt) => (
+                  <li key={pt}>{pt}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function About() {
   return (
     <section id="about" className="border-t border-border py-12 sm:py-20">
@@ -309,21 +391,35 @@ function About() {
         <div>
           <SectionHead k="About" title="Clear over clever" />
           <p className="text-muted-foreground">
-            I'm Bhupendra, a product designer with over a year of experience. I've designed homepages for
-            LUCA Plus, a B2B e-invoicing platform, and PropFlo AI, a real-estate CRM, alongside self-initiated
-            concepts like OneTap and SkillNest. I enjoy fintech, AI and marketplace problems where the job is
-            to make something complicated easy to follow.
+            I'm Bhupendra, a UX/UI product designer. At Averybit I designed the live homepages for LUCA Plus,
+            a B2B e-invoicing platform, and PropFlo AI, a real-estate CRM. I now design mobile onboarding and
+            core journeys at Pixster Studio. OneTap and SkillNest are self-initiated concepts where I explore
+            payment trust and marketplace discovery.
           </p>
+          <p className="mt-4 text-sm text-muted-foreground">{EDUCATION}</p>
+          <div className="mt-6">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-primary">Certifications</p>
+            <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+              {CERTS.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <ol className="grid gap-4 sm:grid-cols-2 sm:gap-6">
-          {STAGES.map((s) => (
-            <li key={s.n} className="rounded-[20px] border border-border bg-card p-5 sm:p-6">
-              <span className="text-xs font-medium text-primary">{s.n}</span>
-              <h3 className="mt-2 font-display text-xl font-semibold">{s.t}</h3>
-              <p className="mt-2 text-muted-foreground">{s.d}</p>
-            </li>
+        <div className="grid gap-4 sm:gap-6">
+          {SKILLS.map((s) => (
+            <div key={s.t} className="rounded-[20px] border border-border bg-card p-5 sm:p-6">
+              <h3 className="font-display text-xl font-semibold">{s.t}</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {s.items.map((i) => (
+                  <li key={i} className="rounded-full bg-muted px-3 py-1 text-sm">
+                    {i}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
